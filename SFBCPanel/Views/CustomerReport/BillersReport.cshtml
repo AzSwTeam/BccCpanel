@@ -1,0 +1,183 @@
+﻿@model SFBCPanel.Models.Custreport
+@using SFBCPanel.Models;
+
+@{
+    ViewBag.Title = "Credit API Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    List<CustomerTransferReportViewModel> billersreport = Session["billersreport"] as List<CustomerTransferReportViewModel>;
+    List<SelectListItem> billers = Session["bilers"] as List<SelectListItem>;
+}
+
+<header>
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+    <style>
+
+        * {
+            overflow-y: visible;
+        }
+
+        td {
+            font-size: small !important;
+        }
+    </style>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+        });
+    </script>
+</header>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <h2>Billers report</h2><br />
+                <ol class="breadcrumb" style="font-size:medium">
+                    All billers transactions report
+                </ol>
+                <div class="box-body">
+                    @using (Html.BeginForm(new { id = "form" }))
+                    {
+                        <div class="col-lg-12 col-md-12 col-sm-12">
+                            <div class="form-group">
+                                <label class="control-label col-md-2" style="margin-top:0.5%">from date</label>
+                                <div class="col-md-3">
+                                    <input class="form-control" type="date" name="fromdate" id="fromdate">
+                                </div>
+                                <label class="control-label col-md-2" style="margin-top:0.5%">to date</label>
+                                <div class="col-md-4">
+                                    <input class="form-control" type="date" name="todate" id="todate">
+                                </div>
+                                <br /><br />
+                                <label class="control-label col-md-1" style="margin-top:0.5%">Biller</label>
+                                <div class="col-md-4">
+                                    @Html.DropDownListFor(model => model.BranchCode, billers, new { @class = "form-control ", @placeholder = "Branch...", @id = "branchfilter1" })
+                                </div>
+                                <br />
+                                <br />
+                                <br />
+                                <div class="col-md-12 col-md-offset-5">
+                                    <input class="btn btn-md" id="filterbutton" type="button" style="color:white;font-size:small" value="Filter" />
+                                </div>
+                                <br /><br />
+                            </div>
+                            <table id="example" class="display nowrap" style="font-size:small">
+                                <thead>
+                                    <tr>
+                                        <th style="font-size:small">
+                                            Biller id
+                                        </th>
+                                        <th style="font-size:small">
+                                            Transaction date
+                                        </th>
+                                        <th style="font-size:small">
+                                            Biller name
+                                        </th>
+                                        <th style="font-size:small">
+                                            Customer name
+                                        </th>
+                                        <th style="font-size:small">
+                                            Voucher
+                                        </th>
+                                        <th style="font-size:small">
+                                            Bill amount
+                                        </th>
+                                        <th style="font-size:small">
+                                            Trace number
+                                        </th>
+                                        <th style="font-size:small">
+                                            Biller response
+                                        </th>
+                                        <th style="font-size:small">
+                                            Bank response
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablebody">
+                                    @foreach (var transaction in billersreport)
+                                    {
+                                        <tr>
+                                            <td style="font-size:small">
+                                                @transaction.bbl_id
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.bbl_trandate
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.bil_name
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.bbl_customername
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.bbl_billervoucher
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.bbl_billamount
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.bbl_sys_traceno
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.bbl_response
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.bbl_bnkresponse
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                            <br />
+                            <br />
+                        </div>
+                    }
+                    <br />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    $("#filterbutton").on("click", function () {
+        if ($("#fromdate").val() == "" || $("#todate").val() == "") {
+            alert("Please select date filter");
+        } else {
+            $('#overlay').show();
+            $.ajax({
+                type: 'GET',
+                cache: false,
+                url: '/CustomerReport/FilteredBillersReport',
+                dataType: 'json',
+                data: {
+                    fromdate: $("#fromdate").val(),
+                    todate: $("#todate").val(),
+                    biller: $("#biller").val()
+                },
+                contentType: 'application/json',
+                success: function (result) {
+                    $("#example").dataTable().fnClearTable();
+                    $.each(result, function (status, data) {
+                        $.each(data, function (innerstatus, innerdata) {
+                            var data = [];
+                            data.push(innerdata.bbl_id);
+                            data.push(innerdata.bbl_trandate);
+                            data.push(innerdata.bil_name);
+                            data.push(innerdata.bbl_customername);
+                            data.push(innerdata.bbl_billervoucher);
+                            data.push(innerdata.bbl_billamount);
+                            data.push(innerdata.bbl_sys_traceno);
+                            data.push(innerdata.bbl_response);
+                            data.push(innerdata.bbl_bnkresponse);
+                            $("#example").dataTable().fnAddData(data);
+                        });
+                    });
+                    $('#overlay').hide();
+                }
+            });
+        }
+    });
+</script>

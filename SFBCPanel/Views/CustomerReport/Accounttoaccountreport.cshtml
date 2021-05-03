@@ -1,0 +1,184 @@
+﻿@using SFBCPanel.Models;
+@model  SFBCPanel.Models.Custreport
+
+@{
+    ViewBag.Title = "Account to account report";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    List<CustomerTransferReportViewModel> accounttransfertransactions = Session["accounttranfertransactions"] as List<CustomerTransferReportViewModel>;
+}
+
+<header>
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+    <style>
+
+        body {
+            overflow-y: visible
+        }
+
+        td {
+            font-size: small !important;
+        }
+    </style>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+        });
+    </script>
+</header>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <h2>Transactions Details</h2><br />
+                <ol class="breadcrumb" style="font-size:medium">
+                    Account to account transactions
+                </ol>
+                <div class="box-body">
+                    @using (Html.BeginForm(new { id = "form" }))
+                    {
+                        <div class="col-lg-12 col-md-12 col-sm-12">
+                            <div class="form-group">
+                                <label class="control-label col-md-2" style="margin-top:0.5%">from date</label>
+                                <div class="col-md-3">
+                                    <input class="form-control" type="date" name="fromdate" id="fromdate">
+                                </div>
+                                <label class="control-label col-md-2" style="margin-top:0.5%">to date</label>
+                                <div class="col-md-4">
+                                    <input class="form-control" type="date" name="todate" id="todate">
+                                </div>
+                                <br /><br />
+                                <label class="control-label col-md-1" style="margin-top:0.5%">Branch</label>
+                                <div class="col-md-4">
+                                    @Html.DropDownListFor(model => model.BranchCode, Model.Branches, new { @class = "form-control ", @placeholder = "Branch...", @id = "branchfilter" })
+                                </div>
+                                <label class="control-label col-md-2" style="margin-top:0.5%">Transaction status</label>
+                                <div class="col-md-4">
+                                    @Html.DropDownListFor(model => model.CategoryCode, Model.transactions_statuses, new { @class = "form-control ", @placeholder = "Branch...", @id = "statusfilter" })
+                                </div>
+                                <br />
+                                <br />
+                                <br />
+                                <div class="col-md-12 col-md-offset-5">
+                                    <input class="btn btn-md" id="filteraccount" type="button" style="color:white;font-size:small" value="Filter" />
+                                </div>
+                                <br /><br />
+                            </div>
+                            <hr />
+                            <table id="example" class="display nowrap" style="font-size:small">
+                                <thead>
+                                    <tr>
+                                        <th style="font-size:small">
+                                            From Account
+                                        </th>
+                                        <th style="font-size:small">
+                                            To Account
+                                        </th>
+                                        <th style="font-size:small">
+                                            Amount
+                                        </th>
+                                        <th style="font-size:small">
+                                            Recipient Name
+                                        </th>
+                                        <th style="font-size:small">
+                                            Status
+                                        </th>
+                                        <th style="font-size:small">
+                                            FT
+                                        </th>
+                                        <th style="font-size:small">
+                                            Date
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablebody">
+                                    @foreach (var transaction in accounttransfertransactions)
+                                    {
+                                        <tr>
+                                            <td style="font-size:small">
+                                                @transaction.alsocustomername
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.TranToAccount
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.TranReqAmount
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.CustomerName
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.TranStatus
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.FT
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.TranDate
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("saveaccounttoaccountreport", "CustomerReport", new { id = "form" }))
+    {
+        <div class="form-group">
+            <div class="col-md-12 col-md-offset-5">
+                <input type="submit" onclick="submitanddisable()" value="Print Report" class="btn btn-lg btn-block btn-flat" style="color:white;font-size:small" />
+            </div>
+        </div>
+    }
+</section>
+
+<script>
+    $("#filteraccount").on("click", function () {
+        if ($("#fromdate").val() == "" || $("#todate").val() == "") {
+            alert("Please select date filter");
+        } else {
+            $('#overlay').show();
+            $.ajax({
+                type: 'GET',
+                cache: false,
+                url: '/CustomerReport/FilterAccountToAccountReport',
+                dataType: 'json',
+                data: {
+                    branch_code: $("#branchfilter").val(),
+                    status: $("#statusfilter").val(),
+                    fromdate: $("#fromdate").val(),
+                    todate: $("#todate").val()
+                },
+                contentType: 'application/json',
+                success: function (result) {
+                    console.log(result);
+                    $("#example").dataTable().fnClearTable();
+                    $.each(result, function (status, data) {
+                        $.each(data, function (innerstatus, innerdata) {
+                            var data = [];
+                            data.push(innerdata.alsocustomername);
+                            data.push(innerdata.TranToAccount);
+                            data.push(innerdata.TranReqAmount);
+                            data.push(innerdata.CustomerName);
+                            data.push(innerdata.TranStatus);
+                            data.push(innerdata.FT);
+                            data.push(innerdata.TranDate);
+                            $("#example").dataTable().fnAddData(data);
+                        });
+                    });
+                    $('#overlay').hide();
+                }
+            });
+        }
+    });
+
+    setInterval(function () { $("#overflow").hide(); }, 10000);
+
+</script>
