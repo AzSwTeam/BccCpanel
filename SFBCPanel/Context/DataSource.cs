@@ -88,7 +88,7 @@ namespace SIBCPanel.Context
             Boolean response = false;
             using (OracleConnection con = new OracleConnection(conString))
             {
-                string query = "update users set user_mobile = '" + phonenumber + "' where user_id = " + userid + "";
+                string query = "update users set user_mobile = '" + phonenumber + "',user_name = '"+customername+"'  where user_id = " + userid + "";
                 OracleCommand cmd = new OracleCommand(query, con);
                 con.Open();
                 int result = -1;
