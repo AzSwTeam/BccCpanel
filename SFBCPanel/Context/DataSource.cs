@@ -232,7 +232,7 @@ namespace SIBCPanel.Context
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("select * from log_req_res where request_data like '%pp%' or request_data like '%ps%' or request_data like '%PP%' or request_data like '%PS%' order by request_date desc", con);
+                OracleCommand cmd = new OracleCommand("select * from log_req_res where  RESPONSE_DATA <> 'null' and ( request_data like '%pp%' or request_data like '%ps%' or request_data like '%PP%' or request_data like '%PS%') order by request_date desc", con);
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
 
@@ -260,7 +260,7 @@ namespace SIBCPanel.Context
             List<req_res_model> transactions = new List<req_res_model>();
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("select * from ( select * from log_req_res where to_date(substr(request_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr(request_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') order by request_date desc ) where request_data like '%pp%' or request_data like '%ps%' or request_data like '%PP%' or request_data like '%PS%'", con);
+                OracleCommand cmd = new OracleCommand("select * from ( select * from log_req_res where to_date(substr(request_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr(request_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') and RESPONSE_DATA <> 'null' order by request_date desc ) where request_data like '%pp%' or request_data like '%ps%' or request_data like '%PP%' or request_data like '%PS%'", con);
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
 

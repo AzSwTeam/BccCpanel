@@ -35,7 +35,7 @@ namespace SFBCPanel.Models
 
         [Display(Name = "Customer Status")]
         public string CustStatus { get; set; }
-
+        public String Biller { get; set; }
         public String BranchCode { get; set; }
         public String CategoryCode { get; set; }
 
