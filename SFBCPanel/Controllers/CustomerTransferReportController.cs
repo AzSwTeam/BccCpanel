@@ -28,15 +28,16 @@ namespace SFBCPanel.Controllers
             }
             String userbranch = Session["user_branch"].ToString();
             CustomerTransferReportViewModel model = new CustomerTransferReportViewModel();
-            model.Branches = ds.PopulateBranchs(userbranch);
-            model.AccTypes = ds.PopulateAccountTypes();
-            model.Currencies = ds.PopulateCurrencies();
+            //model.Branches = ds.PopulateBranchs(userbranch);
+            //model.AccTypes = ds.PopulateAccountTypes();
+            //model.Currencies = ds.PopulateCurrencies();
             return View(model);
         }
 
         [HttpPost]
         public ActionResult TransferReport(CustomerTransferReportViewModel model)
         {
+            string message = "";
             if (Session["user_name"] == null)
             {
                 return RedirectToAction("Login", "Login");
@@ -45,16 +46,19 @@ namespace SFBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            string message = "";
+            
 
             try
             {
                 String userbranch = Session["user_branch"].ToString();
 
 
-                //model.Branches = ds.PopulateBranchs(userbranch);
-                //model.AccTypes = ds.PopulateAccountTypes();
-                //model.Currencies = ds.PopulateCurrencies();
+
+
+
+                model.Branches = ds.PopulateBranchs(userbranch);
+                model.AccTypes = ds.PopulateAccountTypes();
+                model.Currencies = ds.PopulateCurrencies();
 
                 //var selectedBranch = model.Branches.Find(p => p.Value == model.BranchCode.ToString());
                 //var selectedAccType = model.AccTypes.Find(p => p.Value == model.AccountTypecode.ToString());
@@ -76,11 +80,13 @@ namespace SFBCPanel.Controllers
 
                 //}
 
-                if (ModelState.IsValid)
-                {
+                //if (ModelState.IsValid)
+                //{
                     //String CustFullAccount = "13" + model.BranchCode + model.AccountTypecode + model.CurrencyCode +
                     //                         model.AccountNumber;
                     String CustFullAccount =  model.AccountNumber;
+
+                    String Customer_Name = model.CustomerName;
 
                     string CustID = ds.getCustIDFromAcc(CustFullAccount);
 
@@ -107,7 +113,7 @@ namespace SFBCPanel.Controllers
                         ModelState.AddModelError("", message);
                         return View(model);
                     }
-                }
+                //}
             }
             catch (Exception e)
             {

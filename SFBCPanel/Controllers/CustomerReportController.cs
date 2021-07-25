@@ -853,6 +853,194 @@ namespace SFBCpanel.Controllers
 
         }
 
+        public FileResult CreatebillerPdf()
+        {
+            MemoryStream workStream = new MemoryStream();
+            StringBuilder status = new StringBuilder("");
+            DateTime dTime = DateTime.Now;
+            //file name to be created 
+            string strPDFFileName = string.Format("UserReport" + dTime.ToString("yyyyMMdd") + "-" + ".pdf");
+            Document doc = new Document();
+            doc.SetMargins(0f, 0f, 0f, 0f);
+            //Create PDF Table with 5 columns
+            PdfPTable tableLayout = new PdfPTable(9);
+            doc.SetMargins(0f, 0f, 0f, 0f);
+            //Create PDF Table
+
+            //file will created in this path
+            string strAttachment = Server.MapPath("~/Downloads/" + strPDFFileName);
+
+
+            PdfWriter.GetInstance(doc, workStream).CloseStream = false;
+            doc.Open();
+
+            //Add Content to PDF 
+            doc.Add(Add_Content_To_biller_PDF(tableLayout));
+
+            // Closing the document
+            doc.Close();
+
+            byte[] byteInfo = workStream.ToArray();
+            workStream.Write(byteInfo, 0, byteInfo.Length);
+            workStream.Position = 0;
+
+
+            return File(workStream, "application/pdf", strPDFFileName);
+
+        }
+
+
+        protected PdfPTable Add_Content_To_biller_PDF(PdfPTable tableLayout)
+        {
+
+            float[] headers = { 25, 24, 45, 30, 30,30,25,25,25 };  //Header Widths
+            tableLayout.SetWidths(headers);        //Set the pdf headers
+            tableLayout.WidthPercentage = 95;       //Set the PDF File witdh percentage
+            tableLayout.HeaderRows = 1;
+            //Add Title to the PDF file at the top
+            List<req_res_model> req_res_data = new List<req_res_model>();
+            req_res_data = (List<req_res_model>)Session["BillerUsers"];
+            DateTime dTime = DateTime.Now;
+            //string UserName = Session["name"].ToString();
+            //string AccNo = Session["AccNo"].ToString();
+            //string fromDate = Session["fromDate"].ToString();
+            //string toDate = Session["toDate"].ToString();
+            //string AccountNumber = AccNo.Substring(13);
+            //string AccountType = data.getaccounttype(AccNo.ToString().Substring(5, 5));
+            //string BranchName = data.getbranchnameenglish(AccNo.ToString().Substring(2, 3));
+            //string currency = data.GetCurrencyName(AccNo.Substring(10, 3));
+            //String oDate = DateTime.ParseExact(fromDate.ToString(), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None).ToString("dd-MMM-yyyy");
+
+            //paragraphs
+            Paragraph Title = new Paragraph("FCB - NAS ALBAIT MOBILE",
+                new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.BLACK));
+            Paragraph Title2 = new Paragraph("Customer Report For " + Session["bilers"].ToString(),
+               new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.BLACK));
+            //Paragraph Date = new Paragraph("Date: " + dTime.ToString("dd-MMM-yyyy"),
+            //    new Font(Font.FontFamily.HELVETICA, 5, 1, iTextSharp.text.BaseColor.WHITE));
+
+            //Paragraph Time = new Paragraph("TIME:" + dTime.ToString("HH:mm:ss"),
+            //    new Font(Font.FontFamily.HELVETICA, 5, 1, iTextSharp.text.BaseColor.WHITE));
+
+            /*Paragraph From = new Paragraph("Statement of Account From  : " + DateTime.ParseExact(fromDate.ToString(), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None).ToString("dd-MMM-yyyy") + " To " + DateTime.ParseExact(toDate.ToString(), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None).ToString("dd-MMM-yyyy"),
+                new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));*/
+            Chunk c = new Chunk("Total of Customers Registered : total",
+                new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.WHITE));
+
+            Paragraph Total = new Paragraph(c);
+
+            /*Paragraph AccountNo = new Paragraph("Account No : " + AccountNumber,
+                new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));*/
+
+            /* Paragraph Currency = new Paragraph("Currency : " + currency,
+                 new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));*/
+
+            /*Paragraph customerName = new Paragraph("User Name:" + UserName,
+                new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));*/
+
+            //Adding Cells
+            Paragraph empty = new Paragraph("\n\n",
+                new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+            //Adding Cells
+            tableLayout.AddCell(new PdfPCell(new Phrase(Title))
+            {
+                Colspan = 5,
+                PaddingLeft = 30,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 5,
+                PaddingTop = 5,
+                BackgroundColor = new BaseColor(255, 255, 255),
+                HorizontalAlignment = Element.ALIGN_CENTER
+            });
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(Title2))
+            {
+                Colspan = 5,
+                PaddingLeft = 30,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 5,
+                PaddingTop = 5,
+                BackgroundColor = new BaseColor(255, 255, 255),
+                HorizontalAlignment = Element.ALIGN_CENTER
+            });
+
+            //tableLayout.AddCell(new PdfPCell(new Phrase(Date))
+            //{
+            //    Colspan = 1,
+            //    //PaddingRight = 10,
+            //    Border = 0,
+            //    PaddingBottom = 10,
+            //    BackgroundColor = new BaseColor(67, 160, 106),
+            //    HorizontalAlignment = Element.ALIGN_LEFT
+            //});
+
+            //tableLayout.AddCell(new PdfPCell(new Phrase(Time))
+            //{
+            //    Colspan = 2,
+            //    PaddingLeft = 10,
+            //    Rowspan = 1,
+            //    Border = 0,
+            //    PaddingBottom = 10,
+            //    PaddingTop = 5,
+
+            //    BackgroundColor = new BaseColor(67, 160, 106),
+            //    HorizontalAlignment = Element.ALIGN_RIGHT
+            //});
+
+
+            //tableLayout.AddCell(new PdfPCell(new Phrase(empty))
+            //{
+            //    Colspan = 4,
+            //    PaddingLeft = 60,
+            //    Rowspan = 1,
+            //    Border = 0,
+            //    PaddingBottom = 15,
+            //    PaddingTop = 15,
+            //    HorizontalAlignment = Element.ALIGN_LEFT
+            //});
+
+
+
+
+            
+
+            //tableLayout.AddCell(new PdfPCell(new Phrase("Users Report", new Font(Font.FontFamily.HELVETICA, 8, 1, new iTextSharp.text.BaseColor(0, 0, 0)))) { Colspan = 12, Border = 0, PaddingBottom = 5, HorizontalAlignment = Element.ALIGN_CENTER });
+
+            ////Add header 
+
+            AddCellToHeader(tableLayout, "Biller_id");
+            AddCellToHeader(tableLayout, "Transaction_date");
+            AddCellToHeader(tableLayout, "Biller_name");
+            AddCellToHeader(tableLayout, "Customer_name");
+            AddCellToHeader(tableLayout, "Voucher");
+            AddCellToHeader(tableLayout, "Bill_amount");
+            AddCellToHeader(tableLayout, "Trace_number");
+            AddCellToHeader(tableLayout, "Biller_response");
+            AddCellToHeader(tableLayout, "Bank_response");
+
+
+            ////Add body  
+
+            foreach (var emp in req_res_data)
+            {
+
+                AddCellToBody(tableLayout, emp.Biller_id.ToString());
+                AddCellToBody(tableLayout, emp.Transaction_date.ToString());
+                AddCellToBody(tableLayout, emp.Biller_name.ToString());
+                AddCellToBody(tableLayout, emp.Customer_name.ToString());
+                AddCellToBody(tableLayout, emp.Voucher.ToString());
+                AddCellToBody(tableLayout, emp.Bill_amount.ToString());
+                AddCellToBody(tableLayout, emp.Trace_number.ToString());
+                AddCellToBody(tableLayout, emp.Biller_response.ToString());
+                AddCellToBody(tableLayout, emp.Bank_response.ToString());
+
+            }
+
+            return tableLayout;
+        }
+      
         public FileResult SavePDF2()
         {
             MemoryStream workStream = new MemoryStream();
@@ -1179,6 +1367,10 @@ namespace SFBCpanel.Controllers
 
             return tableLayout;
         }
+
+
+
+       
 
         //Header Cells:
         // Method to add single cell to the Header  
@@ -2011,6 +2203,8 @@ namespace SFBCpanel.Controllers
 
             return tableLayout;
         }
+
+
 
         [HttpPost]
         public FileResult savecustomersbyadminsreport(CustomerReportModel model)

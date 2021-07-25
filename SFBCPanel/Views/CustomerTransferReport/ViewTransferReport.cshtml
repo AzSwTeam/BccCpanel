@@ -55,9 +55,9 @@
                                     if (item.TranFullReq.Contains(','))
                                     {
                                         reqString = item.TranFullReq.Split(',');
-                                        item.TranFromAccount = reqString[3];
-                                        item.TranToAccount = reqString[4];
-                                        item.TranReqAmount = reqString[z];
+                                        item.TranFromAccount = reqString[0];
+                                        item.TranToAccount = reqString[1];
+                                        item.TranReqAmount = reqString[2];
                                     }
 
                                     if (item.TranStatus == "Secussfully")

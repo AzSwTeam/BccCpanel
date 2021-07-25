@@ -105,7 +105,8 @@
                 </div>
             </div>
         </div>
-        @using (Html.BeginForm("PrintUsersLog", "User", new { id = "form" }))
+        @*@using (Html.BeginForm("PrintUsersLog", "User", new { id = "form" }))*@
+        @using (Html.BeginForm("CreatePdf", "User", new { id = "form" }))
         {
             <div class="form-group">
                 <div class="col-xs-8 col-xs-offset-5">

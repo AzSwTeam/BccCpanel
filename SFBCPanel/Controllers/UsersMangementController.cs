@@ -94,7 +94,7 @@ namespace SFBCPanel.Controllers
             UsersMangementViewModel model = new UsersMangementViewModel();
 
             List<UsersMangementViewModel> accas = new List<UsersMangementViewModel>();
-            //accas = ds.GetCustomersLog();
+            accas = ds.GetCustomersLog();
 
             Session["CustomerLog"] = accas;
 

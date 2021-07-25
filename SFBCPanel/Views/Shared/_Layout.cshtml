@@ -79,7 +79,8 @@
 </style>
 
 <div id="overlay">
-    <h1 class="ml7" style="position:absolute;left:37%;top:45%">
+    @*class="ml7"*@
+    <h1 class="m17" style="position:absolute;left:37%;top:45%">
         <span class="text-wrapper">
             <span class="letters">Processing your request ...</span>
         </span>
@@ -122,6 +123,7 @@
                 <div class="sidebar-header" style="background-color:#008B3B;background-image: url('../../Images/pixel-weave.png');">
                     <a href="@Url.Action("Index", "Home")"><img src="~/Images/fcb-transparent-logo.png" style="width:80%;height:6%;position: relative;margin-left:10%" /></a>
                 </div>
+
                 @Html.Action("TopMenu", "Home")
             </nav>
         </div>
