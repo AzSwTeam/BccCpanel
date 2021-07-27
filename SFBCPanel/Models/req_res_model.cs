@@ -20,36 +20,5 @@ namespace SFBCPanel.Models
         public string REQUEST_DATE { get; set; }
         [Display(Name = "REsponse Date")]
         public string RESPONSE_DATE { get; set; }
-
-
-
-        [Display(Name = "Biller Id")]
-        public string Biller_id { get; set; }
-
-        [Display(Name = "Transaction Date")]
-        public string Transaction_date { get; set; }
-
-        [Display(Name = "Biller Name")]
-        public string Biller_name { get; set; }
-
-        [Display(Name = "Customer Name")]
-        public string Customer_name { get; set; }
-
-        [Display(Name = "Voucher")]
-        public string Voucher { get; set; }
-
-        [Display(Name = "Bill Amount")]
-        public string Bill_amount { get; set; }
-
-        [Display(Name = "Trace Number")]
-        public string Trace_number { get; set; }
-
-        [Display(Name = "Biller Response")]
-        public string Biller_response { get; set; }
-
-        [Display(Name = "Bank Response")]
-        public string Bank_response { get; set; }
-
-
     }
 }

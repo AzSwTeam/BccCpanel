@@ -2,7 +2,7 @@
 @using SFBCPanel.Models;
 
 @{
-    ViewBag.Title = "Biller Reports";
+    ViewBag.Title = "Credit API Reports";
     Layout = "~/Views/Shared/_Layout.cshtml";
     List<CustomerTransferReportViewModel> billersreport = Session["billersreport"] as List<CustomerTransferReportViewModel>;
     List<SelectListItem> billers = Session["bilers"] as List<SelectListItem>;
@@ -53,7 +53,7 @@
                                 <br /><br />
                                 <label class="control-label col-md-1" style="margin-top:0.5%">Biller</label>
                                 <div class="col-md-4">
-
+                                   
                                     @Html.DropDownListFor(model => model.Biller, billers, new { @class = "form-control ", @placeholder = "Biller...", @id = "biller" })
 
                                 </div>
@@ -141,11 +141,6 @@
             </div>
         </div>
     </div>
-    <div class="col-xs-57 col-xs-offset-6" style="position:relative;right:9%">
-        <input type="submit" onclick="submitanddisable()" formaction="@Url.Action("CreatebillerPdf", "CustomerReport")" value="Print report" class="btn btn-lg" style="color:white;font-size:small" />
-    </div>
-    <br />
-    <br />
 </section>
 
 <script>

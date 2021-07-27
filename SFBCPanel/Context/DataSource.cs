@@ -2249,11 +2249,8 @@ namespace SIBCPanel.Context
             String name, act, date, booksize, reqdate;
             String query1, result;
             List<ChqRequest> customer = new List<ChqRequest>();
-            
-           
-                query1 = "select SUBSTR(def_acc,3,11) as account_number, (select cat_id from category where cat_id = users.catogry) as category_id,(select cat_name from category where cat_id = users.catogry) as category_name ,(select user_name from users where user_log = '" + bracode + "' or user_mobile = '" + bracode + "' or SUBSTR(users.def_acc,14,5) = '" + bracode + "') as user_name from users where user_log = '" + bracode + "' or user_mobile = '" + bracode + "' or SUBSTR(users.def_acc,14,5) = '" + bracode + "'";
-            
-            
+            query1 = "select SUBSTR(def_acc,3,11) as account_number, (select cat_id from category where cat_id = users.catogry) as category_id,(select cat_name from category where cat_id = users.catogry) as category_name ,(select user_name from users where user_log = '" + bracode + "' or user_mobile = '" + bracode + "' or SUBSTR(users.def_acc,14,5) = '" + bracode + "') as user_name from users where user_log = '" + bracode + "' or user_mobile = '" + bracode + "' or SUBSTR(users.def_acc,14,5) = '" + bracode + "'";
+
             using (OracleConnection con = new OracleConnection(conString))
             {
                 cmd = new OracleCommand(query1, con);
@@ -3246,8 +3243,7 @@ namespace SIBCPanel.Context
             //string constr = ConfigurationManager.ConnectionStrings["Constring"].ConnectionString;
             using (OracleConnection con = new OracleConnection(conString))
             {
-                //query = "select branch_code,branch_name from branchs where branch_sts = '1'";
-                query = "select branch_code,branch_name from branchs";
+                query = " select branch_code,branch_name from branchs where branch_sts = '1'";
                 using (OracleCommand cmd = new OracleCommand(query))
                 {
                     cmd.Connection = con;
@@ -3529,12 +3525,10 @@ namespace SIBCPanel.Context
             if (admin != "All")
                 sqladmin = " and created_by = '" + admin + "' ";
             if (fromdate != "All" && fromdate != null)
-                sqldate = " and to_date(substr(created_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(created_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')";
+                sqldate = " and to_date(substr(created_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(created_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy') ";
 
             List<CustomerReportModel> customers = new List<CustomerReportModel>();
-            //query1 = "select user_name,user_log,user_email,user_mobile,user_adrs,decode(user_status,'A','Active','U','Authorized','P','Pending','D','Deactive','B','Blocked','DE','Deleted') as status,def_acc,created_by,created_date from users where user_id > 0 " + sqladmin + " " + sqldate + " ";
-
-            query1 = "select user_name,user_log,user_email,user_mobile,user_adrs,decode(user_status,'A','Active','U','Authorized','P','Pending','D','Deactive','B','Blocked','DE','Deleted') as status,def_acc,created_by,created_date from users where user_id > 0 " + sqladmin + " " + sqldate + "";
+            query1 = "select user_name,user_log,user_email,user_mobile,user_adrs,decode(user_status,'A','Active','U','Authorized','P','Pending','D','Deactive','B','Blocked','DE','Deleted') as status,def_acc,created_by,created_date from users where user_id > 0 " + sqladmin + " " + sqldate + " ";
 
             using (OracleConnection con = new OracleConnection(conString))
             {
@@ -6364,7 +6358,7 @@ namespace SIBCPanel.Context
             int CustID = 0;
             using (OracleConnection con = new OracleConnection(conString))
             {
-                string query = "select user_id from users where def_acc = " + AccountNumber ;
+                string query = "select user_id from users where def_acc = " + AccountNumber;
 
                 OracleCommand cmd = new OracleCommand(query, con);
 
@@ -6710,7 +6704,7 @@ namespace SIBCPanel.Context
                 using (OracleConnection con = new OracleConnection(conString))
                 {
                     //string query = "select (select branch_code from branchs where branch_code = SUBSTR(users.def_acc,3,3)) as branch_code, (select branch_name from branchs where branch_code = SUBSTR(users.def_acc,3,3)) as branch_name, (select curr_code from currency where curr_code =  SUBSTR(def_acc,11,3)) as currency_code, (select curr_name from currency where curr_code =  SUBSTR(def_acc,11,3)) as currency_name, SUBSTR(def_acc,6,5) as account_type_code,(select act_name from act_types where ACT_TYPE_CODE = SUBSTR(def_acc,6,5)) as account_type,SUBSTR(def_acc,11,7) as account_number, (select cat_id from category where cat_id = users.catogry) as category_id,(select cat_name from category where cat_id = users.catogry) as category_name from users where user_id = '" + int.Parse(idorname) + "'";
-                    string query = "select user_name,def_acc as account_number from users where user_id = '" + idorname + "' or user_mobile = '" + idorname + "' or  SUBSTR(users.def_acc,14,7) = '" + idorname + "' or user_log = '" + idorname + "'";
+                    string query = "select def_acc as account_number from users where user_id = '" + idorname + "' or user_mobile = '" + idorname + "' or  SUBSTR(users.def_acc,14,7) = '" + idorname + "' or user_log = '" + idorname + "'";
                     OracleCommand cmd = new OracleCommand(query, con);
                     con.Open();
                     using (IDataReader dataReader = cmd.ExecuteReader())
@@ -6725,8 +6719,6 @@ namespace SIBCPanel.Context
                             //usermodel.AccountType = dataReader["account_type"].ToString();
                             usermodel.AccountNumber = dataReader["account_number"].ToString();
                             usermodel.CustomerID = idorname;
-                            usermodel.CustomerName = dataReader["user_name"].ToString();
-
                         }
                     }
                     return usermodel;

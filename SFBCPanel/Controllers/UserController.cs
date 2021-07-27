@@ -9,6 +9,7 @@ using SFBCPanel.Context;
 using iTextSharp.text;
 using iTextSharp.text.pdf;
 using System.IO;
+using System.Linq;
 using System.Text;
 using SIBCPanel.Context;
 
@@ -53,7 +54,6 @@ namespace SFBCPanel.Controllers
             return File(workStream, "application/pdf", strPDFFileName);
 
         }
-
 
         protected PdfPTable Add_Content_To_PDF(PdfPTable tableLayout)
         {
@@ -236,8 +236,6 @@ namespace SFBCPanel.Controllers
             return File(workStream, "application/pdf", strPDFFileName);
 
         }
-
-       
 
         protected PdfPTable Add_Content_To_CustomersLog_PDF(PdfPTable tableLayout)
         {
