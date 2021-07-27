@@ -41,7 +41,7 @@ namespace SFBCpanel.Controllers
 
             return View(model);
         }
-        //
+
         [HttpPost]
         public ActionResult CustomersReport(Custreport model)
         {
