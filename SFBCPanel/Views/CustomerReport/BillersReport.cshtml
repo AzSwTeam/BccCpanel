@@ -67,35 +67,7 @@
                             </div>
                             <table id="example" class="display nowrap" style="font-size:small">
                                 <thead>
-                                    @*<tr>
-            <th style="font-size:small">
-                Biller id
-            </th>
-            <th style="font-size:small">
-                Transaction date
-            </th>
-            <th style="font-size:small">
-                Biller name
-            </th>
-            <th style="font-size:small">
-                Customer name
-            </th>
-            <th style="font-size:small">
-                Voucher
-            </th>
-            <th style="font-size:small">
-                Bill amount
-            </th>
-            <th style="font-size:small">
-                Trace number
-            </th>
-            <th style="font-size:small">
-                Biller response
-            </th>
-            <th style="font-size:small">
-                Bank response
-            </th>
-        </tr>*@
+                                   
                                     <tr>
                                         <th style="font-size:small">
                                             id
@@ -129,35 +101,6 @@
                                 <tbody id="tablebody">
                                     @foreach (var transaction in billersreport)
                                     {
-                                        @*<tr>
-                <td style="font-size:small">
-                    @transaction.bbl_id
-                </td>
-                <td style="font-size:small">
-                    @transaction.bbl_trandate
-                </td>
-                <td style="font-size:small">
-                    @transaction.bil_name
-                </td>
-                <td style="font-size:small">
-                    @transaction.bbl_customername
-                </td>
-                <td style="font-size:small">
-                    @transaction.bbl_billervoucher
-                </td>
-                <td style="font-size:small">
-                    @transaction.bbl_billamount
-                </td>
-                <td style="font-size:small">
-                    @transaction.bbl_sys_traceno
-                </td>
-                <td style="font-size:small">
-                    @transaction.bbl_response
-                </td>
-                <td style="font-size:small">
-                    @transaction.bbl_bnkresponse
-                </td>
-            </tr>*@
 
                                         <tr>
                                             <td style="font-size:small">
@@ -242,15 +185,7 @@
                     $.each(result, function (status, data) {
                         $.each(data, function (innerstatus, innerdata) {
                             var data = [];
-                            //data.push(innerdata.bbl_id);
-                            //data.push(innerdata.bbl_trandate);
-                            //data.push(innerdata.bil_name);
-                            //data.push(innerdata.bbl_customername);
-                            //data.push(innerdata.bbl_billervoucher);
-                            //data.push(innerdata.bbl_billamount);
-                            //data.push(innerdata.bbl_sys_traceno);
-                            //data.push(innerdata.bbl_response);
-                            //data.push(innerdata.bbl_bnkresponse);
+                           
                             data.push(innerdata.ID);
                             data.push(innerdata.TRAN_Data);
                             data.push(innerdata.Biller_Name);
