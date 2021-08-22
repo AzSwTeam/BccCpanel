@@ -146,14 +146,14 @@ namespace SFBSPancel.Controllers
                 return RedirectToAction("Login", "Login");
             }
             CustomerRegBankinfo model = new CustomerRegBankinfo();
-            if (passedmodel.Branch != null)
+            if (passedmodel.placeholder != null)
             {
                 model = new CustomerRegBankinfo();
                 String userbranch = Session["user_branch"].ToString();
-                model = ds.GetUserRegistrationData(passedmodel.Branch);
+                model = ds.GetUserRegistrationData(passedmodel.placeholder);
 
-                model.Branches = ds.PopulateBranchs(model.BranchCode, passedmodel.Branch);
-                model.AccTypes = ds.PopulateAccountTypes(passedmodel.Branch);
+                model.Branches = ds.PopulateBranchs(model.BranchCode, passedmodel.placeholder);
+                model.AccTypes = ds.PopulateAccountTypes(passedmodel.placeholder);
                 model.Currencies = ds.PopulateCurrencies();
 
                 model.catgories = ds.GetGatgories();

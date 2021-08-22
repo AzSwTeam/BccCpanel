@@ -52,13 +52,15 @@
                                 {
                                     string[] reqString;
 
-                                    if (item.TranFullReq.Contains(','))
-                                    {
-                                        reqString = item.TranFullReq.Split(',');
-                                        item.TranFromAccount = reqString[3];
-                                        item.TranToAccount = reqString[4];
-                                        item.TranReqAmount = reqString[z];
-                                    }
+                                    //if (item.TranFullReq.Contains(','))
+                                    //{
+
+                                    //    reqString = item.TranFullReq.Split(',');
+                                    //    item.TranFromAccount = reqString[0];
+                                    //    item.TranToAccount = reqString[1];
+                                    //    item.TranReqAmount = reqString[2];
+
+                                    //}
 
                                     if (item.TranStatus == "Secussfully")
                                     {
@@ -73,7 +75,7 @@
                                                 @Html.DisplayFor(modelItem => item.TranToAccount)
                                             </td>
                                             <td style="font-size:small">
-                                                @Html.DisplayFor(modelItem => item.TranReqAmount)
+                                                @Html.DisplayFor(modelItem => item.TranAmount)
                                             </td>
                                             <td style="font-size:small">
                                                 @Html.DisplayFor(modelItem => item.TranResult)

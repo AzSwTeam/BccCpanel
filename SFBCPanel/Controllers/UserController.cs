@@ -374,8 +374,8 @@ namespace SFBCPanel.Controllers
                 AddCellToBody(tableLayout, user.Username.ToString());
                 AddCellToBody(tableLayout, user.LoginTime);
                 AddCellToBody(tableLayout, user.IpAddress);
-                AddCellToBody(tableLayout, user.userstatus);
-                AddCellToBody(tableLayout, user.category);
+                AddCellToBody(tableLayout, user.UserStatus);
+                AddCellToBody(tableLayout, user.Category);
                 AddCellToBody(tableLayout, user.UserID);
             }
 
@@ -626,6 +626,31 @@ namespace SFBCPanel.Controllers
             else
             {
                 ModelState.AddModelError("", "Can not deactivate user");
+                return View("Users");
+            }
+            // return View("Index");
+        }
+
+        public ActionResult Activate(int id)
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_branch"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            int records = ds.Active(id);
+            if (records > 0)
+            {
+                String message = "User Activeted Successfully";
+                Session["userresult"] = message;
+                return RedirectToAction("Users", "User");
+            }
+            else
+            {
+                ModelState.AddModelError("", "Can not Activate user");
                 return View("Users");
             }
             // return View("Index");

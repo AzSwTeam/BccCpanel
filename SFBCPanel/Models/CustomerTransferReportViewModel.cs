@@ -34,6 +34,7 @@ namespace SFBCPanel.Models
         //[Required]
         [Display(Name = "Account Number")]
         public string AccountNumber { get; set; }
+       
         [Display(Name = "User mobile")]
         public string UserMobile { get; set; }
         [Display(Name = "Transaction Name")]

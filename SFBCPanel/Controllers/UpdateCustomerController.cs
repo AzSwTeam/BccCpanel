@@ -76,31 +76,31 @@ namespace Cpanel.Controllers
                 model.Currencies = ds.PopulateCurrencies();
                 model.catgories = ds.GetGatgories();
                 //model.catgories.RemoveAt(0);
-                var selectedBranch = model.Branches.Find(p => p.Value == model.BranchCode.ToString());
-                var selectedAccType = model.AccTypes.Find(p => p.Value == model.AccountTypecode.ToString());
-                var selectedCurrency = model.Currencies.Find(p => p.Value == model.CurrencyCode.ToString());
-                var selectedcategory = model.catgories.Find(p => p.Value == model.CategoryCode.ToString());
+                //var selectedBranch = model.Branches.Find(p => p.Value == model.BranchCode.ToString());
+                //var selectedAccType = model.AccTypes.Find(p => p.Value == model.AccountTypecode.ToString());
+                //var selectedCurrency = model.Currencies.Find(p => p.Value == model.CurrencyCode.ToString());
+                //var selectedcategory = model.catgories.Find(p => p.Value == model.CategoryCode.ToString());
 
-                if (selectedBranch != null)
-                {
-                    selectedBranch.Selected = true;
+                //if (selectedBranch != null)
+                //{
+                //    selectedBranch.Selected = true;
 
-                }
-                if (selectedAccType != null)
-                {
-                    selectedAccType.Selected = true;
+                //}
+                //if (selectedAccType != null)
+                //{
+                //    selectedAccType.Selected = true;
 
-                }
-                if (selectedCurrency != null)
-                {
-                    selectedCurrency.Selected = true;
+                //}
+                //if (selectedCurrency != null)
+                //{
+                //    selectedCurrency.Selected = true;
 
-                }
-                if (selectedcategory != null)
-                {
-                    selectedcategory.Selected = true;
+                //}
+                //if (selectedcategory != null)
+                //{
+                //    selectedcategory.Selected = true;
 
-                }
+                //}
 
 
                 if (ModelState.IsValidField(model.BranchCode) && ModelState.IsValidField(model.AccountNumber) &&
@@ -108,7 +108,7 @@ namespace Cpanel.Controllers
 
                 {
                     custinfo infomodel = new custinfo();
-                    String fullaccount = "23" + model.BranchCode + model.AccountTypecode + model.CurrencyCode + model.AccountNumber;
+                    String fullaccount = "22" + model.BranchCode + model.AccountTypecode + model.CurrencyCode + model.AccountNumber;
                     String response;
 
                     infomodel = ds.getcustinfo(model.BranchCode, model.AccountTypecode, model.AccountNumber, model.CurrencyCode, model.CategoryCode, fullaccount);
@@ -116,7 +116,7 @@ namespace Cpanel.Controllers
                     if (response.Equals("This Account is Already exist") && infomodel.status.ToString().Equals("A"))
                     {
                         //String Accountnumber = "13" + model.BranchCode + model.AccountTypecode + model.CurrencyCode + model.AccountNumber;
-                        String Accountnumber = "23" + model.BranchCode + model.AccountTypecode + model.CurrencyCode + model.AccountNumber;
+                        String Accountnumber = "22" + model.BranchCode + model.AccountTypecode + model.CurrencyCode + model.AccountNumber;
                         infomodel.Profiles = ds.PopulateProfiles();
                         Session["resultcustinfo"] = infomodel;
                         return RedirectToAction("Detials");
@@ -218,9 +218,13 @@ namespace Cpanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            string message;
+
+           
+           
+                string message;
 
             model = ds.GetUserRegistrationData(model.placeholder);
+           
 
             model.Branches = ds.PopulateBranchs(model.BranchCode, model.placeholder);
             model.AccTypes = ds.PopulateAccountTypes(model.placeholder);
@@ -330,7 +334,6 @@ namespace Cpanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            ModelState.Clear();
             CustomerRegBankinfo model = new CustomerRegBankinfo();
             if (passedmodel.placeholder != null)
             {
@@ -340,11 +343,11 @@ namespace Cpanel.Controllers
 
                 model.Branches = ds.PopulateBranchs(model.BranchCode, passedmodel.placeholder);
                 model.AccTypes = ds.PopulateAccountTypes(passedmodel.placeholder);
-                model.Currencies = ds.PopulateCurrencies(model.CurrencyCode);
+                model.Currencies = ds.PopulateCurrencies();
 
                 model.catgories = ds.GetGatgories();
                 model.Channels = ds.Channels();
-                return RedirectToAction("CustInfo", model);
+                return View("CustInfo", model);
             }
             else
             {

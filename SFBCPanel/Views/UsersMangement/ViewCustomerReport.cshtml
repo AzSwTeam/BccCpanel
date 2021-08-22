@@ -59,10 +59,10 @@
                                     @Html.DisplayNameFor(model => model.IpAddress)
                                 </th>
                                 <th style="font-size:small">
-                                    @Html.DisplayNameFor(model => model.userstatus)
+                                    @Html.DisplayNameFor(model => model.UserStatus)
                                 </th>
                                 <th style="font-size:small">
-                                    @Html.DisplayNameFor(model => model.category)
+                                    @Html.DisplayNameFor(model => model.Category)
                                 </th>
                                 <th style="font-size:small">
                                     @Html.DisplayNameFor(model => model.UserID)
@@ -86,10 +86,10 @@
                                         @Html.DisplayFor(modelItem => item.IpAddress)
                                     </td>
                                     <td style="font-size:small">
-                                        @Html.DisplayFor(modelItem => item.userstatus)
+                                        @Html.DisplayFor(modelItem => item.UserStatus)
                                     </td>
                                     <td style="font-size:small">
-                                        @Html.DisplayFor(modelItem => item.category)
+                                        @Html.DisplayFor(modelItem => item.Category)
                                     </td>
                                     <td style="font-size:small">
                                         @Html.DisplayFor(modelItem => item.UserID)
@@ -105,7 +105,9 @@
                 </div>
             </div>
         </div>
-        @using (Html.BeginForm("PrintUsersLog", "User", new { id = "form" }))
+        @*@using (Html.BeginForm("PrintUsersLog", "User", new { id = "form" }))*@
+        @*@using (Html.BeginForm("CreatePdf", "User", new { id = "form" })*@
+        @using (Html.BeginForm("SaveCustomerPDF", "UsersMangement", new { id = "form" }))
         {
             <div class="form-group">
                 <div class="col-xs-8 col-xs-offset-5">

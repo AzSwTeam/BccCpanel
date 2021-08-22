@@ -1,6 +1,7 @@
-﻿@using cPanel.Models;
+﻿
+@model  IEnumerable<SFBCPanel.Models.LatestTransactions>
+
 @using SFBCPanel.Models;
-@model  IEnumerable<cpanel.Models.LatestTransactions>
 
 @{
     ViewBag.Title = "Connection / Transactions Monitoring";
@@ -490,7 +491,7 @@
     </script>*@
 
 <script>
-                $(document).on('click', '.flip', function () {
+                    $(document).on('click', '.flip', function () {
             let card = $(this).closest('.card');
             if (card.hasClass('flip-it')) card.removeClass('flip-it'); else
                 card.addClass('flip-it');

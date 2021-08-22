@@ -36,6 +36,8 @@ namespace SFBCPanel.Models
         //[Required]
         [Display(Name = "Account Currency")]
         public string Currency { get; set; }
+
+        public string placeholder { get; set; }
         //[Required]
         [Display(Name = "Account Type")]
         public string AccountType { get; set; }

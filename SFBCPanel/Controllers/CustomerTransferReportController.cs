@@ -76,8 +76,8 @@ namespace SFBCPanel.Controllers
 
                 //}
 
-                if (ModelState.IsValid)
-                {
+                //if (ModelState.IsValid)
+                //{
                     //String CustFullAccount = "13" + model.BranchCode + model.AccountTypecode + model.CurrencyCode +
                     //                         model.AccountNumber;
                     String CustFullAccount =  model.AccountNumber;
@@ -107,7 +107,7 @@ namespace SFBCPanel.Controllers
                         ModelState.AddModelError("", message);
                         return View(model);
                     }
-                }
+                //}
             }
             catch (Exception e)
             {

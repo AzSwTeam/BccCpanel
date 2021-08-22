@@ -2,7 +2,7 @@
 @using SFBCPanel.Models;
 
 @{
-    ViewBag.Title = "Credit API Reports";
+    ViewBag.Title = "Biller Reports";
     Layout = "~/Views/Shared/_Layout.cshtml";
     List<CustomerTransferReportViewModel> billersreport = Session["billersreport"] as List<CustomerTransferReportViewModel>;
     List<SelectListItem> billers = Session["bilers"] as List<SelectListItem>;
@@ -53,7 +53,7 @@
                                 <br /><br />
                                 <label class="control-label col-md-1" style="margin-top:0.5%">Biller</label>
                                 <div class="col-md-4">
-                                   
+
                                     @Html.DropDownListFor(model => model.Biller, billers, new { @class = "form-control ", @placeholder = "Biller...", @id = "biller" })
 
                                 </div>
@@ -67,70 +67,128 @@
                             </div>
                             <table id="example" class="display nowrap" style="font-size:small">
                                 <thead>
+                                    @*<tr>
+            <th style="font-size:small">
+                Biller id
+            </th>
+            <th style="font-size:small">
+                Transaction date
+            </th>
+            <th style="font-size:small">
+                Biller name
+            </th>
+            <th style="font-size:small">
+                Customer name
+            </th>
+            <th style="font-size:small">
+                Voucher
+            </th>
+            <th style="font-size:small">
+                Bill amount
+            </th>
+            <th style="font-size:small">
+                Trace number
+            </th>
+            <th style="font-size:small">
+                Biller response
+            </th>
+            <th style="font-size:small">
+                Bank response
+            </th>
+        </tr>*@
                                     <tr>
                                         <th style="font-size:small">
-                                            Biller id
+                                            id
                                         </th>
                                         <th style="font-size:small">
-                                            Transaction date
+                                            Tran date
+                                        </th>
+
+                                        <th style="font-size:small">
+                                            Biller Name
+                                        </th>
+
+                                        <th style="font-size:small">
+                                            BILLER VOUCHER
                                         </th>
                                         <th style="font-size:small">
-                                            Biller name
+                                            BILL AMOUNT
                                         </th>
                                         <th style="font-size:small">
-                                            Customer name
+                                            BILLER RESPONSE
                                         </th>
                                         <th style="font-size:small">
-                                            Voucher
+                                            BBL BNKREFRENCE
                                         </th>
                                         <th style="font-size:small">
-                                            Bill amount
+                                            BBL SYSTRACENO
                                         </th>
-                                        <th style="font-size:small">
-                                            Trace number
-                                        </th>
-                                        <th style="font-size:small">
-                                            Biller response
-                                        </th>
-                                        <th style="font-size:small">
-                                            Bank response
-                                        </th>
+
                                     </tr>
                                 </thead>
                                 <tbody id="tablebody">
                                     @foreach (var transaction in billersreport)
                                     {
+                                        @*<tr>
+                <td style="font-size:small">
+                    @transaction.bbl_id
+                </td>
+                <td style="font-size:small">
+                    @transaction.bbl_trandate
+                </td>
+                <td style="font-size:small">
+                    @transaction.bil_name
+                </td>
+                <td style="font-size:small">
+                    @transaction.bbl_customername
+                </td>
+                <td style="font-size:small">
+                    @transaction.bbl_billervoucher
+                </td>
+                <td style="font-size:small">
+                    @transaction.bbl_billamount
+                </td>
+                <td style="font-size:small">
+                    @transaction.bbl_sys_traceno
+                </td>
+                <td style="font-size:small">
+                    @transaction.bbl_response
+                </td>
+                <td style="font-size:small">
+                    @transaction.bbl_bnkresponse
+                </td>
+            </tr>*@
+
                                         <tr>
                                             <td style="font-size:small">
-                                                @transaction.bbl_id
+                                                @transaction.ID
                                             </td>
                                             <td style="font-size:small">
-                                                @transaction.bbl_trandate
+                                                @transaction.TRAN_Data
+                                            </td>
+
+                                            <td style="font-size:small">
+                                                @transaction.Biller_Name
+                                            </td>
+
+                                            <td style="font-size:small">
+                                                @transaction.BILLER_VOUCHER
                                             </td>
                                             <td style="font-size:small">
-                                                @transaction.bil_name
+                                                @transaction.BILL_AMOUNT
                                             </td>
                                             <td style="font-size:small">
-                                                @transaction.bbl_customername
+                                                @transaction.BBL_BILLERRESPONSE
                                             </td>
                                             <td style="font-size:small">
-                                                @transaction.bbl_billervoucher
+                                                @transaction.BBL_BNKREFRENCE
                                             </td>
                                             <td style="font-size:small">
-                                                @transaction.bbl_billamount
+                                                @transaction.BBL_SYS_TRACENO
                                             </td>
-                                            <td style="font-size:small">
-                                                @transaction.bbl_sys_traceno
-                                            </td>
-                                            <td style="font-size:small">
-                                                @transaction.bbl_response
-                                            </td>
-                                            <td style="font-size:small">
-                                                @transaction.bbl_bnkresponse
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
+                                            </tr>
+                                            }
+                                    </tbody>
                             </table>
                             <br />
                             <br />
@@ -141,6 +199,25 @@
             </div>
         </div>
     </div>
+    @*<div class="col-xs-57 col-xs-offset-6" style="position:relative;right:9%">
+        <input type="submit" onclick="submitanddisable()" formaction="@Url.Action("CreatebillerPdf", "CustomerReport")" value="Print report" class="btn btn-lg" style="color:white;font-size:small" />
+    </div>*@
+
+    <div class="box-footer">
+        <p>
+            @using (Html.BeginForm("SavePDF4", "CustomerReport"))
+            {
+                <br />
+                <div class="form-group">
+                    <div class="col-xs-4 col-xs-offset-5">
+                        <input type="submit" value="Print"  class="btn btn-block btn-flat"  style="color:white;font-size:small"/>
+                    </div>
+                </div>
+            }
+        </p>
+    </div>
+    <br />
+    <br />
 </section>
 
 <script>
@@ -165,15 +242,23 @@
                     $.each(result, function (status, data) {
                         $.each(data, function (innerstatus, innerdata) {
                             var data = [];
-                            data.push(innerdata.bbl_id);
-                            data.push(innerdata.bbl_trandate);
-                            data.push(innerdata.bil_name);
-                            data.push(innerdata.bbl_customername);
-                            data.push(innerdata.bbl_billervoucher);
-                            data.push(innerdata.bbl_billamount);
-                            data.push(innerdata.bbl_sys_traceno);
-                            data.push(innerdata.bbl_response);
-                            data.push(innerdata.bbl_bnkresponse);
+                            //data.push(innerdata.bbl_id);
+                            //data.push(innerdata.bbl_trandate);
+                            //data.push(innerdata.bil_name);
+                            //data.push(innerdata.bbl_customername);
+                            //data.push(innerdata.bbl_billervoucher);
+                            //data.push(innerdata.bbl_billamount);
+                            //data.push(innerdata.bbl_sys_traceno);
+                            //data.push(innerdata.bbl_response);
+                            //data.push(innerdata.bbl_bnkresponse);
+                            data.push(innerdata.ID);
+                            data.push(innerdata.TRAN_Data);
+                            data.push(innerdata.Biller_Name);
+                            data.push(innerdata.BILLER_VOUCHER);
+                            data.push(innerdata.BILL_AMOUNT);
+                            data.push(innerdata.BBL_BILLERRESPONSE);
+                            data.push(innerdata.BBL_BNKREFRENCE);
+                            data.push(innerdata.BBL_SYS_TRACENO);
                             $("#example").dataTable().fnAddData(data);
                         });
                     });

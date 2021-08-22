@@ -304,7 +304,7 @@ namespace SFBCpanel.Controllers
         public ActionResult DisputeDetails(string dispute_id)
         {
             //getting dispute details data
-            Dispute dispute_details = new Dispute();
+             Dispute dispute_details = new Dispute();
             dispute_details = ds.GetDispute(dispute_id);
             //getting dispute comments
             dispute_details.Comments = ds.GetDisputeComments(dispute_id);
@@ -1035,6 +1035,205 @@ namespace SFBCpanel.Controllers
             return tableLayout;
         }
 
+        public FileResult SavePDF4()
+        {
+
+
+
+            MemoryStream workStream = new MemoryStream();
+            StringBuilder status = new StringBuilder("");
+            DateTime dTime = DateTime.Now;
+            //file name to be created   
+            string strPDFFileName = string.Format("CustomerCountReport For " /*+ Session["totalbillercustomer"].ToString() */+ dTime.ToString("ddMMMyyyyHHmmss") + "-" + ".pdf");
+            Document doc = new Document();
+            doc.SetMargins(0f, 0f, 0f, 0f);
+            //Create PDF Table with 6 columns  
+            /*PdfPTable tableLayout = new PdfPTable(5);*/
+            PdfPTable tableLayout = new PdfPTable(8);
+            doc.SetMargins(0f, 0f, 0f, 0f);
+            //Create PDF Table  
+
+            //file will created in this path  
+            string strAttachment = Server.MapPath("~/Downloadss/" + strPDFFileName);
+
+            PdfWriter.GetInstance(doc, workStream).CloseStream = false;
+            
+            doc.Open();
+
+            //Add Content to PDF   
+
+            doc.Add(Add_Content_To_PDF4(tableLayout));
+
+            // Closing the document  
+            doc.Close();
+
+            byte[] byteInfo = workStream.ToArray();
+            workStream.Write(byteInfo, 0, byteInfo.Length);
+            workStream.Position = 0;
+
+
+            return File(workStream, "application/pdf", strPDFFileName);
+
+        }
+
+        protected PdfPTable Add_Content_To_PDF4(PdfPTable tableLayout)
+        {
+
+
+
+            PdfPTableHeader tableHeader = new PdfPTableHeader();
+
+            string fontpath = Environment.GetEnvironmentVariable("SystemRoot") + "\\fonts\\times.ttf";
+            BaseFont basefont = BaseFont.CreateFont(fontpath, BaseFont.IDENTITY_H, true);
+            float[] headers = { 25, 24, 45, 30, 30, 30, 25, 25 }; //Header Widths  
+            tableLayout.SetWidths(headers); //Set the pdf headers  
+            tableLayout.WidthPercentage = 95; //Set the PDF File witdh percentage  
+            tableLayout.HeaderRows = 1;
+
+            //Add Title to the PDF file at the top  
+
+            //List < Employee > UserLog = _context.UserLog.ToList < Employee > (); 
+            //List<SelectListItem> billers = Session["bilers"] as List<SelectListItem>;
+            List<CustomerTransferReportViewModel> req_res_data_biller = new List<CustomerTransferReportViewModel>();
+            req_res_data_biller = (List<CustomerTransferReportViewModel>)Session["billersreport"];
+
+            DateTime dTime = DateTime.Now;
+
+            //paragraphs
+            Paragraph Title = new Paragraph("FCB - NAS ALBAIT MOBILE",
+                new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.WHITE));
+            Paragraph Title2 = new Paragraph("Customer Report For " + "bilers".ToString(),
+               new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.WHITE));
+            Paragraph Date = new Paragraph("Date: " + dTime.ToString("dd-MMM-yyyy"),
+                new Font(Font.FontFamily.HELVETICA, 5, 1, iTextSharp.text.BaseColor.WHITE));
+            Paragraph Time = new Paragraph("TIME:" + dTime.ToString("HH:mm:ss"),
+                new Font(Font.FontFamily.HELVETICA, 5, 1, iTextSharp.text.BaseColor.WHITE));
+            Paragraph Empty = new Paragraph("Empty",
+            new Font(Font.FontFamily.HELVETICA, 5, 1, iTextSharp.text.BaseColor.WHITE));
+            //Chunk c = new Chunk("Total of Customers Registered : " + Session["totalbillercustomer"].ToString(),
+            //    new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.WHITE));
+
+            //Paragraph Total = new Paragraph(c);
+            //Adding Cells
+            Paragraph empty = new Paragraph("\n\n",
+                new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+            //Adding Cells
+            tableLayout.AddCell(new PdfPCell(new Phrase(Title))
+            {
+                Colspan = 5,
+                PaddingLeft = 30,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 5,
+                PaddingTop = 5,
+                BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_CENTER
+            });
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(Title2))
+            {
+                Colspan = 5,
+                PaddingLeft = 30,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 5,
+                PaddingTop = 5,
+                BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_CENTER
+            });
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(Date))
+            {
+                Colspan = 2,
+                PaddingRight = 10,
+                Border = 0,
+                PaddingBottom = 10,
+                BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_LEFT
+            });
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(Time))
+            {
+                Colspan = 6,
+                PaddingLeft = 10,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 10,
+                PaddingTop = 5,
+
+                BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_RIGHT
+            });
+
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(Empty))
+            {
+                Colspan = 8,
+                PaddingLeft = 60,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 15,
+                PaddingTop = 15,
+                HorizontalAlignment = Element.ALIGN_LEFT
+            });
+
+            //Add header 
+
+            AddCellToHeader4(tableLayout, "Biller id");
+            AddCellToHeader4(tableLayout, "Transaction date");
+            AddCellToHeader4(tableLayout, "Biller name");
+            AddCellToHeader4(tableLayout, "Customer name");
+            AddCellToHeader4(tableLayout, "Voucher");
+            AddCellToHeader4(tableLayout, "Bill amount");
+            AddCellToHeader4(tableLayout, "Trace number");
+            AddCellToHeader4(tableLayout, "Biller response");
+            //AddCellToHeader(tableLayout, "Bank_response");
+
+
+            ////Add body  
+
+            foreach (var emp in req_res_data_biller)
+            {
+
+                AddCellToBody4(tableLayout, emp.bbl_id.ToString());
+                AddCellToBody4(tableLayout, emp.bbl_trandate.ToString());
+                AddCellToBody4(tableLayout, emp.bil_name.ToString());
+                AddCellToBody4(tableLayout, emp.bbl_customername.ToString());
+                AddCellToBody4(tableLayout, emp.bbl_billervoucher.ToString());
+                AddCellToBody4(tableLayout, emp.bbl_billamount.ToString());
+                AddCellToBody4(tableLayout, emp.bbl_sys_traceno.ToString());
+                AddCellToBody4(tableLayout, emp.bbl_response.ToString());
+                //AddCellToBody(tableLayout, emp.Bank_response.ToString());
+
+            }
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(empty))
+            {
+                Colspan = 4,
+                PaddingLeft = 60,
+                Rowspan = 3,
+                Border = 1,
+                PaddingTop = 20,
+
+                PaddingBottom = 5,
+                HorizontalAlignment = Element.ALIGN_LEFT
+
+            });
+            //tableLayout.AddCell(new PdfPCell(new Phrase(Total))
+            //{
+            //    Colspan = 4,
+            //    PaddingLeft = 60,
+            //    Rowspan = 3,
+            //    Border = 1,
+            //    PaddingTop = 5,
+            //    BackgroundColor = new BaseColor(67, 160, 106),
+            //    PaddingBottom = 5,
+            //    HorizontalAlignment = Element.ALIGN_CENTER
+            //});
+
+            return tableLayout;
+        }
+
         //Add Content
         protected PdfPTable Add_Content_To_PDF(PdfPTable tableLayout)
         {
@@ -1138,8 +1337,9 @@ namespace SFBCpanel.Controllers
 
             AddCellToHeader(tableLayout, "Name");
             AddCellToHeader(tableLayout, "Status");
-            //AddCellToHeader(tableLayout, "Account");
-            //AddCellToHeader(tableLayout, "Branch");
+
+            AddCellToHeader(tableLayout, "Branch");
+            AddCellToHeader(tableLayout, "Account");
 
             ////Add body  
 
@@ -1148,8 +1348,9 @@ namespace SFBCpanel.Controllers
 
                 AddCellToBody(tableLayout, emp.CustomerName.ToString());
                 AddCellToBody(tableLayout, emp.CustStatus.ToString());
-                //AddCellToBody(tableLayout, emp.AccountNumber.ToString());
-                //AddCellToBody(tableLayout, emp.Branch.ToString());
+
+                AddCellToBody(tableLayout, emp.Branch.ToString());
+                AddCellToBody(tableLayout, emp.AccountNumber.ToString());
 
             }
 
@@ -1243,6 +1444,67 @@ namespace SFBCpanel.Controllers
             }
         }
 
+        private static void AddCellToHeader4(PdfPTable tableLayout, string cellText)
+        {
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(cellText, new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(67, 160, 106))))
+            {
+                HorizontalAlignment = Element.ALIGN_LEFT,
+                Padding = 5,
+                Border = Rectangle.BOX,
+                BorderWidth = 1,
+                BorderWidthLeft = 0,
+                BorderWidthRight = 0,
+                BorderWidthTop = 0,
+
+                BackgroundColor = new iTextSharp.text.BaseColor(255, 255, 255)
+            });
+        }
+
+        // Method to add single cell to the body  
+        private static void AddCellToBody4(PdfPTable tableLayout, string cellText)
+        {
+
+            string fontpath = Environment.GetEnvironmentVariable("SystemRoot") + "\\fonts\\times.ttf";
+            BaseFont basefont = BaseFont.CreateFont(fontpath, BaseFont.IDENTITY_H, true);
+
+            const string regex_match_arabic_hebrew = @"[\u0600-\u06FF\u0590-\u05FF]+";
+            if (Regex.IsMatch(cellText, regex_match_arabic_hebrew, RegexOptions.IgnoreCase))
+            {
+                tableLayout.RunDirection = PdfWriter.RUN_DIRECTION_RTL;
+                tableLayout.AddCell(new PdfPCell(new Phrase(cellText,
+                    new Font(basefont, 8, 1, iTextSharp.text.BaseColor.BLACK)))
+                {
+                    HorizontalAlignment = Element.ALIGN_RIGHT,
+                    Padding = 5,
+                    Border = Rectangle.BOX,
+                    BorderWidth = 1,
+                    BorderWidthLeft = 0,
+                    BorderWidthRight = 0,
+                    BorderWidthTop = 0,
+                    BackgroundColor = new iTextSharp.text.BaseColor(255, 255, 255)
+                });
+            }
+            else
+            {
+                tableLayout.RunDirection = PdfWriter.RUN_DIRECTION_LTR;
+
+                tableLayout.AddCell(new PdfPCell(new Phrase(cellText,
+                    new Font(basefont, 8, 1, iTextSharp.text.BaseColor.BLACK)))
+                {
+                    HorizontalAlignment = Element.ALIGN_LEFT,
+                    Padding = 5,
+                    Border = Rectangle.BOX,
+                    BorderWidth = 1,
+                    BorderWidthLeft = 0,
+                    BorderWidthRight = 0,
+                    BorderWidthTop = 0,
+
+                    BackgroundColor = new iTextSharp.text.BaseColor(255, 255, 255)
+                });
+            }
+        }
+
         public ActionResult OverviewReport()
         {
             Custreport model = new Custreport();
@@ -1266,155 +1528,190 @@ namespace SFBCpanel.Controllers
 
         public ActionResult BillersReport()
         {
-            //List<CustomerTransferReportViewModel> billerstransactions = new List<CustomerTransferReportViewModel>();
-            //billerstransactions = ds.GetBillersReport();
-            //Session["billersreport"] = billerstransactions;
+            ////List<CustomerTransferReportViewModel> billerstransactions = new List<CustomerTransferReportViewModel>();
+            ////billerstransactions = ds.GetBillersReport();
+            ////Session["billersreport"] = billerstransactions;
+            //List<req_res_model> req_res_data = new List<req_res_model>();
+            //dynamic requestdata = null, responsedata = null;
+            //req_res_data = ds.getreq_res_log();
+            //List<SelectListItem> billers = new List<SelectListItem>();
+            ////billers.Add(new SelectListItem
+            ////{
+            ////    Text = "All",
+            ////    Value = "All"
+            ////});
+            ////billers.Add(new SelectListItem
+            ////{
+            ////    Text = "NMSF",
+            ////    Value = "NMSF"
+            ////});
+            ////billers.Add(new SelectListItem
+            ////{
+            ////    Text = "EPORTS",
+            ////    Value = "EPORTS"
+            ////});
+            //Session["bilers"] = billers;
+
+            //List<CustomerTransferReportViewModel> billersreport = new List<CustomerTransferReportViewModel>();
+            //foreach (req_res_model transaction in req_res_data)
+            //{
+            //    //depacking json request and response
+            //    if (transaction.Request_Data != "" && transaction.Request_Data != null)
+            //    {
+            //        requestdata = JObject.Parse(transaction.Request_Data);
+            //    }
+            //    if (transaction.Response_Data != "" && transaction.Response_Data != null)
+            //    {
+            //        responsedata = JObject.Parse(transaction.Response_Data);
+            //    }
+            //    if (requestdata.PayOrgID != null && requestdata.PayCustomerCode != null)
+            //    {
+            //        string biller_id = "N/A", biller_name = "N/A", bill_voucher = "N/A", bill_amount = "N/A", customername = "N/A", bankresponse = "N/A", reversalstatus = "0", sys_traceno = "N/A", billerresponse = "N/A";
+            //        if (requestdata.PayOrgID == "2")
+            //        {
+            //            biller_id = "8";
+            //            biller_name = "NMSF";
+            //        }
+            //        if (responsedata != null && responsedata.PaymentVoucherNo != null)
+            //        {
+            //            bill_voucher = responsedata.PaymentVoucherNo;
+            //        }
+            //        if (responsedata != null && responsedata.RequiredAmount != null)
+            //        {
+            //            bill_amount = responsedata.RequiredAmount;
+            //        }
+            //        if (responsedata != null && responsedata.TranNo != null)
+            //        {
+            //            sys_traceno = responsedata.TranNo;
+            //        }
+            //        if (responsedata != null && responsedata.PayCustomerName != null)
+            //        {
+            //            customername = responsedata.PayCustomerName;
+            //        }
+            //        if (responsedata != null && responsedata.OrderStatus != null)
+            //        {
+            //            billerresponse = responsedata.OrderStatus;
+            //        }
+
+            //        billersreport.Add(new CustomerTransferReportViewModel
+            //        {
+            //            bbl_id = biller_id,
+            //            bbl_trandate = transaction.RESPONSE_DATE,
+            //            bil_name = biller_name,
+            //            bbl_billervoucher = bill_voucher,
+            //            bbl_billamount = bill_amount,
+            //            bbl_sys_traceno = sys_traceno,
+            //            bbl_reversalstatus = reversalstatus,
+            //            bbl_customername = customername,
+            //            bbl_response = billerresponse
+            //        });
+            //    }
+            //}
+            //Session["billersreport"] = billersreport;
+            //return View();
+
+
+            
             List<req_res_model> req_res_data = new List<req_res_model>();
+            req_res_model model = new req_res_model();
             dynamic requestdata = null, responsedata = null;
+
             req_res_data = ds.getreq_res_log();
+            Session["billersreport"] = req_res_data;
             List<SelectListItem> billers = new List<SelectListItem>();
-            billers.Add(new SelectListItem
-            {
-                Text = "All",
-                Value = "All"
-            });
-            billers.Add(new SelectListItem
-            {
-                Text = "NMSF",
-                Value = "NMSF"
-            });
-            billers.Add(new SelectListItem
-            {
-                Text = "EPORTS",
-                Value = "EPORTS"
-            });
+            
+            billers = ds.billers_statuses();
+
+
+            //});
             Session["bilers"] = billers;
 
-            List<CustomerTransferReportViewModel> billersreport = new List<CustomerTransferReportViewModel>();
-            foreach (req_res_model transaction in req_res_data)
-            {
-                //depacking json request and response
-                if (transaction.Request_Data != "" && transaction.Request_Data != null)
-                {
-                    requestdata = JObject.Parse(transaction.Request_Data);
-                }
-                if (transaction.Response_Data != "" && transaction.Response_Data != null)
-                {
-                    responsedata = JObject.Parse(transaction.Response_Data);
-                }
-                if (requestdata.PayOrgID != null && requestdata.PayCustomerCode != null)
-                {
-                    string biller_id = "N/A", biller_name = "N/A", bill_voucher = "N/A", bill_amount = "N/A", customername = "N/A", bankresponse = "N/A", reversalstatus = "0", sys_traceno = "N/A", billerresponse = "N/A";
-                    if (requestdata.PayOrgID == "2")
-                    {
-                        biller_id = "8";
-                        biller_name = "NMSF";
-                    }
-                    if (responsedata != null && responsedata.PaymentVoucherNo != null)
-                    {
-                        bill_voucher = responsedata.PaymentVoucherNo;
-                    }
-                    if (responsedata != null && responsedata.RequiredAmount != null)
-                    {
-                        bill_amount = responsedata.RequiredAmount;
-                    }
-                    if (responsedata != null && responsedata.TranNo != null)
-                    {
-                        sys_traceno = responsedata.TranNo;
-                    }
-                    if (responsedata != null && responsedata.PayCustomerName != null)
-                    {
-                        customername = responsedata.PayCustomerName;
-                    }
-                    if (responsedata != null && responsedata.OrderStatus != null)
-                    {
-                        billerresponse = responsedata.OrderStatus;
-                    }
-
-                    billersreport.Add(new CustomerTransferReportViewModel
-                    {
-                        bbl_id = biller_id,
-                        bbl_trandate = transaction.RESPONSE_DATE,
-                        bil_name = biller_name,
-                        bbl_billervoucher = bill_voucher,
-                        bbl_billamount = bill_amount,
-                        bbl_sys_traceno = sys_traceno,
-                        bbl_reversalstatus = reversalstatus,
-                        bbl_customername = customername,
-                        bbl_response = billerresponse
-                    });
-                }
-            }
-            Session["billersreport"] = billersreport;
             return View();
+            
         }
 
         public JsonResult FilteredBillersReport(string fromdate, string todate, string biller)
         {
+            //string formatedFromDate = DateTime.Parse(fromdate).ToString();
+            //string formatedtodate = DateTime.Parse(todate).ToString();
+            //string[] readyfromdate = formatedFromDate.Split(' ');
+            //string[] readytodate = formatedtodate.Split(' ');
+            //List<req_res_model> req_res_data = new List<req_res_model>();
+            //dynamic requestdata = null, responsedata = null;
+            //req_res_data = ds.getfilteredreq_res_log(fromdate, todate, biller);
+            //List<CustomerTransferReportViewModel> billersreport = new List<CustomerTransferReportViewModel>();
+
+            //foreach (req_res_model transaction in req_res_data)
+            //{
+            //    //depacking json request and response
+            //    if (transaction.Request_Data != null && transaction.Request_Data != "")
+            //    {
+            //        requestdata = JObject.Parse(transaction.Request_Data);
+            //    }
+            //    if (transaction.Response_Data != null && transaction.Response_Data != "")
+            //    {
+            //        responsedata = JObject.Parse(transaction.Response_Data);
+            //    }
+            //    if (requestdata != null && requestdata.PayOrgID != null && requestdata.PayCustomerCode != null)
+            //    {
+            //        string biller_id = "N/A", biller_name = "N/A", bill_voucher = "N/A", bill_amount = "N/A", customername = "N/A", bankresponse = "N/A", reversalstatus = "0", sys_traceno = "N/A", billerresponse = "N/A";
+            //        if (requestdata.PayOrgID == "2")
+            //        {
+            //            biller_id = "8";
+            //            biller_name = "NMSF";
+            //        }
+            //        if (responsedata != null && responsedata.PaymentVoucherNo != null)
+            //        {
+            //            bill_voucher = responsedata.PaymentVoucherNo;
+            //        }
+            //        if (responsedata != null && responsedata.RequiredAmount != null)
+            //        {
+            //            bill_amount = responsedata.RequiredAmount;
+            //        }
+            //        if (responsedata != null && responsedata.TranNo != null)
+            //        {
+            //            sys_traceno = responsedata.TranNo;
+            //        }
+            //        if (responsedata != null && responsedata.PayCustomerName != null)
+            //        {
+            //            customername = responsedata.PayCustomerName;
+            //        }
+            //        if (responsedata != null && responsedata.OrderStatus != null)
+            //        {
+            //            billerresponse = responsedata.OrderStatus;
+            //        }
+
+            //        billersreport.Add(new CustomerTransferReportViewModel
+            //        {
+            //            bbl_id = biller_id,
+            //            bbl_trandate = transaction.RESPONSE_DATE,
+            //            bil_name = biller_name,
+            //            bbl_billervoucher = bill_voucher,
+            //            bbl_billamount = bill_amount,
+            //            bbl_sys_traceno = sys_traceno,
+            //            bbl_reversalstatus = reversalstatus,
+            //            bbl_customername = customername,
+            //            bbl_response = billerresponse
+            //        });
+            //    }
+
+            //}
+            //Session["billersreport"] = billersreport;
+            //JsonResult data = Json(new { data = billersreport }, JsonRequestBehavior.AllowGet);
+            //data.MaxJsonLength = int.MaxValue;
+            //return data;
+
             string formatedFromDate = DateTime.Parse(fromdate).ToString();
             string formatedtodate = DateTime.Parse(todate).ToString();
             string[] readyfromdate = formatedFromDate.Split(' ');
             string[] readytodate = formatedtodate.Split(' ');
             List<req_res_model> req_res_data = new List<req_res_model>();
-            dynamic requestdata = null, responsedata = null;
+           
+
             req_res_data = ds.getfilteredreq_res_log(fromdate, todate, biller);
-            List<CustomerTransferReportViewModel> billersreport = new List<CustomerTransferReportViewModel>();
+            List<req_res_model> billersreport = new List<req_res_model>();
 
-            foreach (req_res_model transaction in req_res_data)
-            {
-                //depacking json request and response
-                if (transaction.Request_Data != null && transaction.Request_Data != "")
-                {
-                    requestdata = JObject.Parse(transaction.Request_Data);
-                }
-                if (transaction.Response_Data != null && transaction.Response_Data != "")
-                {
-                    responsedata = JObject.Parse(transaction.Response_Data);
-                }
-                if (requestdata != null && requestdata.PayOrgID != null && requestdata.PayCustomerCode != null)
-                {
-                    string biller_id = "N/A", biller_name = "N/A", bill_voucher = "N/A", bill_amount = "N/A", customername = "N/A", bankresponse = "N/A", reversalstatus = "0", sys_traceno = "N/A", billerresponse = "N/A";
-                    if (requestdata.PayOrgID == "2")
-                    {
-                        biller_id = "8";
-                        biller_name = "NMSF";
-                    }
-                    if (responsedata != null && responsedata.PaymentVoucherNo != null)
-                    {
-                        bill_voucher = responsedata.PaymentVoucherNo;
-                    }
-                    if (responsedata != null && responsedata.RequiredAmount != null)
-                    {
-                        bill_amount = responsedata.RequiredAmount;
-                    }
-                    if (responsedata != null && responsedata.TranNo != null)
-                    {
-                        sys_traceno = responsedata.TranNo;
-                    }
-                    if (responsedata != null && responsedata.PayCustomerName != null)
-                    {
-                        customername = responsedata.PayCustomerName;
-                    }
-                    if (responsedata != null && responsedata.OrderStatus != null)
-                    {
-                        billerresponse = responsedata.OrderStatus;
-                    }
-
-                    billersreport.Add(new CustomerTransferReportViewModel
-                    {
-                        bbl_id = biller_id,
-                        bbl_trandate = transaction.RESPONSE_DATE,
-                        bil_name = biller_name,
-                        bbl_billervoucher = bill_voucher,
-                        bbl_billamount = bill_amount,
-                        bbl_sys_traceno = sys_traceno,
-                        bbl_reversalstatus = reversalstatus,
-                        bbl_customername = customername,
-                        bbl_response = billerresponse
-                    });
-                }
-
-            }
+            billersreport = req_res_data;
             Session["billersreport"] = billersreport;
             JsonResult data = Json(new { data = billersreport }, JsonRequestBehavior.AllowGet);
             data.MaxJsonLength = int.MaxValue;

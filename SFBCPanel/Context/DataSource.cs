@@ -14,6 +14,7 @@ using FCBCPanel.Models;
 using System.Data.OracleClient;
 using System.Globalization;
 using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
 
 namespace SIBCPanel.Context
 {
@@ -232,7 +233,9 @@ namespace SIBCPanel.Context
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("select * from log_req_res where  RESPONSE_DATA <> 'null' and ( request_data like '%pp%' or request_data like '%ps%' or request_data like '%PP%' or request_data like '%PS%') order by request_date desc", con);
+                //OracleCommand cmd = new OracleCommand("select * from log_req_res where  RESPONSE_DATA <> 'null' and ( request_data like '%pp%' or request_data like '%ps%' or request_data like '%PP%' or request_data like '%PS%') order by request_date desc", con);
+                OracleCommand cmd = new OracleCommand("select * from billers_payment_log inner join billers_statuses on billers_payment_log.BBL_BILLERID = billers_statuses.bil_billerid order by bbl_trandate desc", con);
+
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
 
@@ -240,11 +243,23 @@ namespace SIBCPanel.Context
                 {
                     transactions.Add(new req_res_model
                     {
-                        ID = dr["ID"].ToString(),
-                        Request_Data = dr["REQUEST_DATA"].ToString(),
-                        Response_Data = dr["RESPONSE_DATA"].ToString(),
-                        CONNECTION_RESPONSE = dr["CONNECTION_RESPONSE"].ToString(),
-                        RESPONSE_DATE = dr["RESPONSE_DATE"].ToString()
+                        //ID = dr["ID"].ToString(),
+                        //Request_Data = dr["REQUEST_DATA"].ToString(),
+                        //Response_Data = dr["RESPONSE_DATA"].ToString(),
+                        //CONNECTION_RESPONSE = dr["CONNECTION_RESPONSE"].ToString(),
+                        //RESPONSE_DATE = dr["RESPONSE_DATE"].ToString()
+
+
+
+
+                        ID = dr["BBL_ID"].ToString(),
+                        TRAN_Data = dr["BBL_TRANDATE"].ToString(),
+                        Biller_Name = dr["BIL_NAME"].ToString(),
+                        BILLER_VOUCHER = dr["BBL_BILLERVOUCHER"].ToString(),
+                        BILL_AMOUNT = dr["BBL_BILLAMOUNT"].ToString(),
+                        BBL_BILLERRESPONSE = dr["BBL_BILLERRESPONSE"].ToString(),
+                        BBL_BNKREFRENCE = dr["BBL_BNKREFRENCE"].ToString(),
+                        BBL_SYS_TRACENO = dr["BBL_SYS_TRACENO"].ToString()
                     });
                 }
                 dr.Close();
@@ -260,7 +275,9 @@ namespace SIBCPanel.Context
             List<req_res_model> transactions = new List<req_res_model>();
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("select * from ( select * from log_req_res where to_date(substr(request_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr(request_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') and RESPONSE_DATA <> 'null' order by request_date desc ) where request_data like '%pp%' or request_data like '%ps%' or request_data like '%PP%' or request_data like '%PS%'", con);
+               // OracleCommand cmd = new OracleCommand("select * from ( select * from log_req_res where to_date(substr(request_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr(request_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') and RESPONSE_DATA <> 'null' order by request_date desc ) where request_data like '%pp%' or request_data like '%ps%' or request_data like '%PP%' or request_data like '%PS%'", con);
+                OracleCommand cmd = new OracleCommand("select * from billers_payment_log inner join billers_statuses on billers_payment_log.BBL_BILLERID = billers_statuses.bil_billerid and to_date(substr(bbl_trandate,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr(bbl_trandate,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') order by bbl_trandate desc ", con);
+
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
 
@@ -268,11 +285,22 @@ namespace SIBCPanel.Context
                 {
                     transactions.Add(new req_res_model
                     {
-                        ID = dr["ID"].ToString(),
-                        Request_Data = dr["REQUEST_DATA"].ToString(),
-                        Response_Data = dr["RESPONSE_DATA"].ToString(),
-                        CONNECTION_RESPONSE = dr["CONNECTION_RESPONSE"].ToString(),
-                        RESPONSE_DATE = dr["RESPONSE_DATE"].ToString()
+                        //ID = dr["ID"].ToString(),
+                        //Request_Data = dr["REQUEST_DATA"].ToString(),
+                        //Response_Data = dr["RESPONSE_DATA"].ToString(),
+                        //CONNECTION_RESPONSE = dr["CONNECTION_RESPONSE"].ToString(),
+                        //RESPONSE_DATE = dr["RESPONSE_DATE"].ToString()
+
+
+
+                        ID = dr["BBL_ID"].ToString(),
+                        TRAN_Data = dr["BBL_TRANDATE"].ToString(),
+                        Biller_Name = dr["BIL_NAME"].ToString(),
+                        BILLER_VOUCHER = dr["BBL_BILLERVOUCHER"].ToString(),
+                        BILL_AMOUNT = dr["BBL_BILLAMOUNT"].ToString(),
+                        BBL_BILLERRESPONSE = dr["BBL_BILLERRESPONSE"].ToString(),
+                        BBL_BNKREFRENCE = dr["BBL_BNKREFRENCE"].ToString(),
+                        BBL_SYS_TRACENO = dr["BBL_SYS_TRACENO"].ToString()
                     });
                 }
                 dr.Close();
@@ -584,8 +612,8 @@ namespace SIBCPanel.Context
                         Username = dr["user_log"].ToString(),
                         LoginTime = dr["last_login"].ToString(),
                         IpAddress = dr["last_log_ip"].ToString(),
-                        userstatus = dr["status"].ToString(),
-                        category = dr["category"].ToString(),
+                        UserStatus = dr["status"].ToString(),
+                        Category = dr["category"].ToString(),
                         UserID = dr["user_id"].ToString()
                     });
                     
@@ -966,7 +994,9 @@ namespace SIBCPanel.Context
             List<AccountTypeModel> accountTypes = new List<AccountTypeModel>();
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("select act_type_code,act_name,act_name_ar,act_type_id from act_types where act_sts = 'P'", con);
+                //OracleCommand cmd = new OracleCommand("select act_type_code,act_name,act_name_ar,act_type_id from act_types where act_sts = 'P'", con);
+                OracleCommand cmd = new OracleCommand("select act_type_code,act_name,act_name_ar,act_type_id from act_types where act_sts = '1'", con);
+
                 if (con.State == ConnectionState.Closed)
                 { con.Open(); }
 
@@ -1569,11 +1599,48 @@ namespace SIBCPanel.Context
             }
         }
 
+        //public Dispute GetDispute(string dispute_id)
+        //{
+        //    using (OracleConnection connection = new OracleConnection(ConfigurationManager.ConnectionStrings["ConnectionString"].ToString()))
+        //    {
+        //        Dispute dispute = new Dispute();
+        //        OracleCommand command = new OracleCommand("GETDISPUTE", connection);
+        //        command.CommandType = CommandType.StoredProcedure;
+        //        command.Parameters.Add("dp_id", OracleType.VarChar).Value = dispute_id;
+        //        command.Parameters.Add("cur", OracleType.Cursor).Direction = System.Data.ParameterDirection.Output;
+
+        //        connection.Open();
+        //        IDataReader idr = command.ExecuteReader();
+        //        while (idr.Read())
+        //        {
+        //            dispute.id = idr["ID"].ToString();
+        //            dispute.ACCOUNTFROM = idr["ACCOUNTFROM"].ToString();
+        //            //dispute.ACCOUNTFROM = getbranchnameenglish(dispute.ACCOUNTFROM.Substring(2, 3) + " - " + getaccounttype(dispute.ACCOUNTFROM.Substring(5, 5)) + " - " + dispute.ACCOUNTFROM.Substring(13));
+        //            dispute.ACCOUNTTO = idr["ACCOUNTTO"].ToString();
+        //            dispute.AMOUNT = idr["AMOUNT"].ToString();
+        //            dispute.DATETIME = idr["DATETIME"].ToString();
+        //            dispute.STATUS = idr["STATUS"].ToString();
+        //            dispute.USER_LOG = idr["USER_LOG"].ToString();
+        //            dispute.REASON = idr["REASON"].ToString();
+        //            dispute.USER_ENTRY = idr["USER_ENTRY"].ToString();
+        //            dispute.AUTHORIZOR = idr["AUTHORIZOR"].ToString();
+        //            dispute.FT = idr["FT"].ToString();
+        //            dispute.RRN = idr["RRN"].ToString();
+        //            dispute.NARRIATION = idr["NARRIATION"].ToString();
+        //            dispute.TRANSACTIONID = idr["TRANSACTIONID"].ToString();
+        //        }
+        //        idr.Close();
+        //        connection.Close();
+        //        return dispute;
+        //    }
+        //}
+
         public Dispute GetDispute(string dispute_id)
         {
             using (OracleConnection connection = new OracleConnection(ConfigurationManager.ConnectionStrings["ConnectionString"].ToString()))
             {
                 Dispute dispute = new Dispute();
+               
                 OracleCommand command = new OracleCommand("GETDISPUTE", connection);
                 command.CommandType = CommandType.StoredProcedure;
                 command.Parameters.Add("dp_id", OracleType.VarChar).Value = dispute_id;
@@ -1583,6 +1650,7 @@ namespace SIBCPanel.Context
                 IDataReader idr = command.ExecuteReader();
                 while (idr.Read())
                 {
+                  
                     dispute.id = idr["ID"].ToString();
                     dispute.ACCOUNTFROM = idr["ACCOUNTFROM"].ToString();
                     //dispute.ACCOUNTFROM = getbranchnameenglish(dispute.ACCOUNTFROM.Substring(2, 3) + " - " + getaccounttype(dispute.ACCOUNTFROM.Substring(5, 5)) + " - " + dispute.ACCOUNTFROM.Substring(13));
@@ -2209,6 +2277,18 @@ namespace SIBCPanel.Context
             using (OracleConnection con = new OracleConnection(conString))
             {
                 OracleCommand cmd = new OracleCommand("Update security_master set  user_stat='D' where  user_id='" + user_id + "'", con);
+                if (con.State == ConnectionState.Closed)
+                { con.Open(); }
+
+                return cmd.ExecuteNonQuery();
+            }
+        }
+
+        public int Active(int user_id)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("Update security_master set  user_stat='A' where  user_id='" + user_id + "'", con);
                 if (con.State == ConnectionState.Closed)
                 { con.Open(); }
 
@@ -3802,7 +3882,7 @@ namespace SIBCPanel.Context
                     }
                     else
                     {
-                        cmd5 = new OracleCommand(("select act_name from invact_types where act_type_code='" + (acc_type + "'")), con);
+                        cmd5 = new OracleCommand(("select act_name from act_types where act_type_code='" + (acc_type + "'")), con);
                         dr5 = cmd5.ExecuteReader();
                         if (dr5.HasRows)
                         {
@@ -5242,11 +5322,11 @@ namespace SIBCPanel.Context
                         if (sdr.HasRows)
                         {
 
-                            //items.Add(new SelectListItem
-                            //{
-                            //    Text = "-- Select Customer category --",
-                            //    Value = "0",
-                            //});
+                            items.Add(new SelectListItem
+                            {
+                                Text = " Select Customer category ",
+                                Value = "0",
+                            });
                             while (sdr.Read())
                             {
 
@@ -6248,9 +6328,9 @@ namespace SIBCPanel.Context
                         {
                             Username = dr[0].ToString(),
                             LoginTime = dr[1].ToString(),
-                            userstatus = dr[2].ToString(),
-                            category = dr[3].ToString(),
                             IpAddress = dr[4].ToString(),
+                            UserStatus = dr[2].ToString(),
+                            Category = dr[3].ToString(),
                             UserID = dr[5].ToString(),
                         });
                     }
@@ -6277,15 +6357,58 @@ namespace SIBCPanel.Context
                         {
                             Username = dr[0].ToString(),
                             LoginTime = dr[1].ToString(),
-                            userstatus = dr[2].ToString(),
-                            category = dr[3].ToString(),
                             IpAddress = dr[4].ToString(),
+                            UserStatus = dr[2].ToString(),
+                            Category = dr[3].ToString(),
                             UserID = dr[5].ToString(),
                         });
                     }
                 }
             }
             return userLog;
+        }
+
+        public List<SelectListItem> billers_statuses()
+        {
+            List<SelectListItem> items = new List<SelectListItem>();
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "select bil_name ,bil_billerid from billers_statuses";
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        if (sdr.HasRows)
+                        {
+
+                            items.Add(new SelectListItem
+                            {
+                                Text = " Select Billers ",
+                                Value = "0",
+                            });
+
+                            while (sdr.Read())
+                            {
+                                items.Add(new SelectListItem
+                                {
+                                    //Text = sdr["bil_name"].ToString(),
+                                    //Value = sdr["bil_billerid"].ToString()
+
+                                    Text = sdr["bil_name"].ToString(),
+                                    Value = sdr["bil_billerid"].ToString()
+                                });
+                            }
+                        }
+                    }
+                    con.Close();
+                }
+            }
+
+
+            return items;
         }
 
         internal int insertuser(string p1, string p2, string p3, string p4)
@@ -6407,13 +6530,21 @@ namespace SIBCPanel.Context
                     con.Open();
                     using (OracleDataReader dr = cmd.ExecuteReader())
                     {
+                       String amount, accountFrom, accountTo; 
                         while (dr.Read())
                         {
+                            dynamic jsonRequesrt = JsonConvert.DeserializeObject(dr["tran_req"].ToString());
+                            amount = jsonRequesrt["amount"];
+                            accountFrom = jsonRequesrt["accountfrom"];
+                            accountTo = jsonRequesrt["accountto"];
                             string[] reqString = null;
                             items.Add(new CustomerTransferReportViewModel
                             {
                                 TranDate = dr["tran_req_date"].ToString(),
-                                TranFullReq = dr["tran_req"].ToString(),
+                                //TranFullReq = dr["tran_req"].ToString(),
+                                TranAmount = amount.ToString(),
+                                TranFromAccount = accountFrom.ToString(),
+                                TranToAccount = accountTo.ToString(),
                                 TranFullResp = dr["tran_resp"].ToString(),
                                 TranResult = dr["tran_resp_result"].ToString(),
                                 TranStatus = dr["TRAN_STATUS"].ToString(),
@@ -6609,7 +6740,7 @@ namespace SIBCPanel.Context
                 //{
                 using (OracleConnection con = new OracleConnection(conString))
                 {
-                    string query = "select def_acc as account_number from users where user_log = '" + idorname + "'";
+                    string query = "select user_name,def_acc as account_number from users where user_log = '" + idorname + "'";
 
                     OracleCommand cmd = new OracleCommand(query, con);
                     con.Open();
@@ -6626,7 +6757,7 @@ namespace SIBCPanel.Context
                             usermodel.AccountNumber = dataReader["account_number"].ToString();
                             //usermodel.CategoryCode = dataReader["category_id"].ToString();
                             //usermodel.category = dataReader["category_name"].ToString();
-                            //usermodel.CustomerName = dataReader["user_name"].ToString();
+                            usermodel.CustomerName = dataReader["user_name"].ToString();
                             usermodel.CustomerID = idorname;
                         }
                     }
@@ -6704,7 +6835,7 @@ namespace SIBCPanel.Context
                 using (OracleConnection con = new OracleConnection(conString))
                 {
                     //string query = "select (select branch_code from branchs where branch_code = SUBSTR(users.def_acc,3,3)) as branch_code, (select branch_name from branchs where branch_code = SUBSTR(users.def_acc,3,3)) as branch_name, (select curr_code from currency where curr_code =  SUBSTR(def_acc,11,3)) as currency_code, (select curr_name from currency where curr_code =  SUBSTR(def_acc,11,3)) as currency_name, SUBSTR(def_acc,6,5) as account_type_code,(select act_name from act_types where ACT_TYPE_CODE = SUBSTR(def_acc,6,5)) as account_type,SUBSTR(def_acc,11,7) as account_number, (select cat_id from category where cat_id = users.catogry) as category_id,(select cat_name from category where cat_id = users.catogry) as category_name from users where user_id = '" + int.Parse(idorname) + "'";
-                    string query = "select def_acc as account_number from users where user_id = '" + idorname + "' or user_mobile = '" + idorname + "' or  SUBSTR(users.def_acc,14,7) = '" + idorname + "' or user_log = '" + idorname + "'";
+                    string query = "select user_name, def_acc as account_number from users where user_id = '" + idorname + "' or user_mobile = '" + idorname + "' or  SUBSTR(users.def_acc,14,7) = '" + idorname + "' or user_log = '" + idorname + "'";
                     OracleCommand cmd = new OracleCommand(query, con);
                     con.Open();
                     using (IDataReader dataReader = cmd.ExecuteReader())
@@ -6718,6 +6849,7 @@ namespace SIBCPanel.Context
                             //usermodel.AccountTypecode = dataReader["account_type_code"].ToString();
                             //usermodel.AccountType = dataReader["account_type"].ToString();
                             usermodel.AccountNumber = dataReader["account_number"].ToString();
+                            usermodel.CustomerName = dataReader["user_name"].ToString();
                             usermodel.CustomerID = idorname;
                         }
                     }

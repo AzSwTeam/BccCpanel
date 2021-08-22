@@ -20,8 +20,8 @@ namespace SFBCPanel.Models
         public String LoginStatus { get; set; }
 
         public String UserID { get; set; }
-        public String userstatus { get; set; }
-        public String category { get; set; }
+        public String UserStatus { get; set; }
+        public String Category { get; set; }
 
         [Display(Name = "From Date")]
         public string fromdate { get; set; }

@@ -94,7 +94,7 @@ namespace SFBCPanel.Controllers
             UsersMangementViewModel model = new UsersMangementViewModel();
 
             List<UsersMangementViewModel> accas = new List<UsersMangementViewModel>();
-            //accas = ds.GetCustomersLog();
+            accas = ds.GetCustomersLog();
 
             Session["CustomerLog"] = accas;
 
@@ -318,7 +318,7 @@ namespace SFBCPanel.Controllers
             //String oDate = DateTime.ParseExact(fromDate.ToString(), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None).ToString("dd-MMM-yyyy");
 
             //paragraphs
-            Paragraph Title = new Paragraph("Tadamonbank Internet Banking - User Log",
+            Paragraph Title = new Paragraph("FCB - NAS ALBAIT MOBILE - User Log",
                 new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
 
             Paragraph Date = new Paragraph("Date: " + dTime.ToString("dd-MMM-yyyy"),
@@ -559,7 +559,7 @@ namespace SFBCPanel.Controllers
 
 
             //paragraphs
-            Paragraph Title = new Paragraph("Tadamonbank Internet Banking - Customer Log",
+            Paragraph Title = new Paragraph("FCB - NAS ALBAIT MOBILE - Customer Log",
                 new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
 
             Paragraph Date = new Paragraph("Date: " + dTime.ToString("dd-MMM-yyyy"),
@@ -567,6 +567,8 @@ namespace SFBCPanel.Controllers
 
             Paragraph Time = new Paragraph("TIME:" + dTime.ToString("HH:mm:ss"),
                 new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+            Paragraph Empty = new Paragraph("" ,
+               new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
 
 
 
@@ -586,23 +588,23 @@ namespace SFBCPanel.Controllers
                 Colspan = 1,
                 PaddingRight = 10,
                 Border = 0,
-                PaddingBottom = 5,
+                PaddingBottom = 10,
                 HorizontalAlignment = Element.ALIGN_RIGHT
             });
 
             tableLayout.AddCell(new PdfPCell(new Phrase(Time))
             {
-                Colspan = 2,
+                Colspan = 5,
                 PaddingLeft = 10,
                 Rowspan = 1,
                 Border = 0,
-                PaddingBottom = 5,
+                PaddingBottom = 10,
                 HorizontalAlignment = Element.ALIGN_LEFT
             });
 
-            tableLayout.AddCell(new PdfPCell(new Phrase())
+            tableLayout.AddCell(new PdfPCell(new Phrase(Empty))
             {
-                Colspan = 4,
+                Colspan = 5,
                 PaddingLeft = 60,
                 Rowspan = 1,
                 Border = 0,
@@ -614,11 +616,11 @@ namespace SFBCPanel.Controllers
 
             ////Add header 
 
-            AddCellToHeader2(tableLayout, "IP Address");
+            AddCellToHeader2(tableLayout, "User Name");
             AddCellToHeader2(tableLayout, "Login Time");
-            AddCellToHeader2(tableLayout, "User Login");
-            AddCellToHeader2(tableLayout, "user Pass");
-            AddCellToHeader2(tableLayout, "Login Status");
+            AddCellToHeader2(tableLayout, "Ip Address");
+            AddCellToHeader2(tableLayout, "User Status");
+            AddCellToHeader2(tableLayout, "Category");
             AddCellToHeader2(tableLayout, "User ID");
 
             ////Add body  
@@ -626,11 +628,11 @@ namespace SFBCPanel.Controllers
             foreach (var emp in UserLog)
             {
 
-                AddCellToBody2(tableLayout, emp.IpAddress.ToString());
+                AddCellToBody2(tableLayout, emp.Username.ToString());
                 AddCellToBody2(tableLayout, emp.LoginTime.ToString());
-                AddCellToBody2(tableLayout, emp.UserLogin.ToString());
-                AddCellToBody2(tableLayout, emp.UserPass.ToString());
-                AddCellToBody2(tableLayout, emp.LoginStatus.ToString());
+                AddCellToBody2(tableLayout, emp.IpAddress.ToString());
+                AddCellToBody2(tableLayout, emp.UserStatus.ToString());
+                AddCellToBody2(tableLayout, emp.Category.ToString());
                 AddCellToBody2(tableLayout, emp.UserID.ToString());
 
             }

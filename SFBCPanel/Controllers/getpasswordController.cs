@@ -187,13 +187,13 @@ namespace Cpanel.Controllers
                 return RedirectToAction("Login", "Login");
             }
             Customerinfopass model = new Customerinfopass();
-            if (passedmodel.Branch != null)
+            if (passedmodel.placeholder != null)
             {
                 model = new Customerinfopass();
                 String userbranch = Session["user_branch"].ToString();
-                model = ds.GetUserinfoData(passedmodel.Branch);
+                model = ds.GetUserinfoData(passedmodel.placeholder);
                 model.Branches = ds.PopulateBranchs(model.BranchCode);
-                model.AccTypes = ds.PopulateAccountTypes(passedmodel.Branch);
+                model.AccTypes = ds.PopulateAccountTypes(passedmodel.placeholder);
                 model.Currencies = ds.PopulateCurrencies(model.CurrencyCode);
 
                 model.catgories = ds.GetGatgories();

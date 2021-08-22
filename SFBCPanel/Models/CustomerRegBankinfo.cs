@@ -22,6 +22,7 @@ namespace SFBCPanel.Models
        
         [Display(Name = "Customer Branch")]
         public  string Branch { get; set; }
+
         //[Required]
         [Display(Name = "Account Currency")]
         public string Currency { get; set; }

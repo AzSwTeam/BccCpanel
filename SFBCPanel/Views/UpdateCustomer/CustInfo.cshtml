@@ -47,7 +47,7 @@
                                             @Html.TextBoxFor(model => model.placeholder, new { @class = "form-control ", @placeholder = "..." })
                                         </div>
                                         <div class="col-xs-2">
-                                            <input id="loadbutton" value="Load" type="submit" class="btn btn btn-md btn-block btn-flat" formaction="@Url.Action("GetCustomerData","UpdateCustomer")" style="color:white;font-size:small" />
+                                            <input id="loadbutton" value="Load" type="submit" class="btn btn btn-md btn-block btn-flat" formaction="@Url.Action("CustInfoprocess","UpdateCustomer")" style="color:white;font-size:small" />
                                         </div>
                                     </div>
 
@@ -83,7 +83,7 @@
                                     <div class="form-group">
                                         @Html.LabelFor(model => model.AccountNumber, new { @class = "control-label col-md-4 text-left" })
                                         <div class="col-md-8">
-                                            @Html.TextBoxFor(model => model.AccountNumber, new { @class = "form-control ", @placeholder = "Account #...", @maxlength = "7", @id = "accountnumber", @type = "number", @Value = (Model.AccountNumber == null) ? "0" : Model.AccountNumber.ToString() })
+                                            @Html.TextBoxFor(model => model.AccountNumber, new { @class = "form-control ", @placeholder = "Account #...", @id = "accountnumber", @type = "number", @Value = (Model.AccountNumber == null) ? "" : Model.AccountNumber.ToString() })
                                             @Html.ValidationMessageFor(model => model.AccountNumber)
                                         </div>
                                     </div>
@@ -123,7 +123,7 @@
 
                                     <div class="form-group">
                                         <div class="col-xs-57 col-xs-offset-6">
-                                            <input type="submit" onclick="submitanddisable()" formaction="@Url.Action("CustInfo","UpdateCustomer")" value="Submit" class="btn btn-lg btn-block btn-flat" style="color:white;font-size:small" />
+                                            <input type="submit" onclick="submitanddisable()" formaction="@Url.Action("GetCustomerData","UpdateCustomer")" value="Submit" class="btn btn-lg btn-block btn-flat" style="color:white;font-size:small" />
                                         </div>
                                     </div>
                                 </div>

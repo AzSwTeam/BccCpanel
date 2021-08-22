@@ -78,7 +78,7 @@
                                     <div class="form-group">
                                         @Html.LabelFor(model => model.AccountNumber, new { @class = "control-label col-md-4" })
                                         <div class="col-md-8">
-                                            @Html.TextBoxFor(model => model.AccountNumber, new { @class = "form-control ", @placeholder = "Account #...", @maxlength = "7", @id = "accountnumber", @type = "number", @Value = (Model.AccountNumber == null) ? "0" : Model.AccountNumber.ToString(), @style = "enabled:false", @readonly = "true" })
+                                            @Html.TextBoxFor(model => model.AccountNumber, new { @class = "form-control ", @placeholder = "Account #...",  @id = "accountnumber", @type = "number", @Value = (Model.AccountNumber == null) ? "" : Model.AccountNumber.ToString(), @style = "enabled:false", @readonly = "true" })
                                             @Html.ValidationMessageFor(model => model.AccountNumber)
                                         </div>
                                     </div>
