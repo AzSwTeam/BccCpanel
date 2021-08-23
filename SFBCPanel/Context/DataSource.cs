@@ -238,9 +238,13 @@ namespace SIBCPanel.Context
 
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
-
+                String bnkRefernce;
                 while (dr.Read())
                 {
+
+                    dynamic jsonRequesrt = JsonConvert.DeserializeObject(dr["bbl_bnkrefrence"].ToString());
+                    bnkRefernce = jsonRequesrt["reference"];
+
                     transactions.Add(new req_res_model
                     {
                         //ID = dr["ID"].ToString(),
@@ -258,7 +262,8 @@ namespace SIBCPanel.Context
                         BILLER_VOUCHER = dr["BBL_BILLERVOUCHER"].ToString(),
                         BILL_AMOUNT = dr["BBL_BILLAMOUNT"].ToString(),
                         BBL_BILLERRESPONSE = dr["BBL_BILLERRESPONSE"].ToString(),
-                        BBL_BNKREFRENCE = dr["BBL_BNKREFRENCE"].ToString(),
+                        //BBL_BNKREFRENCE = dr["BBL_BNKREFRENCE"].ToString(),
+                        BBL_BNKREFRENCE = bnkRefernce.ToString(),
                         BBL_SYS_TRACENO = dr["BBL_SYS_TRACENO"].ToString()
                     });
                 }
@@ -280,9 +285,13 @@ namespace SIBCPanel.Context
 
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
-
+                String bnkRefernce;
                 while (dr.Read())
                 {
+
+                    dynamic jsonRequesrt = JsonConvert.DeserializeObject(dr["bbl_bnkrefrence"].ToString());
+                    bnkRefernce = jsonRequesrt["reference"];
+
                     transactions.Add(new req_res_model
                     {
                         //ID = dr["ID"].ToString(),
@@ -299,7 +308,8 @@ namespace SIBCPanel.Context
                         BILLER_VOUCHER = dr["BBL_BILLERVOUCHER"].ToString(),
                         BILL_AMOUNT = dr["BBL_BILLAMOUNT"].ToString(),
                         BBL_BILLERRESPONSE = dr["BBL_BILLERRESPONSE"].ToString(),
-                        BBL_BNKREFRENCE = dr["BBL_BNKREFRENCE"].ToString(),
+                        //BBL_BNKREFRENCE = dr["BBL_BNKREFRENCE"].ToString(),
+                        BBL_BNKREFRENCE = bnkRefernce.ToString(),
                         BBL_SYS_TRACENO = dr["BBL_SYS_TRACENO"].ToString()
                     });
                 }
@@ -6530,12 +6540,15 @@ namespace SIBCPanel.Context
                     con.Open();
                     using (OracleDataReader dr = cmd.ExecuteReader())
                     {
-                       String amount, accountFrom, accountTo; 
+                       String amount, accountFrom, accountTo, accountFromBranch, accountFromAccType, accountFromNew; 
                         while (dr.Read())
                         {
                             dynamic jsonRequesrt = JsonConvert.DeserializeObject(dr["tran_req"].ToString());
                             amount = jsonRequesrt["amount"];
                             accountFrom = jsonRequesrt["accountfrom"];
+                            accountFromBranch = getbranchnameenglish(accountFrom.Substring(2, 3));
+                            accountFromAccType = getaccounttype(accountFrom.Substring(5, 5));
+                            accountFromNew = "Branch:  " + accountFromBranch + " " + "  Account Type:  " + accountFromAccType;
                             accountTo = jsonRequesrt["accountto"];
                             string[] reqString = null;
                             items.Add(new CustomerTransferReportViewModel
@@ -6543,7 +6556,8 @@ namespace SIBCPanel.Context
                                 TranDate = dr["tran_req_date"].ToString(),
                                 //TranFullReq = dr["tran_req"].ToString(),
                                 TranAmount = amount.ToString(),
-                                TranFromAccount = accountFrom.ToString(),
+                                //TranFromAccount = accountFrom.ToString(),
+                                TranFromAccount = accountFromNew.ToString(),
                                 TranToAccount = accountTo.ToString(),
                                 TranFullResp = dr["tran_resp"].ToString(),
                                 TranResult = dr["tran_resp_result"].ToString(),
