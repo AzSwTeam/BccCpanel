@@ -238,12 +238,12 @@ namespace SIBCPanel.Context
 
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
-                String bnkRefernce;
+                //String bnkRefernce;
                 while (dr.Read())
                 {
 
-                    dynamic jsonRequesrt = JsonConvert.DeserializeObject(dr["bbl_bnkrefrence"].ToString());
-                    bnkRefernce = jsonRequesrt["reference"];
+                    //dynamic jsonRequesrt = JsonConvert.DeserializeObject(dr["bbl_bnkrefrence"].ToString());
+                    //bnkRefernce = jsonRequesrt["reference"];
 
                     transactions.Add(new req_res_model
                     {
@@ -262,8 +262,8 @@ namespace SIBCPanel.Context
                         BILLER_VOUCHER = dr["BBL_BILLERVOUCHER"].ToString(),
                         BILL_AMOUNT = dr["BBL_BILLAMOUNT"].ToString(),
                         BBL_BILLERRESPONSE = dr["BBL_BILLERRESPONSE"].ToString(),
-                        //BBL_BNKREFRENCE = dr["BBL_BNKREFRENCE"].ToString(),
-                        BBL_BNKREFRENCE = bnkRefernce.ToString(),
+                        BBL_BNKREFRENCE = dr["BBL_BNKREFRENCE"].ToString(),
+                        //BBL_BNKREFRENCE = bnkRefernce.ToString(),
                         BBL_SYS_TRACENO = dr["BBL_SYS_TRACENO"].ToString()
                     });
                 }
@@ -285,12 +285,12 @@ namespace SIBCPanel.Context
 
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
-                String bnkRefernce;
+                //String bnkRefernce;
                 while (dr.Read())
                 {
 
-                    dynamic jsonRequesrt = JsonConvert.DeserializeObject(dr["bbl_bnkrefrence"].ToString());
-                    bnkRefernce = jsonRequesrt["reference"];
+                    //dynamic jsonRequesrt = JsonConvert.DeserializeObject(dr["bbl_bnkrefrence"].ToString());
+                    //bnkRefernce = jsonRequesrt["reference"];
 
                     transactions.Add(new req_res_model
                     {
@@ -308,8 +308,8 @@ namespace SIBCPanel.Context
                         BILLER_VOUCHER = dr["BBL_BILLERVOUCHER"].ToString(),
                         BILL_AMOUNT = dr["BBL_BILLAMOUNT"].ToString(),
                         BBL_BILLERRESPONSE = dr["BBL_BILLERRESPONSE"].ToString(),
-                        //BBL_BNKREFRENCE = dr["BBL_BNKREFRENCE"].ToString(),
-                        BBL_BNKREFRENCE = bnkRefernce.ToString(),
+                        BBL_BNKREFRENCE = dr["BBL_BNKREFRENCE"].ToString(),
+                       // BBL_BNKREFRENCE = bnkRefernce.ToString(),
                         BBL_SYS_TRACENO = dr["BBL_SYS_TRACENO"].ToString()
                     });
                 }
