@@ -15,6 +15,7 @@ using System.Data.OracleClient;
 using System.Globalization;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
+using iTextSharp.text;
 
 namespace SIBCPanel.Context
 {
@@ -22,7 +23,7 @@ namespace SIBCPanel.Context
     {
         //ConnectionString....
         private string conString = ConfigurationManager.ConnectionStrings["ConnectionString"].ConnectionString;
-
+       
         //-----------------------GET chq------------------------------------------------------
         //
         public int updatechqsts(int id, string sts)
@@ -2816,6 +2817,41 @@ namespace SIBCPanel.Context
                     return "Admin";
                 }
                 return brname;
+
+            }
+
+        }
+
+
+        public string getFromAccInfo(string account)
+        {
+            
+            String account_info = "NULL";
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "select  branch_name||'-'||act_name||'-'|| SUBSTR('" + account+ "',14,11) account_info from users u,branchs,act_types where branchs.branch_code=SUBSTR('" + account + "',3,3) and act_types.act_type_code=SUBSTR('" + account + "',6,5) ";
+
+                OracleCommand cmd = new OracleCommand(query, con);
+
+                con.Open();
+                using (IDataReader dr = cmd.ExecuteReader())
+                {
+                    while (dr.Read())
+                    {
+
+
+                        if (dr["account_info"] != DBNull.Value)
+                        {
+                            account_info = (string)dr["account_info"];
+                        }
+
+                      
+
+                    }
+                    
+                }
+                return account_info;
 
             }
 
@@ -6325,7 +6361,7 @@ namespace SIBCPanel.Context
             List<UsersMangementViewModel> userLog = new List<UsersMangementViewModel>();
             using (OracleConnection con = new OracleConnection(conString))
             {
-                string query = "select user_log,last_login,decode(user_status,'A','Active','D','Deactive','DE','Deleted','U','Unauthorized','P','Pending','N/A'),decode(catogry,'1','Personal','2','Operator','3','Authorizor','N/A'),last_log_ip,user_id from users";
+                string query = "select user_log,last_login,decode(user_status,'A','Active','D','Deactive','DE','Deleted','U','Unauthorized','P','Pending','N/A'),decode(catogry,'1','Personal','2','Operator','3','Authorizor','N/A'),last_log_ip,user_id from users order by to_date(last_login) desc";
                 if (con.State == ConnectionState.Closed)
                 { con.Open(); }
                 OracleCommand cmd = new OracleCommand(query, con);
@@ -6540,15 +6576,16 @@ namespace SIBCPanel.Context
                     con.Open();
                     using (OracleDataReader dr = cmd.ExecuteReader())
                     {
-                       String amount, accountFrom, accountTo, accountFromBranch, accountFromAccType, accountFromNew; 
+                       String amount, accountFrom, accountTo, accountFromBranch, accountFromAccType, fromAcc_Info; 
                         while (dr.Read())
                         {
                             dynamic jsonRequesrt = JsonConvert.DeserializeObject(dr["tran_req"].ToString());
                             amount = jsonRequesrt["amount"];
                             accountFrom = jsonRequesrt["accountfrom"];
-                            accountFromBranch = getbranchnameenglish(accountFrom.Substring(2, 3));
-                            accountFromAccType = getaccounttype(accountFrom.Substring(5, 5));
-                            accountFromNew = "Branch:  " + accountFromBranch + " " + "  Account Type:  " + accountFromAccType;
+                            fromAcc_Info = getFromAccInfo(accountFrom);
+                           // accountFromBranch = getbranchnameenglish(accountFrom.Substring(2, 3));
+                            //accountFromAccType = getaccounttype(accountFrom.Substring(5, 5));
+                            //accountFromNew = "Branch:  " + accountFromBranch + " " + "  Account Type:  " + accountFromAccType;
                             accountTo = jsonRequesrt["accountto"];
                             string[] reqString = null;
                             items.Add(new CustomerTransferReportViewModel
@@ -6557,7 +6594,7 @@ namespace SIBCPanel.Context
                                 //TranFullReq = dr["tran_req"].ToString(),
                                 TranAmount = amount.ToString(),
                                 //TranFromAccount = accountFrom.ToString(),
-                                TranFromAccount = accountFromNew.ToString(),
+                                TranFromAccount = fromAcc_Info.ToString(),
                                 TranToAccount = accountTo.ToString(),
                                 TranFullResp = dr["tran_resp"].ToString(),
                                 TranResult = dr["tran_resp_result"].ToString(),

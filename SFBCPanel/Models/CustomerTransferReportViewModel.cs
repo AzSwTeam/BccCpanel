@@ -43,7 +43,8 @@ namespace SFBCPanel.Models
         [Display(Name = "Amount")]
         public string TranAmount { get; set; }
 
-
+        
+        public string Account_Info { get; set; }
         //[Required]
         [Display(Name = "Branch Code")]
         public String BranchCode { get; set; }

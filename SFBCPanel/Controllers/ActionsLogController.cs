@@ -72,7 +72,7 @@ namespace SFBCPanel.Controllers
         protected PdfPTable Add_Content_To_PDF2(PdfPTable tableLayout)
         {
 
-            float[] headers = { 12, 15, 15, 20, 25, 13, 20 };  //Header Widths
+            float[] headers = { 12, 15, 15, 20, 25, 20, 20 };  //Header Widths
             tableLayout.SetWidths(headers);        //Set the pdf headers
             tableLayout.WidthPercentage = 95;       //Set the PDF File witdh percentage
             tableLayout.HeaderRows = 1;
@@ -125,7 +125,7 @@ namespace SFBCPanel.Controllers
         private static void AddCellToHeader2(PdfPTable tableLayout, string cellText)
         {
 
-            tableLayout.AddCell(new PdfPCell(new Phrase(cellText, new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.WHITE))) { HorizontalAlignment = Element.ALIGN_LEFT, Padding = 5, BackgroundColor = new iTextSharp.text.BaseColor(36, 41, 94) });
+            tableLayout.AddCell(new PdfPCell(new Phrase(cellText, new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.WHITE))) { HorizontalAlignment = Element.ALIGN_LEFT, Padding = 5, BackgroundColor = new iTextSharp.text.BaseColor(128, 128, 128) });
         }
 
         // Method to add single cell to the body
