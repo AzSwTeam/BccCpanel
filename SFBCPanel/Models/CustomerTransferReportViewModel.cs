@@ -39,10 +39,12 @@ namespace SFBCPanel.Models
         public string UserMobile { get; set; }
         [Display(Name = "Transaction Name")]
         public string TranName { get; set; }
+
         [Display(Name = "Amount")]
         public string TranAmount { get; set; }
 
-
+        
+        public string Account_Info { get; set; }
         //[Required]
         [Display(Name = "Branch Code")]
         public String BranchCode { get; set; }
@@ -84,7 +86,7 @@ namespace SFBCPanel.Models
         [Display(Name = "To Account")]
         public String TranToAccount { get; set; }
 
-        [Display(Name = "Transaction Amount")]
+        [Display(Name = "Amount")]
         public String TranReqAmount { get; set; }
 
 

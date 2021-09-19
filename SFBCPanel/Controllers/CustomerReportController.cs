@@ -13,7 +13,7 @@ using System.Web.Mvc;
 namespace SFBCpanel.Controllers
 {
 
-//old
+    //old
     public class CustomerReportController : Controller
     {
         DataSource ds = new DataSource();
@@ -94,7 +94,7 @@ namespace SFBCpanel.Controllers
                 {
                     List<Custreport> accass = new List<Custreport>();
 
-                    accass = ds.GetBranchUsersComplete(model.BranchCode, model.CategoryCode, model.StatusCode,formatedFromDate,formatedtodate);
+                    accass = ds.GetBranchUsersComplete(model.BranchCode, model.CategoryCode, model.StatusCode, formatedFromDate, formatedtodate);
                     if (accass.Count > 0)
                     {
                         if (model.BranchCode == "000")
@@ -304,7 +304,7 @@ namespace SFBCpanel.Controllers
         public ActionResult DisputeDetails(string dispute_id)
         {
             //getting dispute details data
-             Dispute dispute_details = new Dispute();
+            Dispute dispute_details = new Dispute();
             dispute_details = ds.GetDispute(dispute_id);
             //getting dispute comments
             dispute_details.Comments = ds.GetDisputeComments(dispute_id);
@@ -900,7 +900,7 @@ namespace SFBCpanel.Controllers
 
             string fontpath = Environment.GetEnvironmentVariable("SystemRoot") + "\\fonts\\times.ttf";
             BaseFont basefont = BaseFont.CreateFont(fontpath, BaseFont.IDENTITY_H, true);
-            float[] headers = { 60,40}; //Header Widths  
+            float[] headers = { 60, 40 }; //Header Widths  
             tableLayout.SetWidths(headers); //Set the pdf headers  
             tableLayout.WidthPercentage = 95; //Set the PDF File witdh percentage  
             tableLayout.HeaderRows = 1;
@@ -1057,7 +1057,7 @@ namespace SFBCpanel.Controllers
             string strAttachment = Server.MapPath("~/Downloadss/" + strPDFFileName);
 
             PdfWriter.GetInstance(doc, workStream).CloseStream = false;
-            
+
             doc.Open();
 
             //Add Content to PDF   
@@ -1520,7 +1520,7 @@ namespace SFBCpanel.Controllers
             List<CustomerTransferReportViewModel> accumulativereport = ds.TotalTransactionsAmountsPerBranch("000");
             Session["accumulativereport"] = accumulativereport;
 
-            List<CustomerTransferReportViewModel> transactionperbranch =  ds.GetTransactionPerBranch("All");
+            List<CustomerTransferReportViewModel> transactionperbranch = ds.GetTransactionPerBranch("All");
             Session["transactionperbranch"] = transactionperbranch;
 
             return View(model);
@@ -1528,8 +1528,90 @@ namespace SFBCpanel.Controllers
 
         public ActionResult BillersReport()
         {
-            
-            
+            ////List<CustomerTransferReportViewModel> billerstransactions = new List<CustomerTransferReportViewModel>();
+            ////billerstransactions = ds.GetBillersReport();
+            ////Session["billersreport"] = billerstransactions;
+            //List<req_res_model> req_res_data = new List<req_res_model>();
+            //dynamic requestdata = null, responsedata = null;
+            //req_res_data = ds.getreq_res_log();
+            //List<SelectListItem> billers = new List<SelectListItem>();
+            ////billers.Add(new SelectListItem
+            ////{
+            ////    Text = "All",
+            ////    Value = "All"
+            ////});
+            ////billers.Add(new SelectListItem
+            ////{
+            ////    Text = "NMSF",
+            ////    Value = "NMSF"
+            ////});
+            ////billers.Add(new SelectListItem
+            ////{
+            ////    Text = "EPORTS",
+            ////    Value = "EPORTS"
+            ////});
+            //Session["bilers"] = billers;
+
+            //List<CustomerTransferReportViewModel> billersreport = new List<CustomerTransferReportViewModel>();
+            //foreach (req_res_model transaction in req_res_data)
+            //{
+            //    //depacking json request and response
+            //    if (transaction.Request_Data != "" && transaction.Request_Data != null)
+            //    {
+            //        requestdata = JObject.Parse(transaction.Request_Data);
+            //    }
+            //    if (transaction.Response_Data != "" && transaction.Response_Data != null)
+            //    {
+            //        responsedata = JObject.Parse(transaction.Response_Data);
+            //    }
+            //    if (requestdata.PayOrgID != null && requestdata.PayCustomerCode != null)
+            //    {
+            //        string biller_id = "N/A", biller_name = "N/A", bill_voucher = "N/A", bill_amount = "N/A", customername = "N/A", bankresponse = "N/A", reversalstatus = "0", sys_traceno = "N/A", billerresponse = "N/A";
+            //        if (requestdata.PayOrgID == "2")
+            //        {
+            //            biller_id = "8";
+            //            biller_name = "NMSF";
+            //        }
+            //        if (responsedata != null && responsedata.PaymentVoucherNo != null)
+            //        {
+            //            bill_voucher = responsedata.PaymentVoucherNo;
+            //        }
+            //        if (responsedata != null && responsedata.RequiredAmount != null)
+            //        {
+            //            bill_amount = responsedata.RequiredAmount;
+            //        }
+            //        if (responsedata != null && responsedata.TranNo != null)
+            //        {
+            //            sys_traceno = responsedata.TranNo;
+            //        }
+            //        if (responsedata != null && responsedata.PayCustomerName != null)
+            //        {
+            //            customername = responsedata.PayCustomerName;
+            //        }
+            //        if (responsedata != null && responsedata.OrderStatus != null)
+            //        {
+            //            billerresponse = responsedata.OrderStatus;
+            //        }
+
+            //        billersreport.Add(new CustomerTransferReportViewModel
+            //        {
+            //            bbl_id = biller_id,
+            //            bbl_trandate = transaction.RESPONSE_DATE,
+            //            bil_name = biller_name,
+            //            bbl_billervoucher = bill_voucher,
+            //            bbl_billamount = bill_amount,
+            //            bbl_sys_traceno = sys_traceno,
+            //            bbl_reversalstatus = reversalstatus,
+            //            bbl_customername = customername,
+            //            bbl_response = billerresponse
+            //        });
+            //    }
+            //}
+            //Session["billersreport"] = billersreport;
+            //return View();
+
+
+
             List<req_res_model> req_res_data = new List<req_res_model>();
             req_res_model model = new req_res_model();
             dynamic requestdata = null, responsedata = null;
@@ -1537,7 +1619,7 @@ namespace SFBCpanel.Controllers
             req_res_data = ds.getreq_res_log();
             Session["billersreport"] = req_res_data;
             List<SelectListItem> billers = new List<SelectListItem>();
-            
+
             billers = ds.billers_statuses();
 
 
@@ -1545,19 +1627,90 @@ namespace SFBCpanel.Controllers
             Session["bilers"] = billers;
 
             return View();
-            
+
         }
 
         public JsonResult FilteredBillersReport(string fromdate, string todate, string biller)
         {
-            
+
+
+            //string formatedFromDate = DateTime.Parse(fromdate).ToString();
+            //string formatedtodate = DateTime.Parse(todate).ToString();
+            //string[] readyfromdate = formatedFromDate.Split(' ');
+            //string[] readytodate = formatedtodate.Split(' ');
+            //List<req_res_model> req_res_data = new List<req_res_model>();
+            //dynamic requestdata = null, responsedata = null;
+            //req_res_data = ds.getfilteredreq_res_log(fromdate, todate, biller);
+            //List<CustomerTransferReportViewModel> billersreport = new List<CustomerTransferReportViewModel>();
+
+            //foreach (req_res_model transaction in req_res_data)
+            //{
+            //    //depacking json request and response
+            //    if (transaction.Request_Data != null && transaction.Request_Data != "")
+            //    {
+            //        requestdata = JObject.Parse(transaction.Request_Data);
+            //    }
+            //    if (transaction.Response_Data != null && transaction.Response_Data != "")
+            //    {
+            //        responsedata = JObject.Parse(transaction.Response_Data);
+            //    }
+            //    if (requestdata != null && requestdata.PayOrgID != null && requestdata.PayCustomerCode != null)
+            //    {
+            //        string biller_id = "N/A", biller_name = "N/A", bill_voucher = "N/A", bill_amount = "N/A", customername = "N/A", bankresponse = "N/A", reversalstatus = "0", sys_traceno = "N/A", billerresponse = "N/A";
+            //        if (requestdata.PayOrgID == "2")
+            //        {
+            //            biller_id = "8";
+            //            biller_name = "NMSF";
+            //        }
+            //        if (responsedata != null && responsedata.PaymentVoucherNo != null)
+            //        {
+            //            bill_voucher = responsedata.PaymentVoucherNo;
+            //        }
+            //        if (responsedata != null && responsedata.RequiredAmount != null)
+            //        {
+            //            bill_amount = responsedata.RequiredAmount;
+            //        }
+            //        if (responsedata != null && responsedata.TranNo != null)
+            //        {
+            //            sys_traceno = responsedata.TranNo;
+            //        }
+            //        if (responsedata != null && responsedata.PayCustomerName != null)
+            //        {
+            //            customername = responsedata.PayCustomerName;
+            //        }
+            //        if (responsedata != null && responsedata.OrderStatus != null)
+            //        {
+            //            billerresponse = responsedata.OrderStatus;
+            //        }
+
+            //        billersreport.Add(new CustomerTransferReportViewModel
+            //        {
+            //            bbl_id = biller_id,
+            //            bbl_trandate = transaction.RESPONSE_DATE,
+            //            bil_name = biller_name,
+            //            bbl_billervoucher = bill_voucher,
+            //            bbl_billamount = bill_amount,
+            //            bbl_sys_traceno = sys_traceno,
+            //            bbl_reversalstatus = reversalstatus,
+            //            bbl_customername = customername,
+            //            bbl_response = billerresponse
+            //        });
+            //    }
+
+            //}
+            //Session["billersreport"] = billersreport;
+            //JsonResult data = Json(new { data = billersreport }, JsonRequestBehavior.AllowGet);
+            //data.MaxJsonLength = int.MaxValue;
+            //return data;
+
+
 
             string formatedFromDate = DateTime.Parse(fromdate).ToString();
             string formatedtodate = DateTime.Parse(todate).ToString();
             string[] readyfromdate = formatedFromDate.Split(' ');
             string[] readytodate = formatedtodate.Split(' ');
             List<req_res_model> req_res_data = new List<req_res_model>();
-           
+
 
             req_res_data = ds.getfilteredreq_res_log(fromdate, todate, biller);
             List<req_res_model> billersreport = new List<req_res_model>();
@@ -1656,7 +1809,7 @@ namespace SFBCpanel.Controllers
 
         public JsonResult FilteredOverviewReport(string branch_code)
         {
-            
+
             List<CustomerTransferReportViewModel> accumulativereport = ds.TotalTransactionsAmountsPerBranch(branch_code);
             Session["accumulativereport"] = accumulativereport;
             JsonResult data = Json(new { data = accumulativereport }, JsonRequestBehavior.AllowGet);
@@ -1680,7 +1833,7 @@ namespace SFBCpanel.Controllers
         public JsonResult FilterTransactionsPerBranches(string transaction_name)
         {
 
-            
+
             List<CustomerTransferReportViewModel> accumulativereport = ds.GetTransactionPerBranch(transaction_name);
 
 
@@ -1734,7 +1887,7 @@ namespace SFBCpanel.Controllers
             return data;
         }
 
-       
+
 
         //public JsonResult FilterAccounttoaccountReport(string branch_code, string status)
         //{
