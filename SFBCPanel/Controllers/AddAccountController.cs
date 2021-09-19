@@ -101,7 +101,7 @@ namespace SFBSPancel.Controllers
                 if (ModelState.IsValid)
                 {
                     //String Accountnumber = "13" + model.BranchCode + model.AccountTypecode + model.CurrencyCode + model.AccountNumber;
-                    String Accountnumber =  model.AccountNumber;
+                    String Accountnumber = model.AccountNumber;
                     String response = ds.custregcheck2(Accountnumber, model.CategoryCode);
                     if (response.Equals("This Account is Already exist"))
                     {
@@ -231,7 +231,7 @@ namespace SFBSPancel.Controllers
             Session["Accountold"] = Account;
             String CategoryCode = "1";
 
-             custinfo infomodel = ds.getcustinfo(Account.Substring(2, 3), Account.Substring(5, 5), Account.Substring(13), Account.Substring(10, 3), CategoryCode, Account);
+            custinfo infomodel = ds.getcustinfo(Account.Substring(2, 3), Account.Substring(5, 5), Account.Substring(13), Account.Substring(10, 3), CategoryCode, Account);
             String name = infomodel.user_name;
             String username = infomodel.user_log;
             string sourcebranch = ds.getbranchnameenglish(infomodel.def_account.Substring(2, 3));
@@ -476,8 +476,8 @@ namespace SFBSPancel.Controllers
                         }
                         else
                         {
-                            customerbranchcode = acc[9].ToString();
-                            customeraccounttypecode = acc[11].ToString();
+                            customerbranchcode = acc[10].ToString();
+                            customeraccounttypecode = acc[12].ToString();
                             customerbranch = ds.getbranchnameenglish(customerbranchcode);
                             customeraccounttype = ds.getaccounttype(customeraccounttypecode);
                         }
@@ -848,7 +848,7 @@ namespace SFBSPancel.Controllers
 
                         String result2 = ds.deleteaccount(Session["Accountold"].ToString(), Accountnumber, CategoryCode);
                         custinfo customerinformations = ds.getcustinfo("", "", "", "", "", Session["Accountold"].ToString());
-                        string response = core.sendpredefinedsms(customerinformations.user_id, model.AccountNumber ,"7", customerinformations.user_mobile);
+                        string response = core.sendpredefinedsms(customerinformations.user_id, model.AccountNumber, "7", customerinformations.user_mobile);
 
                         String res = " " + Accountnumber.Substring(11, 7) + " : " + result2;
 
@@ -1219,7 +1219,7 @@ namespace SFBSPancel.Controllers
                 else
                 {
                     return RedirectToAction("Authorizer");
-                }                
+                }
             }
             else
             {

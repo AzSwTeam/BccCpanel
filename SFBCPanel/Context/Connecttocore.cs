@@ -27,9 +27,9 @@ namespace SFBCPanel.Context
             {
 
                 //using (StreamReader sr = new StreamReader("C:\\Users\\Administrator\\Desktop\\GitApp\\fcbcpanel\\SFBCPanel\\Configuration\\FCBconfiguration.txt"))
-                //using (StreamReader sr = new StreamReader("C:\\inetpub\\wwwroot\\CPanel\\Configuration\\FCBconfiguration.txt"))
+                using (StreamReader sr = new StreamReader("C:\\inetpub\\wwwroot\\CPanel\\Configuration\\FCBconfiguration.txt"))
                 //using (StreamReader sr = new StreamReader("E:\\AZ\\FCB\\FCBCPanel\\SFBCPanel\\Configuration\\FCBconfiguration.txt"))
-                using (StreamReader sr = new StreamReader("C:\\Users\\Shaikh\\Desktop\\fcbcpanel\\SFBCPanel\\Configuration\\FCBconfiguration.txt"))
+                //using (StreamReader sr = new StreamReader("C:\\Users\\Shaikh\\Desktop\\fcbcpanel\\SFBCPanel\\Configuration\\FCBconfiguration.txt"))
                 {
                     string line;
                     while ((line = sr.ReadLine()) != null)
