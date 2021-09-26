@@ -62,7 +62,7 @@
                                 <br />
                                 <br />
                                 <div class="col-md-12 col-md-offset-5">
-                                    <input class="btn btn-md" id="filteraccount" type="button" style="color:white;font-size:small" value="Filter" />
+                                    <input class="btn btn-md" id="filteraccount"  onclick=" filteration()" type="button" style="color:white;font-size:small" value="Filter" />
                                 </div>
                                 <br /><br />
                             </div>
@@ -129,9 +129,32 @@
         </div>
     </div>
 
+
+    @*<div class="col-md-6">
+        <form>
+            <input type="text" id="number" value="0" />
+            <button type="button" class="btn" id="btn" onclick="incrementer()" value="Increase"></button>
+        </form>
+    </div>*@
+
+
+<div class="form-group" style="margin-bottom : 5%" >
+    <div class="col-md-12 col-md-offset-5">
+        @*<button onclick="buttonClick();">Next</button>*@
+        <input type="button" id="filteraccount" onclick="increment()" value="Next" style="background-color:#008B3B" class="btn btn-block btn-flat" />
+        <input type="button"  id="filteraccount" onclick="decrement()" value="Back" style="background-color:#008B3B" class="btn btn-block btn-flat" />
+        @*<div id="showPageCounter"></div>
+        <input type="text" id="inc" />*@
+        @*@Html.TextBoxFor(model => model.inc, new { id = "inc", value = "0" })*@
+        @*<button onclick="buttonClickdec();">Back</button>
+        @Html.TextBoxFor(model => model.increser, new { id = "incdec", value = "0" })*@
+        @*<input type="text" id="incdec" value="0"></input>*@
+    </div>
+    </div>
+
     @using (Html.BeginForm("saveaccounttoaccountreport", "CustomerReport", new { id = "form" }))
     {
-        <div class="form-group">
+        <div class="form-group" style="margin-top :3%">
             <div class="col-md-12 col-md-offset-5">
                 <input type="submit" onclick="submitanddisable()" value="Print Report" class="btn btn-lg btn-block btn-flat" style="color:white;font-size:small" />
             </div>
@@ -139,46 +162,4 @@
     }
 </section>
 
-<script>
-    $("#filteraccount").on("click", function () {
-        if ($("#fromdate").val() == "" || $("#todate").val() == "") {
-            alert("Please select date filter");
-        } else {
-            $('#overlay').show();
-            $.ajax({
-                type: 'GET',
-                cache: false,
-                url: '/CustomerReport/FilterAccountToAccountReport',
-                dataType: 'json',
-                data: {
-                    branch_code: $("#branchfilter").val(),
-                    status: $("#statusfilter").val(),
-                    fromdate: $("#fromdate").val(),
-                    todate: $("#todate").val()
-                },
-                contentType: 'application/json',
-                success: function (result) {
-                    console.log(result);
-                    $("#example").dataTable().fnClearTable();
-                    $.each(result, function (status, data) {
-                        $.each(data, function (innerstatus, innerdata) {
-                            var data = [];
-                            data.push(innerdata.alsocustomername);
-                            data.push(innerdata.TranToAccount);
-                            data.push(innerdata.TranReqAmount);
-                            data.push(innerdata.CustomerName);
-                            data.push(innerdata.TranStatus);
-                            data.push(innerdata.FT);
-                            data.push(innerdata.TranDate);
-                            $("#example").dataTable().fnAddData(data);
-                        });
-                    });
-                    $('#overlay').hide();
-                }
-            });
-        }
-    });
-
-    setInterval(function () { $("#overflow").hide(); }, 10000);
-
-</script>
+<script src="~/Scripts/account-to-account.js"></script>

@@ -289,7 +289,8 @@
                                 var data = [];
                                 data.push(innerdata.TranResult);
                                 data.push(innerdata.CurrencyCode);
-                                data.push(innerdata.TranReqAmount + ' SDG');
+                                let tranAmount = Number.parseFloat(innerdata.TranReqAmount).toLocaleString();
+                                data.push(tranAmount);
                                 $("#example").dataTable().fnAddData(data);
                             });
                         });
@@ -326,7 +327,8 @@
                                 var data = [];
                                 data.push(innerdata.TranResult);
                                 data.push(innerdata.CurrencyCode);
-                                data.push(innerdata.TranReqAmount + ' SDG');
+                                let tranAmount = Number.parseFloat(innerdata.TranReqAmount).toLocaleString();
+                                data.push(tranAmount);
                                 $("#example2").dataTable().fnAddData(data);
                             });
                         });

@@ -173,7 +173,8 @@
                             var data = [];
                             data.push(innerdata.TranFromAccount);
                             data.push(innerdata.PAN);
-                            data.push(innerdata.TranReqAmount);
+                            let tranAmount = Number.parseFloat(innerdata.TranReqAmount).toLocaleString();
+                            data.push(tranAmount);
                             data.push(innerdata.ResponseStatus);
                             data.push(innerdata.RRN);
                             data.push(innerdata.FT);

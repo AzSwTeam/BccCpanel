@@ -234,7 +234,7 @@ namespace SIBCPanel.Context
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-                //OracleCommand cmd = new OracleCommand("select * from log_req_res where  RESPONSE_DATA <> 'null' and ( request_data like '%pp%' or request_data like '%ps%' or request_data like '%PP%' or request_data like '%PS%') order by request_date desc", con);
+               // OracleCommand cmd = new OracleCommand("select * from log_req_res where  RESPONSE_DATA <> 'null' and ( request_data like '%pp%' or request_data like '%ps%' or request_data like '%PP%' or request_data like '%PS%') order by request_date desc", con);
                 OracleCommand cmd = new OracleCommand("select * from billers_payment_log inner join billers_statuses on billers_payment_log.BBL_BILLERID = billers_statuses.bil_billerid order by bbl_trandate desc", con);
 
                 con.Open();
@@ -281,7 +281,7 @@ namespace SIBCPanel.Context
             List<req_res_model> transactions = new List<req_res_model>();
             using (OracleConnection con = new OracleConnection(conString))
             {
-               // OracleCommand cmd = new OracleCommand("select * from ( select * from log_req_res where to_date(substr(request_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr(request_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') and RESPONSE_DATA <> 'null' order by request_date desc ) where request_data like '%pp%' or request_data like '%ps%' or request_data like '%PP%' or request_data like '%PS%'", con);
+                //OracleCommand cmd = new OracleCommand("select * from ( select * from log_req_res where to_date(substr(request_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr(request_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') and RESPONSE_DATA <> 'null' order by request_date desc ) where request_data like '%pp%' or request_data like '%ps%' or request_data like '%PP%' or request_data like '%PS%'", con);
                 OracleCommand cmd = new OracleCommand("select * from billers_payment_log where BBL_BILLERID = '" + biller + "' and to_date(substr(bbl_trandate,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr(bbl_trandate,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') order by bbl_trandate desc ", con);
 
                 con.Open();
@@ -310,7 +310,7 @@ namespace SIBCPanel.Context
                         BILL_AMOUNT = dr["BBL_BILLAMOUNT"].ToString(),
                         BBL_BILLERRESPONSE = dr["BBL_BILLERRESPONSE"].ToString(),
                         BBL_BNKREFRENCE = dr["BBL_BNKREFRENCE"].ToString(),
-                       // BBL_BNKREFRENCE = bnkRefernce.ToString(),
+                        // BBL_BNKREFRENCE = bnkRefernce.ToString(),
                         BBL_SYS_TRACENO = dr["BBL_SYS_TRACENO"].ToString()
                     });
                 }
@@ -510,23 +510,70 @@ namespace SIBCPanel.Context
             return transactions;
         }
 
-        public List<CustomerTransferReportViewModel> FilteredAccountToAccountTransactions(string branch, string status, string fromdate, string todate)
+        public List<CustomerTransferReportViewModel> FilteredAccountToAccountTransactions(string branch, string status, string fromdate, string todate , int pageNumber)
         {
-            string sqlbranch = ""; string sqlstatus = "";
+            string sqlbranch = ""; string sqlstatus = ""; String sqlinc = "" ;
 
             if (branch != "000")
                 sqlbranch = " and substr(users.account,3,3) = " + branch + " ";
             if (status != "All")
                 sqlstatus = " and tran_status = '" + status + "' ";
 
+            int offset = pageNumber * 500;
+                sqlinc = " OFFSET " + offset + "  ROWS FETCH NEXT 500 ROWS ONLY ";
+
+             
             List<CustomerTransferReportViewModel> transactions = new List<CustomerTransferReportViewModel>();
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'To Bank Customer Transfer' " + sqlbranch + " " + sqlstatus + " and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')", con);
+                OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'To Bank Customer Transfer' " + sqlbranch + " " + sqlstatus + " and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy') " + sqlinc + " ", con);
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
 
+                while (dr.Read())
+                {
+                    transactions.Add(new CustomerTransferReportViewModel
+                    {
+                    
+                        TranFullReq = dr["tran_req"].ToString(),
+                        TranFullResp = dr["tran_resp"].ToString(),
+                        TranDate = dr["tran_resp_date"].ToString(),
+                        TranStatus = dr["tran_status"].ToString(),
+                        TranResult = dr["tran_resp_result"].ToString(),
+                        TranReqAmount = dr["tran_amount"].ToString()
+
+
+                    }) ;
+                }
+                dr.Close();
+                con.Close();
+            }
+            return transactions;
+        }
+
+
+        public List<CustomerTransferReportViewModel> FilteredAccountToAccountPrintTransactions(string branch, string status, string fromdate, string todate)
+        {
+            string sqlbranch = ""; string sqlstatus = ""; String sqlinc = "";
+
+            if (branch != "000")
+                sqlbranch = " and substr(users.account,3,3) = " + branch + " ";
+            if (status != "All")
+                sqlstatus = " and tran_status = '" + status + "' ";
+
+            
+
+
+            List<CustomerTransferReportViewModel> transactions = new List<CustomerTransferReportViewModel>();
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'To Bank Customer Transfer' " + sqlbranch + " " + sqlstatus + " and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy') ", con);
+                con.Open();
+                OracleDataReader dr = cmd.ExecuteReader();
+                
+               
                 while (dr.Read())
                 {
                     transactions.Add(new CustomerTransferReportViewModel
@@ -543,7 +590,8 @@ namespace SIBCPanel.Context
                 con.Close();
             }
             return transactions;
-        }       
+        }
+
 
         public List<CustomerTransferReportViewModel> TotalTransactionsAmountsPerBranch(string branch_code, string fromdate, string todate)
         {
@@ -3369,7 +3417,7 @@ namespace SIBCPanel.Context
             //string constr = ConfigurationManager.ConnectionStrings["Constring"].ConnectionString;
             using (OracleConnection con = new OracleConnection(conString))
             {
-                query = " select branch_code,branch_name from branchs where branch_sts = '1'";
+                query = " select branch_code,branch_name from branchs where branch_sts = '1' order by branch_code";
                 using (OracleCommand cmd = new OracleCommand(query))
                 {
                     cmd.Connection = con;
@@ -3640,18 +3688,69 @@ namespace SIBCPanel.Context
             return result;
         }
 
-        public List<CustomerReportModel> GetCustomersByAdmin(string admin, string fromdate, string todate)
+        public List<CustomerReportModel> GetCustomersByAdmin(string admin, string fromdate, string todate , int PageNumber)
         {
             OracleCommand cmd;
             OracleDataReader dr;
             String query1;
             string sqladmin = "";
             string sqldate = "";
+            string sqlinc = "";
 
             if (admin != "All")
                 sqladmin = " and created_by = '" + admin + "' ";
             if (fromdate != "All" && fromdate != null)
                 sqldate = " and to_date(substr(created_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(created_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy') ";
+
+
+            int offset = PageNumber * 500;
+            sqlinc = " OFFSET " + offset + "  ROWS FETCH NEXT 500 ROWS ONLY ";
+            List<CustomerReportModel> customers = new List<CustomerReportModel>();
+            query1 = "select user_name,user_log,user_email,user_mobile,user_adrs,decode(user_status,'A','Active','U','Authorized','P','Pending','D','Deactive','B','Blocked','DE','Deleted') as status,def_acc,created_by,created_date from users where user_id > 0 " + sqladmin + " " + sqldate + "  " + sqlinc + " ";
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                cmd = new OracleCommand(query1, con);
+
+                con.Open();
+
+                dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        customers.Add(new CustomerReportModel
+                        {
+                            CustomerName = dr[0].ToString(),
+                            CustomerLog = dr[1].ToString(),
+                            Email = dr[2].ToString(),
+                            mobile = dr[3].ToString(),
+                            address = dr[4].ToString(),
+                            CustStatus = dr[5].ToString(),
+                            AccountNumber = dr[6].ToString(),
+                            created_by = dr[7].ToString(),
+                            created_date = dr[8].ToString()
+                        });
+                    }
+                }
+            }
+            return customers;
+        }
+
+        public List<CustomerReportModel> PrintGetCustomersByAdmin(string admin, string fromdate, string todate)
+        {
+            OracleCommand cmd;
+            OracleDataReader dr;
+            String query1;
+            string sqladmin = "";
+            string sqldate = "";
+            string sqlinc = "";
+
+            if (admin != "All")
+                sqladmin = " and created_by = '" + admin + "' ";
+            if (fromdate != "All" && fromdate != null)
+                sqldate = " and to_date(substr(created_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(created_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy') ";
+
 
             List<CustomerReportModel> customers = new List<CustomerReportModel>();
             query1 = "select user_name,user_log,user_email,user_mobile,user_adrs,decode(user_status,'A','Active','U','Authorized','P','Pending','D','Deactive','B','Blocked','DE','Deleted') as status,def_acc,created_by,created_date from users where user_id > 0 " + sqladmin + " " + sqldate + " ";
