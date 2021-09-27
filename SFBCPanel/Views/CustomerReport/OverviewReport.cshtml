@@ -88,7 +88,7 @@
                                         <td style="font-size:small">
                                             @transaction.CurrencyCode
                                         </td>
-                                        <td style="font-size:small">
+                                        <td style="font-size:small" id="tranTransAmount">
                                             @transaction.TranReqAmount SDG
                                         </td>
                                     </tr>
@@ -150,7 +150,7 @@
                                             Transactions Count
                                         </th>
                                         <th style="font-size:small">
-                                            Accumulative Amount
+                                            Accumulative Amount SDG
                                         </th>
                                     </tr>
                                 </thead>
@@ -265,6 +265,27 @@
 </script>*@
 
 <script>
+  
+
+    $('#example tr').each(function (index, element) {
+        if (index != 0) {
+            let accAmount = element.lastElementChild;
+            let amount = accAmount.innerText.split(' ')[0];
+            let parsedAmount = Number.parseFloat(amount).toLocaleString();
+            accAmount.textContent = parsedAmount + ' SDG';
+        }
+    });
+
+    
+    $('#example2 tr').each(function (index, element) {
+        if (index != 0) {
+            let tranAmount = element.lastElementChild;
+            let amount = tranAmount.innerText.split(' ')[0];
+            let parsedAmount = Number.parseFloat(amount).toLocaleString();
+            tranAmount.textContent = parsedAmount + ' SDG';
+        }
+    });
+
         $("#filtercardbranch").on("click", function () {
             if ($("#fromdate1").val() == "" || $("#todate1").val() == "") {
                 alert("Please select date filter");
@@ -299,9 +320,8 @@
                 });
             }
         });
-    </script>
-   
-    <script>
+
+
         $("#filtercardtran").on("click", function () {
             if ($("#fromdate2").val() == "" || $("#todate2").val() == "") {
                 alert("Please select date filter");
@@ -327,8 +347,8 @@
                                 var data = [];
                                 data.push(innerdata.TranResult);
                                 data.push(innerdata.CurrencyCode);
-                                let tranAmount = Number.parseFloat(innerdata.TranReqAmount).toLocaleString();
-                                data.push(tranAmount);
+                                let tranAmount2 = Number.parseFloat(innerdata.TranReqAmount).toLocaleString();                             
+                                data.push(tranAmount2);
                                 $("#example2").dataTable().fnAddData(data);
                             });
                         });
