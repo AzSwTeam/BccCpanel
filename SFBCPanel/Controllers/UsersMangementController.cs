@@ -225,6 +225,7 @@ namespace SFBCPanel.Controllers
             return View(accas);
         }
 
+
         public ActionResult ViewCustomerDetails(string CustomerID)
         {
             if (Session["user_name"] == null)

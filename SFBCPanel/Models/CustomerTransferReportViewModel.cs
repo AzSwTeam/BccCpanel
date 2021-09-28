@@ -88,9 +88,9 @@ namespace SFBCPanel.Models
 
         [Display(Name = "Amount")]
         public String TranReqAmount { get; set; }
+        public String TranReqAmountnew { get; set; }
 
-
-         [Display(Name = "Transaction Status")]
+        [Display(Name = "Transaction Status")]
         public String TranStatus { get; set; }
 
         [Display(Name = "From Date")]

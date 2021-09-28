@@ -56,7 +56,7 @@
                                     @Html.DropDownListFor(model => model.BranchCode, Model.admins, new { @class = "form-control ", @placeholder = "Branch...", @id = "adminsfilter" })
                                 </div>
                                 <div class="col-md-2">
-                                    <input class="btn btn-md" id="filter" type="button" style="color:white;font-size:small" value="Filter" />
+                                    <input class="btn btn-md" id="filter" type="button" onclick=" filteration()" style="color:white;font-size:small" value="Filter" />
                                 </div>
                             </div>
                             <br /><br />
@@ -136,14 +136,34 @@
             </div>
         </div>
     </div>
-    <div class="col-xs-57 col-xs-offset-6" style="position:relative;right:9%">
-        <input type="submit" onclick="submitanddisable()" formaction="@Url.Action("savecustomersbyadminsreport", "CustomerReport")" value="Print report" class="btn btn-lg" style="color:white;font-size:small" />
+
+    <div class="form-group" style="margin-bottom : 5%">
+        <div class="col-md-12 col-md-offset-5">
+
+            <input type="button" id="filteraccount" onclick="increment()" value="Next" style="background-color:#008B3B" class="btn btn-block btn-flat" />
+            <input type="button" id="filteraccount" onclick="decrement()" value="Back" style="background-color:#008B3B" class="btn btn-block btn-flat" />
+
+        </div>
     </div>
+
+    @using (Html.BeginForm("savecustomersbyadminsreport", "CustomerReport", new { id = "form" }))
+    {
+       
+
+        <div class="form-group" style="margin-top :3%">
+            <div class="col-md-12 col-md-offset-5">
+                <input type="submit" onclick="submitanddisable()" value="Print Report" class="btn btn-lg btn-block btn-flat" style="color:white;font-size:small" />
+            </div>
+        </div>
+    }
     <br />
     <br />
 </section>
 
-<script>
+
+<script src="~/Scripts/customer-byadmin.js"></script>
+
+@*<script>
 
     $("#filter").on("click", function () {
         $('#overlay').show();
@@ -180,4 +200,4 @@
         });
     });
 
-</script>
+</script>*@

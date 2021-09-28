@@ -243,6 +243,7 @@
     <Content Include="Images\logo high ROS W Back-compressed.jpg" />
     <Content Include="Scripts\1.11.2.jquery.min.js" />
     <Content Include="Scripts\3.3.1.jquery.min.js" />
+    <Content Include="Scripts\account-to-account.js" />
     <Content Include="Scripts\App_Start\html2canvas%28arabic%29.js" />
     <Content Include="Content\872220.png" />
     <Content Include="Content\addons\datatables-select.css" />
@@ -380,6 +381,7 @@
     <Content Include="Scripts\html2canvas%28arabic%29.js" />
     <Content Include="Scripts\html2canvas.min.js" />
     <Content Include="Scripts\index.js" />
+    <Content Include="Scripts\customer-byadmin.js" />
     <Content Include="Scripts\jquery-1.10.2.js" />
     <Content Include="Scripts\jquery-1.12.4.min.js" />
     <Content Include="Scripts\jquery-1.8.2.js" />

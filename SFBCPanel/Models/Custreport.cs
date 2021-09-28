@@ -37,6 +37,8 @@ namespace SFBCPanel.Models
         public string CustStatus { get; set; }
         public String Biller { get; set; }
         public String BranchCode { get; set; }
+        
+         public String inc { get; set; }
         public String CategoryCode { get; set; }
 
         public String StatusCode { get; set; }
