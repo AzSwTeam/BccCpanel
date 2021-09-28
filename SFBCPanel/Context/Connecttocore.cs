@@ -27,9 +27,9 @@ namespace SFBCPanel.Context
             {
 
                 //using (StreamReader sr = new StreamReader("C:\\Users\\Administrator\\Desktop\\GitApp\\fcbcpanel\\SFBCPanel\\Configuration\\FCBconfiguration.txt"))
-                //using (StreamReader sr = new StreamReader("C:\\inetpub\\wwwroot\\CPanel\\Configuration\\FCBconfiguration.txt"))
+                using (StreamReader sr = new StreamReader("C:\\inetpub\\wwwroot\\CPanel\\Configuration\\FCBconfiguration.txt"))
                 //using (StreamReader sr = new StreamReader("E:\\AZ\\FCB\\FCBCPanel\\SFBCPanel\\Configuration\\FCBconfiguration.txt"))
-                using (StreamReader sr = new StreamReader("E:\\Dev-Apps\\fcbcpanel\\SFBCPanel\\Configuration\\FCBconfiguration.txt"))
+                //using (StreamReader sr = new StreamReader("E:\\Dev-Apps\\fcbcpanel\\SFBCPanel\\Configuration\\FCBconfiguration.txt"))
                 {
                     string line;
                     while ((line = sr.ReadLine()) != null)
@@ -169,7 +169,37 @@ namespace SFBCPanel.Context
                 }
 
                 return responJsonText;
+            }
+        }
 
+        public static string getCustomerInfo(string customerAccount)
+        {
+            getconfig();
+            //Uri requestUri = new Uri(BASE_URL + "/GetCustInfoByID");
+            Uri requestUri = new Uri(BASE_URL + "/getCustomerInfo");
+
+            dynamic dynamicJson = new ExpandoObject();
+            dynamicJson.account = customerAccount;
+            dynamicJson.lang = "1";
+            string json = json = JsonConvert.SerializeObject(dynamicJson);
+
+            var responJsonText = "";
+
+            using (var objClient = new HttpClient())
+            {
+                try
+                {
+                    HttpResponseMessage respon = objClient.PostAsync(requestUri, new StringContent(json, Encoding.UTF8, "application/json")).Result;
+                    if (respon.IsSuccessStatusCode)
+                    {
+                        responJsonText = respon.Content.ReadAsStringAsync().Result;
+                    }
+                }
+                catch (Exception e)
+                {
+                    responJsonText = "Error " + e.Message;
+                }
+                return responJsonText;
             }
 
         }

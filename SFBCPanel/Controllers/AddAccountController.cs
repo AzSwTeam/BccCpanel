@@ -64,7 +64,6 @@ namespace SFBSPancel.Controllers
             }
             ModelState.Clear();
             String message;
-            //  account model;
             try
             {
                 String userbranch = Session["user_branch"].ToString();
@@ -72,35 +71,9 @@ namespace SFBSPancel.Controllers
                 model.AccTypes = ds.PopulateAccountTypes();
                 model.Currencies = ds.PopulateCurrencies();
                 model.catgories = ds.GetGatgories();
-                //model.catgories.RemoveAt(0);
-                //var selectedBranch = model.Branches.Find(p => p.Value == model.BranchCode.ToString());
-                //var selectedAccType = model.AccTypes.Find(p => p.Value == model.AccountTypecode.ToString());
-                //var selectedCurrency = model.Currencies.Find(p => p.Value == model.CurrencyCode.ToString());
-                //var selectedcategory = model.catgories.Find(p => p.Value == model.CategoryCode.ToString());
-                //if (selectedBranch != null)
-                //{
-                //    selectedBranch.Selected = true;
-
-                //}
-                //if (selectedAccType != null)
-                //{
-                //    selectedAccType.Selected = true;
-
-                //}
-                //if (selectedCurrency != null)
-                //{
-                //    selectedCurrency.Selected = true;
-
-                //}
-                //if (selectedcategory != null)
-                //{
-                //    selectedcategory.Selected = true;
-
-                //}
 
                 if (ModelState.IsValid)
                 {
-                    //String Accountnumber = "13" + model.BranchCode + model.AccountTypecode + model.CurrencyCode + model.AccountNumber;
                     String Accountnumber = model.AccountNumber;
                     String response = ds.custregcheck2(Accountnumber, model.CategoryCode);
                     if (response.Equals("This Account is Already exist"))
@@ -386,102 +359,34 @@ namespace SFBSPancel.Controllers
             try
             {
                 String userbranch = Session["user_branch"].ToString();
-
-
-                //model.Branches = ds.PopulateBranchs(userbranch);
-                //model.AccTypes = ds.PopulateAccountTypes();
-                //model.Currencies = ds.PopulateCurrencies();
-                //model.catgories = ds.GetGatgories();
-
-                //var selectedBranch = model.Branches.Find(p => p.Value == model.BranchCode.ToString());
-                //var selectedAccType = model.AccTypes.Find(p => p.Value == model.AccountTypecode.ToString());
-                //var selectedCurrency = model.Currencies.Find(p => p.Value == model.CurrencyCode.ToString());
-                //     var selectedcategory = model.catgories.Find(p => p.Value == model.CategoryCode.ToString());
-                //if (selectedBranch != null)
-                //{
-                //    selectedBranch.Selected = true;
-
-                //}
-                //if (selectedAccType != null)
-                //{
-                //    selectedAccType.Selected = true;
-
-                //}
-                //if (selectedCurrency != null)
-                //{
-                //    selectedCurrency.Selected = true;
-
-                //}
-                //if (selectedcategory != null)
-                //{
-                //    selectedcategory.Selected = true;
-
-                //}
-
                 String CategoryCode = Session["modelCategoryCode"].ToString();
+                String custname;
+                String custID;
+                String custphone;
+                string custAddress;
+                string customerbranchcode = "N/A";
+                string customeraccounttypecode = "N/A";
+                string customerbranch = "N/A";
+                string customeraccounttype = "N/A";
                 model.CategoryCode = CategoryCode;
                 if (ModelState.IsValidField("BranchCode") && ModelState.IsValidField("AccountTypecode") && ModelState.IsValidField("CurrencyCode") && ModelState.IsValidField("AccountNumber"))
                 {
-
-                    //while (model.AccountNumber.ToString().Length != 7)
-                    //{
-                    //    model.AccountNumber = "0" + model.AccountNumber;
-                    //}
-                    //String Accountnumber = "13" + model.BranchCode + model.AccountTypecode + model.CurrencyCode + model.AccountNumber;
                     String Accountnumber = "22" + model.AccountNumber;
+                    string apiresponse = Connecttocore.getCustomerInfo(Accountnumber);
+                    JObject customerInfo = new JObject();
+                    customerInfo = JObject.Parse(apiresponse);
 
-
-                    String response = Connecttocore.GetCustinfo(Accountnumber);
-                    JObject jobj = new JObject();
-                    jobj = JObject.Parse(response);
-                    dynamic result = jobj;
-
-                    string responseStatus = result.responseStatus;
-                    string responseMessage = result.responseMessage;
-                    string bal = result.result;
-                    string[] separators = { ",", ":" };
-                    string value = bal;
-                    string[] acc = value.Split(separators, StringSplitOptions.RemoveEmptyEntries);
-                    String custname;
-                    String custID;
-                    String custphone;
-                    string custAddress;
-                    string customerbranchcode = "N/A";
-                    string customeraccounttypecode = "N/A";
-                    string customerbranch = "N/A";
-                    string customeraccounttype = "N/A";
-
-                    if (acc.Length >= 10)
+                    int responseCode = int.Parse(customerInfo.GetValue("responseCode").ToString());
+                    if (responseCode == 200)
                     {
-                        custID = acc[1].ToString();
-                        custname = acc[2].ToString();
-                        custphone = acc[4].ToString();
-                        custAddress = acc[7].ToString();
-                        if (acc.Length == 13)
-                        {
-                            customerbranchcode = acc[10].ToString();
-                            customeraccounttypecode = acc[12].ToString();
-                            customerbranch = ds.getbranchnameenglish(customerbranchcode);
-                            customeraccounttype = ds.getaccounttype(customeraccounttypecode);
-                            custphone = "0";
-                        }
-                        else if (acc.Length == 14)
-                        {
-                            //deposit account
-                            customerbranchcode = acc[11].ToString();
-                            customeraccounttypecode = acc[13].ToString();
-                            customerbranch = ds.getbranchnameenglish(customerbranchcode);
-                            customeraccounttype = ds.getaccounttype(customeraccounttypecode);
-                            custphone = "0";
-                        }
-                        else
-                        {
-                            customerbranchcode = acc[10].ToString();
-                            customeraccounttypecode = acc[12].ToString();
-                            customerbranch = ds.getbranchnameenglish(customerbranchcode);
-                            customeraccounttype = ds.getaccounttype(customeraccounttypecode);
-                        }
-
+                        custID = "";
+                        custname = customerInfo.GetValue("customerName").ToString();
+                        custphone = customerInfo.GetValue("customerMobile").ToString();
+                        custAddress = customerInfo.GetValue("customerAddress").ToString();
+                        customerbranchcode = customerInfo.GetValue("customerBranch").ToString();
+                        customeraccounttypecode = customerInfo.GetValue("customerAccountType").ToString();
+                        customerbranch = ds.getbranchnameenglish(customerbranchcode);
+                        customeraccounttype = ds.getaccounttype(customeraccounttypecode);
                         Session["custID"] = custID;
                         Session["custname"] = custname;
                         Session["custphone"] = custphone;
@@ -495,7 +400,6 @@ namespace SFBSPancel.Controllers
                         ViewBag.custaccounttype = customeraccounttype;
 
                         return custname;
-                        // return RedirectToAction(actionName: "newCustomerAccount", routeValues: new { Account = Accountnumber });
                     }
                     else
                     {
