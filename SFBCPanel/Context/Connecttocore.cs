@@ -204,6 +204,33 @@ namespace SFBCPanel.Context
 
         }
 
+        public static string getSDECBalance()
+        {
+            getconfig();
+            BASE_URL = "http://192.168.40.20:8080/IBMiddleware/webresources/IBWebservices";
+
+            Uri requestUri = new Uri(BASE_URL + "/getSDECBalance");
+
+            var responJsonText = "";
+
+            using (var objClient = new HttpClient())
+            {
+                try
+                {
+                    HttpResponseMessage respon = objClient.GetAsync(requestUri).Result;
+                    if (respon.IsSuccessStatusCode)
+                    {
+                        responJsonText = respon.Content.ReadAsStringAsync().Result;
+                    }
+                }
+                catch (Exception e)
+                {
+                    responJsonText = "Error " + e.Message;
+                }
+                return responJsonText;
+            }
+        }
+
         public static string GetHeartBeat()
         {
             getconfig();

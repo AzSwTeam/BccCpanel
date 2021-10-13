@@ -7,6 +7,7 @@
     List<Charter> usersperbranchscount = Session["usersperbranchscount"] as List<Charter>;
     List<Charter> usersstatuses = Session["usersstatuses"] as List<Charter>;
     List<Charter> branchstransactionscount = Session["branchstransactionscount"] as List<Charter>;
+    string sdecbalance = Session["SDECBalance"] as string;
     Layout = null;
 }
 
@@ -68,6 +69,13 @@
                         <canvas id="transactionsperbranch" height="150"></canvas>
                     </div>
                     <div class="col-md-3 py-1 text-center">
+                        <div class="card text-white text-center">
+                            <div class="inner" style="display:inline-block">
+                                <br />
+                                <p style="display:inline-block;color:dimgray;font-size:17px">SDEC remaining balance : <p style="color:#008B3B;font-size:20px">@sdecbalance</p></p>
+                            </div>
+                        </div>
+                        <br />
                         <div class="card text-white text-center">
                             <div class="inner" style="display:inline-block">
                                 <h3 style="font-size:40px;display:inline-block;color:#24295E">@ViewBag.Online</h3>

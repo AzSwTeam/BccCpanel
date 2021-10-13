@@ -4,6 +4,7 @@ using SFBCPanel.Context;
 using SFBCPanel.Models;
 using SFBCPanel.Repository;
 using SIBCPanel.Context;
+using System;
 using System.Collections.Generic;
 using System.Web.Mvc;
 
@@ -43,6 +44,29 @@ namespace SFBCPanel.Controllers
             List<int> list = ds.GetOnlineOfflineUsers(branchcode);
             string online = list[0].ToString(); ViewBag.Online = online;
             string offline = list[4].ToString(); ViewBag.Offline = offline;
+
+            // getting SDEC Balance
+            double sdecbalancecontainer = 0.0;
+            string sdecbalance = "N/A";
+
+            try
+            {
+                JObject response = JObject.Parse(Connecttocore.getSDECBalance());
+                if (response.ContainsKey("responseCode"))
+                {
+                    if (int.Parse(response.GetValue("responseCode").ToString()) == 0)
+                    {
+                        sdecbalancecontainer = double.Parse(response.GetValue("Balance").ToString());
+                        sdecbalance = sdecbalancecontainer.ToString("C2").Substring(1, sdecbalancecontainer.ToString().Length + 1);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+
+            }
+
+            Session["SDECBalance"] = sdecbalance;
 
             // getting all transactions log
 
