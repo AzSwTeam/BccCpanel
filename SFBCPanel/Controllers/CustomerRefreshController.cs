@@ -110,6 +110,7 @@ namespace SFBCPanel.Controllers
                         Session["Account"] = act;
                         Session["branchcode"] = model.BranchCode;
                         //Session["shortaccount"] = shortaccount;
+                        
                         string response2 = Connecttocore.GetCustinfo(act);
                         JObject jobj = new JObject();
                         jobj = JObject.Parse(response2);
@@ -117,20 +118,24 @@ namespace SFBCPanel.Controllers
 
                         string responseStatus = result.responseStatus;
                         string responseMessage = result.responseMessage;
-                        string bal = result.result;
+                        //string bal = result.result;
+                        //String custnamee = result.customerName;
                         string[] separators = { ",", ":" };
-                        string value = bal;
-                        string[] acc = value.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+                       // string value = bal;
+                        //string[] acc = value.Split(separators, StringSplitOptions.RemoveEmptyEntries);
                         String custname;
                         String custID;
                         String custphone;
 
-                        if (acc.Length >= 10)
-                        {
-                            custID = "N/A";
-                            custname = acc[2].ToString();
+                           //if (acc.Length >= 10)
 
-                            custphone = acc[4].ToString();
+                            if (responseMessage.Equals("Customer information retrived successfully"))
+                            {
+                            custID = "N/A";
+                            //custname = acc[2].ToString();//
+                            custname = result.customerName;
+                            // custphone = acc[12].ToString();
+                            custphone = result.customerMobile;
                             Session["custID"] = custID;
                             Session["custname"] = custname;
                             Session["custphone"] = custphone;
