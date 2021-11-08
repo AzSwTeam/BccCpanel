@@ -1,0 +1,164 @@
+﻿@model IEnumerable<SFBCPanel.Models.Custreport>
+
+@{
+    ViewBag.Title = "View Settlement TransactionsReport";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<header>
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+        });
+    </script>
+</header>
+
+<section class="content" style="overflow-x:hidden">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <h2>Settlement Transactions Report</h2><br />
+                <ol class="breadcrumb" style="font-size:medium">
+                    Settlement File Log
+                </ol>
+                <div class="box-body">
+                    <div class="col-lg-12 col-md-11 col-sm-11">
+                        <label class="control-label col-md-2" style="margin-top:0.5%">from date</label>
+                        <div class="col-md-3">
+                            <input class="form-control" type="date" name="fromdate" id="fromdate1">
+                        </div>
+                        <label class="control-label col-md-2" style="margin-top:0.5%">to date</label>
+                        <div class="col-md-4">
+                            <input class="form-control" type="date" name="todate" id="todate1">
+                        </div>
+                        <br /><br />
+                        <div class="col-md-12 col-md-offset-5">
+                            <input class="btn btn-md" id="filtercard" type="button" style="color:white;font-size:small" value="Filter" />
+                        </div>
+                        <br /><br />
+                    </div>
+
+
+                    <br />
+                    <br />
+
+                    <br />
+                    <br />
+                    <table id="example" class="display nowrap" style="font-size:small">
+                        <thead>
+                            <tr>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.sbf_sett_id)
+                                </th>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.sbf_create_date)
+                                </th>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.sbf_sattus)
+                                </th>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.sbf_no_rec)
+                                </th>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.sbf_no_sett_rec)
+                                </th>
+
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.Settlement_File)
+                                </th>
+                                <th style="font-size:small">
+                                    Action
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.sbf_sett_id)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.sbf_create_date)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.sbf_sattus)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.sbf_no_rec)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.sbf_no_sett_rec)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.Settlement_File)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.ActionLink("Details", "ViewSettlement_TransactionsDetails", new { Settlement_File = item.Settlement_File  }, new { @class = "btn btn-block btn-flat ", value = "Details" })
+                                    </td>
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <br />
+                </div>
+            </div>
+        </div>
+        @using (Html.BeginForm("SaveSettlementFilePDF", "CustomerReport", new { id = "form" }))
+        {
+            <div class="form-group">
+                <div class="col-xs-8 col-xs-offset-5">
+                    <input type="submit" onclick="submitanddisable()" value="Print" class="btn btn-lg btn-block btn-flat" style="color:white;font-size:small" />
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+
+
+
+<script>
+    $("#filtercard").on("click", function () {
+        if ($("#fromdate1").val() == "" || $("#todate1").val() == "") {
+            alert("Please select date filter");
+        } else {
+            $('#overlay').show();
+            $.ajax({
+                type: 'GET',
+                cache: false,
+                url: '/CustomerReport/FilterDateSettlement_Transactions_Report',
+                dataType: 'json',
+                data: {
+
+                    fromdate: $("#fromdate1").val(),
+                    todate: $("#todate1").val()
+
+                },
+                contentType: 'application/json',
+                success: function (result) {
+                    $("#example").dataTable().fnClearTable();
+                    $.each(result, function (status, data) {
+                        $.each(data, function (innerstatus, innerdata) {
+                            var data = [];
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbf_sett_id + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbf_create_date + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbf_sattus + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbf_no_rec + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbf_no_sett_rec + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.Settlement_File + '</p>');
+                            data.push('<a class="btn btn-block btn-flat  waves-effect waves-effect" href="/CustomerReport/ViewSettlement_TransactionsDetails?BillerName=' + innerdata.bil_name + '" style="color:white">Details</a>');
+                            $("#example").dataTable().fnAddData(data);
+                        });
+                    });
+                    
+                    $('#overlay').hide();
+                }
+            });
+        }
+    });
+</script>

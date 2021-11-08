@@ -685,6 +685,168 @@ namespace SIBCPanel.Context
         }
 
 
+
+
+        public List<Custreport> TotalSettlement_TransactionsPerDate(  string fromdate, string todate)
+        {
+
+
+            List<Custreport> transactions = new List<Custreport>();
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select sbf_sett_id ,sbf_create_date ,sbf_sattus ,sbf_no_rec,sbf_no_sett_rec, substr(sbf_sett_file,16,8) as Settlement_File from settlement_biller_files where to_date(substr(SBT_CREATE_DATE,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(SBT_CREATE_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')", con);
+                con.Open();
+                OracleDataReader dr = cmd.ExecuteReader();
+
+                while (dr.Read())
+                {
+                    transactions.Add(new Custreport
+                    {
+                        sbf_sett_id = dr[0].ToString(),
+                        sbf_create_date = dr[1].ToString(),
+                        sbf_sattus = dr[2].ToString(),
+                        sbf_no_rec = dr[3].ToString(),
+                        sbf_no_sett_rec = dr[4].ToString(),
+                        Settlement_File = dr[5].ToString(),
+                    });
+
+                }
+
+                dr.Close();
+                con.Close();
+            }
+            return transactions;
+        }
+
+        public List<Custreport> TotalSettlement_TransactionsPerAccount( string settlement_file, string fromaccount, string toaccount)
+        {
+
+
+            List<Custreport> transactions = new List<Custreport>();
+
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                // OracleCommand cmd = new OracleCommand(" select  sbt_advice_no,bil_name,sbt_type,sbt_create_date,SUBSTR(sbt_sett_file,16,8) as sbt_sett_file from settlement_biller_transactions inner join billers_statuses   on  settlement_biller_transactions.SBT_BILLER_ID =  billers_statuses.bil_billerid where to_date(substr(SBT_CREATE_DATE,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(SBT_CREATE_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')", con);  //and substr(sbt_sett_file,16,8) = '" + settlement_file + "'
+                // OracleCommand cmd = new OracleCommand(" select  sbt_advice_no,bil_name,sbt_type,sbt_create_date,SUBSTR(sbt_sett_file,16,8) as sbt_sett_file from settlement_biller_transactions inner join billers_statuses   on  settlement_biller_transactions.SBT_BILLER_ID =  billers_statuses.bil_billerid ", con);
+                OracleCommand cmd = new OracleCommand("SELECT sbt_advice_no , sbt_create_date , substr(sbt_sett_file,16,8) as sbt_sett_file , bil_name , sbt_type , sbt_amount , sbt_source_account , sbt_destination_account , sbt_destination_date , sbt_authorization_number , sbt_status FROM settlement_biller_transactions inner join billers_statuses   on  settlement_biller_transactions.SBT_BILLER_ID =  billers_statuses.bil_billerid and substr(sbt_sett_file,16,8) = '" + settlement_file + "'  and sbt_source_account = '" + fromaccount + "' and sbt_destination_account = '"+ toaccount+"'", con);
+
+                con.Open();
+                OracleDataReader dr = cmd.ExecuteReader();
+
+                while (dr.Read())
+                {
+                    transactions.Add(new Custreport
+                    {
+                        sbt_advice_no = dr[0].ToString(),
+                        sbt_create_date = dr[1].ToString(),
+                        sbt_sett_file = dr[2].ToString(),
+                        bil_name = dr[3].ToString(),
+                        sbt_type = dr[4].ToString(),
+                        sbt_amount = dr[5].ToString(),
+                        sbt_source_account = dr[6].ToString(),
+                        sbt_destination_account = dr[7].ToString(),
+                        sbt_destination_date = dr[8].ToString(),
+                        sbt_authorization_number = dr[9].ToString(),
+                        sbt_status = dr[10].ToString(),
+                    });
+
+                }
+
+                dr.Close();
+                con.Close();
+            }
+            return transactions;
+        }
+
+
+        public List<Custreport> GetSettlement_Transactions_Report_Details(string settlement_file)
+        {
+
+
+            List<Custreport> transactions = new List<Custreport>();
+            
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                // OracleCommand cmd = new OracleCommand(" select  sbt_advice_no,bil_name,sbt_type,sbt_create_date,SUBSTR(sbt_sett_file,16,8) as sbt_sett_file from settlement_biller_transactions inner join billers_statuses   on  settlement_biller_transactions.SBT_BILLER_ID =  billers_statuses.bil_billerid where to_date(substr(SBT_CREATE_DATE,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(SBT_CREATE_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')", con);
+                // OracleCommand cmd = new OracleCommand(" select  sbt_advice_no,bil_name,sbt_type,sbt_create_date,SUBSTR(sbt_sett_file,16,8) as sbt_sett_file from settlement_biller_transactions inner join billers_statuses   on  settlement_biller_transactions.SBT_BILLER_ID =  billers_statuses.bil_billerid ", con);
+                OracleCommand cmd = new OracleCommand("SELECT sbt_advice_no , sbt_create_date , substr(sbt_sett_file,16,8) as sbt_sett_file , bil_name , sbt_type , sbt_amount , sbt_source_account , sbt_destination_account , sbt_destination_date , sbt_authorization_number , sbt_status FROM settlement_biller_transactions inner join billers_statuses   on  settlement_biller_transactions.SBT_BILLER_ID =  billers_statuses.bil_billerid and substr(sbt_sett_file,16,8) = '" + settlement_file + "' ", con);
+
+                con.Open();
+                OracleDataReader dr = cmd.ExecuteReader();
+                
+                while (dr.Read())
+                {
+                    transactions.Add(new Custreport
+                    {
+                       
+                        sbt_advice_no = dr[0].ToString(),
+                        sbt_create_date = dr[1].ToString(),
+                        sbt_sett_file = dr[2].ToString(),
+                        bil_name = dr[3].ToString(),
+                        sbt_type = dr[4].ToString(),
+                        sbt_amount = dr[5].ToString(),
+                        sbt_source_account = dr[6].ToString(),
+                        sbt_destination_account = dr[7].ToString(),
+                        sbt_destination_date = dr[8].ToString(),
+                        sbt_authorization_number = dr[9].ToString(),
+                        sbt_status = dr[10].ToString(),
+                    });
+
+
+                }
+
+                dr.Close();
+                con.Close();
+            }
+            
+            return transactions ;
+        }
+
+
+
+
+        public List<Custreport> GetSettlement_Temps_Report_Details(string settlement_file)
+        {
+
+
+            List<Custreport> transactions = new List<Custreport>();
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                     OracleCommand cmd = new OracleCommand("select sbt_sett_biller_id, sbt_sett_transaction_date, sbt_sett_transaction_id, sbt_sett_bank_ref, sbt_sett_trace_number, sbt_sett_transaction_ref, sbt_sett_amount, sbt_sett_fees, sbt_sett_biller_response from settlement_biller_temp where substr(sbt_sett_file, 16, 8)  = '" + settlement_file + "' ", con);
+
+                con.Open();
+                OracleDataReader dr = cmd.ExecuteReader();
+
+                while (dr.Read())
+                {
+                    transactions.Add(new Custreport
+                    {
+                        sbt_sett_biller_id = dr[0].ToString(),
+                        sbt_sett_transaction_date = dr[1].ToString(),
+                        sbt_sett_transaction_id = dr[2].ToString(),
+                        sbt_sett_bank_ref = dr[3].ToString(),
+                        sbt_sett_trace_number = dr[4].ToString(),
+                        sbt_sett_transaction_ref = dr[5].ToString(),
+                        sbt_sett_amount = dr[6].ToString(),
+                        sbt_sett_fees = dr[7].ToString(),
+                        sbt_sett_biller_response = dr[8].ToString(),
+                       
+                    });
+
+                }
+
+                dr.Close();
+                con.Close();
+            }
+            return transactions;
+        }
+
+
+
         public List<CustomerTransferReportViewModel> GetTransactionPerBranch(string transaction_name, string fromdate, string todate)
         {
             string sqldate = "";// sqlbranch = "";
@@ -2435,16 +2597,20 @@ namespace SIBCPanel.Context
             OracleDataReader dr;
 
             int requestid;
-            String name, act, date, booksize, reqdate, status;
+            String name, act, accountmap, date, booksize, reqdate, status;
             String query1, result;
             List<ChqRequest> customer = new List<ChqRequest>();
             if (!bracode.Equals("000"))
             {
-                query1 = "select users.user_name||' - '||SUBSTR(cheque_reqs.account_no,14,7) as customer,cheque_reqs.requested_size,cheque_reqs.req_date,cheque_reqs.req_status from cheque_reqs inner join users on users.user_id = cheque_reqs.user_id where cheque_reqs.req_status <> 'process' and SUBSTR(cheque_reqs.account_no,3,3) = '" + bracode + "'";
+               //query1 = "select users.user_name||' - '||SUBSTR(cheque_reqs.account_no,14,7) as customer,cheque_reqs.requested_size,cheque_reqs.req_date,cheque_reqs.req_status from cheque_reqs inner join users on users.user_id = cheque_reqs.user_id where cheque_reqs.req_status <> 'process' and SUBSTR(cheque_reqs.account_no,3,3) = '" + bracode + "'";
+                query1 = "select users.user_name,SUBSTR(cheque_reqs.account_no,14,7) as customer_account,cheque_reqs.requested_size,cheque_reqs.req_date,cheque_reqs.req_status from cheque_reqs inner join users on users.user_id = cheque_reqs.user_id where cheque_reqs.req_status <> 'process' and SUBSTR(cheque_reqs.account_no,3,3) = '" + bracode + "'";
+
             }
             else
             {
-                query1 = "select users.user_name||' - '||SUBSTR(cheque_reqs.account_no,14,7) as customer,cheque_reqs.requested_size,cheque_reqs.req_date,cheque_reqs.req_status from cheque_reqs inner join users on users.user_id = cheque_reqs.user_id where cheque_reqs.req_status <> 'process'";
+                //query1 = "select users.user_name||' - '||SUBSTR(cheque_reqs.account_no,14,7) as customer,cheque_reqs.requested_size,cheque_reqs.req_date,cheque_reqs.req_status from cheque_reqs inner join users on users.user_id = cheque_reqs.user_id where cheque_reqs.req_status <> 'process'";
+               query1 = "select users.user_name,SUBSTR(cheque_reqs.account_no,14,7) as customer_account,cheque_reqs.requested_size,cheque_reqs.req_date,cheque_reqs.req_status from cheque_reqs inner join users on users.user_id = cheque_reqs.user_id where cheque_reqs.req_status <> 'process'";
+
             }
 
             using (OracleConnection con = new OracleConnection(conString))
@@ -2459,15 +2625,17 @@ namespace SIBCPanel.Context
                     while (dr.Read())
                     {
                         name = dr[0].ToString();
-                        booksize = dr[1].ToString();
-                        date = dr[2].ToString();
-                        status = dr[3].ToString();
+                        accountmap = dr[1].ToString();
+                        booksize = dr[2].ToString();
+                        date = dr[3].ToString();
+                        status = dr[4].ToString();
 
                         customer.Add(new ChqRequest
                         {
-                            accountmap = name,
-                            booksize = booksize,
+                           
                             name = name,
+                            accountmap = accountmap,
+                            booksize = booksize,
                             date = date,
                             status = status
                         });
@@ -3918,6 +4086,7 @@ namespace SIBCPanel.Context
                 using (OracleConnection con = new OracleConnection(conString))
                 {
                     OracleCommand cmd = new OracleCommand();
+                    cmd.CommandType = CommandType.StoredProcedure;
                     cmd.CommandText = "INSERTADMINSLOG";
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Connection = con;
@@ -6560,6 +6729,44 @@ namespace SIBCPanel.Context
         {
             throw new NotImplementedException();
         }
+
+
+        public List<Custreport> GetSettlement_Transactions()
+        {
+            List<Custreport> SettlementTransactions = new List<Custreport>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "select sbf_sett_id ,sbf_create_date ,sbf_sattus ,sbf_no_rec,sbf_no_sett_rec, substr(sbf_sett_file,16,8) as Settlement_File from settlement_biller_files";
+                if (con.State == ConnectionState.Closed)
+                { con.Open(); }
+                OracleCommand cmd = new OracleCommand(query, con);
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        SettlementTransactions.Add(new Custreport
+                        {
+                            //advice_no = dr[0].ToString(),
+                            //bil_name = dr[1].ToString(),
+                            //sbt_type = dr[4].ToString(),
+                            //sbt_create_date = dr[2].ToString(),
+                            //sbt_sett_file = dr[3].ToString(),
+
+                            sbf_sett_id = dr[0].ToString(),
+                            sbf_create_date = dr[1].ToString(),
+                            sbf_sattus = dr[2].ToString(),
+                            sbf_no_rec = dr[3].ToString(),
+                            sbf_no_sett_rec = dr[4].ToString(),
+                            Settlement_File = dr[5].ToString(),
+
+                        });
+                    }
+                }
+            }
+            return SettlementTransactions;
+        }
+
         //--------------------------GET UserLog------------
         public List<UsersMangementViewModel> GetUserLog(String UserName, String loginType)
         {
@@ -7076,7 +7283,7 @@ namespace SIBCPanel.Context
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-                string query = "select * from admins_log";
+                string query = "select * from admins_log ";
                 OracleCommand cmd = new OracleCommand(query, con);
                 con.Open();
                 using (IDataReader dataReader = cmd.ExecuteReader())

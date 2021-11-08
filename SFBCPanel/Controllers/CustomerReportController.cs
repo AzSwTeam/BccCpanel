@@ -138,6 +138,127 @@ namespace SFBCpanel.Controllers
             }
         }
 
+
+
+        public ActionResult ViewSettlement_TransactionsReport()
+        {
+
+        //    List<UsersMangementViewModel> accas = new List<UsersMangementViewModel>();
+        //    accas = (List<UsersMangementViewModel>)Session["CustomerLog"];
+        //    Session["customerscount"] = accas.Count;
+
+        //    return View(accas);
+
+
+
+
+            ////
+            ///
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_branch"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+
+            Custreport model = new Custreport();
+
+            List<Custreport> accas = new List<Custreport>();
+            accas = ds.GetSettlement_Transactions();
+
+            Session["SettlementLog"] = accas;
+
+            // return RedirectToAction("ViewCustomerReport");
+            return View(accas);
+
+        }
+
+
+        public ActionResult ViewSettlement_TransactionsDetails(string settlement_file)
+        {
+
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_branch"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            //string[] words = customerid
+
+            //string settfile = Request.Params["Settlement_File"];
+            List<Custreport> details = new List<Custreport>();
+            details = ds.GetSettlement_Transactions_Report_Details(settlement_file);
+            //customer.linkedAccounts = ds.GetCustomerLinkedAccounts(biller_name);
+            
+            Session["SettlementDetailsLog"] = details;
+            Session["settlement_file"] = settlement_file;
+            // customer.channels = ds.GetCustomerChannels(biller_name);
+            return View(details);
+        }
+
+        public ActionResult ViewSettlement_TempsDetails(string settlement_file)
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_branch"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            //string[] words = customerid
+           
+            Custreport customer = new Custreport();
+            List<Custreport> tempsdetails = new List<Custreport>();
+            tempsdetails = ds.GetSettlement_Temps_Report_Details(settlement_file);
+            //customer.linkedAccounts = ds.GetCustomerLinkedAccounts(biller_name);
+            Session["SettlementTempsLog"] = tempsdetails;
+            // customer.channels = ds.GetCustomerChannels(biller_name);
+            return View(tempsdetails);
+        }
+
+
+        public JsonResult FilterDateSettlement_Transactions_Report(string fromdate, string todate)
+        {
+            string formatedFromDate = DateTime.Parse(fromdate).ToString();
+            string formatedtodate = DateTime.Parse(todate).ToString();
+            string[] readyfromdate = formatedFromDate.Split(' ');
+            string[] readytodate = formatedtodate.Split(' ');
+            List<Custreport> GetSettlement_Transactions = new List<Custreport>();
+             GetSettlement_Transactions = ds.TotalSettlement_TransactionsPerDate(readyfromdate[0], readytodate[0]);
+
+            Session["SettlementLog"] = GetSettlement_Transactions;
+           
+            JsonResult data = Json(new { data = GetSettlement_Transactions }, JsonRequestBehavior.AllowGet);
+            return data;
+        }
+
+
+
+        public JsonResult FilterAccountSettlement_Transactions_Report(string fromaccount, string toaccount)
+        {
+            //string formatedFromDate = DateTime.Parse(fromaccount).ToString();
+            //string formatedtodate = DateTime.Parse(fromaccount).ToString(
+            //string[] readyfromdate = formatedFromDate.Split(' ');
+            //string[] readytodate = formatedtodate.Split(' ');
+           
+            List<Custreport> GetSettlement_Transactions = new List<Custreport>();
+            //string settfile = Request.Params["Settlement_File"];
+            string settlement_file = Session["settlement_file"].ToString();
+
+
+            GetSettlement_Transactions = ds.TotalSettlement_TransactionsPerAccount(settlement_file,fromaccount, toaccount);
+
+            Session["SettlementLog"] = GetSettlement_Transactions;
+
+            JsonResult data = Json(new { data = GetSettlement_Transactions }, JsonRequestBehavior.AllowGet);
+            return data;
+        }
+
         public ActionResult CustomersCountReport()
         {
             if (Session["user_name"] == null)
@@ -160,6 +281,7 @@ namespace SFBCpanel.Controllers
 
             return View(model);
         }
+
 
         [HttpPost]
         public ActionResult CustomersCountReport(Custreport model)
@@ -2492,7 +2614,6 @@ namespace SFBCpanel.Controllers
                 Border = 0,
                 PaddingBottom = 10,
                 PaddingTop = 5,
-
                 BackgroundColor = new BaseColor(67, 160, 106),
                 HorizontalAlignment = Element.ALIGN_RIGHT
             });
@@ -2979,6 +3100,526 @@ namespace SFBCpanel.Controllers
                 tableLayout.RunDirection = PdfWriter.RUN_DIRECTION_LTR;
                 tableLayout.AddCell(new PdfPCell(new Phrase(cellText, new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.BLACK))) { HorizontalAlignment = Element.ALIGN_LEFT, Padding = 5, BackgroundColor = new iTextSharp.text.BaseColor(255, 255, 255) });
 
+            }
+        }
+
+
+
+
+
+        public FileResult SaveSettlementFilePDF()
+        {
+            MemoryStream workStream = new MemoryStream();
+            StringBuilder status = new StringBuilder("");
+            DateTime dTime = DateTime.Now;
+            //file name to be created   
+            string strPDFFileName = string.Format("UserLogPdf" + dTime.ToString("ddMMMyyyy") + "-" + ".pdf");
+            Document doc = new Document();
+            doc.SetMargins(0f, 0f, 0f, 0f);
+            //Create PDF Table with 6 columns  
+            /*PdfPTable tableLayout = new PdfPTable(5);*/
+            PdfPTable tableLayout = new PdfPTable(6);
+            doc.SetMargins(0f, 0f, 0f, 0f);
+            //Create PDF Table  
+
+            //file will created in this path  
+            string strAttachment = Server.MapPath("~/Downloadss/" + strPDFFileName);
+
+
+            PdfWriter.GetInstance(doc, workStream).CloseStream = false;
+            doc.Open();
+
+            //Add Content to PDF   
+
+            doc.Add(Add_Content_Settlement_To_PDF(tableLayout));
+
+            // Closing the document  
+            doc.Close();
+
+            byte[] byteInfo = workStream.ToArray();
+            workStream.Write(byteInfo, 0, byteInfo.Length);
+            workStream.Position = 0;
+
+
+            return File(workStream, "application/pdf", strPDFFileName);
+
+        }
+
+        //Add Content
+        protected PdfPTable Add_Content_Settlement_To_PDF(PdfPTable tableLayout)
+        {
+
+
+
+            PdfPTableHeader tableHeader = new PdfPTableHeader();
+            string fontpath = Environment.GetEnvironmentVariable("SystemRoot") + "\\fonts\\times.ttf";
+            BaseFont basefont = BaseFont.CreateFont(fontpath, BaseFont.IDENTITY_H, true);
+            float[] headers = { 20, 30, 30, 20, 20, 30 }; //Header Widths  
+            tableLayout.SetWidths(headers); //Set the pdf headers  
+            tableLayout.WidthPercentage = 100; //Set the PDF File witdh percentage  
+            tableLayout.HeaderRows = 4;
+            //Add Title to the PDF file at the top  
+
+            //List < Employee > UserLog = _context.UserLog.ToList < Employee > ();  
+            List<Custreport> UserLog = new List<Custreport>();
+            UserLog = (List<Custreport>)Session["SettlementLog"];
+
+            DateTime dTime = DateTime.Now;
+
+
+            //paragraphs  (67, 160, 106)
+            Paragraph Title = new Paragraph("FCB - NAS ALBAIT MOBILE - Settlement File Log",
+                new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+            //new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+
+            Paragraph Date = new Paragraph("Date: " + dTime.ToString("dd-MMM-yyyy"),
+                new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+
+            Paragraph Time = new Paragraph("TIME:" + dTime.ToString("HH:mm:ss"),
+                new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+            Paragraph Empty = new Paragraph("",
+               new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+
+
+
+            //Adding Cells
+            tableLayout.AddCell(new PdfPCell(new Phrase(Title))
+            {
+                
+                Colspan = 5,
+                PaddingLeft = 60,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 5,
+                BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_CENTER
+            });
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(Date))
+            { 
+                Colspan = 2,
+                PaddingRight = 10,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 15,
+                BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_LEFT
+            });
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(Time))
+            {
+                Colspan = 5,
+                PaddingLeft = 8,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 10,
+               // BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_LEFT
+            });
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(Empty)) //Empty
+            {
+                Colspan = 4,
+                PaddingLeft = 60,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 5,
+                HorizontalAlignment = Element.ALIGN_LEFT
+            });
+
+           
+
+            ////Add header 
+
+            AddCellToHeader3(tableLayout, "ID");
+            AddCellToHeader3(tableLayout, "Create Date");
+            AddCellToHeader3(tableLayout, "Status");
+            AddCellToHeader3(tableLayout, "Number OF Record");
+            AddCellToHeader3(tableLayout, "Number OF Settlement Record");
+            AddCellToHeader3(tableLayout, "Settlement File");
+
+            ////Add body  
+
+            foreach (var emp in UserLog)
+            {
+
+                AddCellToBody3(tableLayout, emp.sbf_sett_id.ToString());
+                AddCellToBody3(tableLayout, emp.sbf_create_date.ToString());
+                AddCellToBody3(tableLayout, emp.sbf_sattus.ToString());
+                AddCellToBody3(tableLayout, emp.sbf_no_rec.ToString());
+                AddCellToBody3(tableLayout, emp.sbf_no_sett_rec.ToString());
+                AddCellToBody3(tableLayout, emp.Settlement_File.ToString());
+
+            }
+
+            return tableLayout;
+        }
+
+
+
+
+        public FileResult SaveSettlementDetailsPDF()
+        {
+            MemoryStream workStream = new MemoryStream();
+            StringBuilder status = new StringBuilder("");
+            DateTime dTime = DateTime.Now;
+            //file name to be created   
+            string strPDFFileName = string.Format("UserLogPdf" + dTime.ToString("ddMMMyyyy") + "-" + ".pdf");
+            Document doc = new Document();
+            doc.SetMargins(0f, 0f, 0f, 0f);
+            //Create PDF Table with 6 columns  
+            /*PdfPTable tableLayout = new PdfPTable(5);*/
+            PdfPTable tableLayout = new PdfPTable(11);
+            doc.SetMargins(0f, 0f, 0f, 0f);
+            //Create PDF Table  
+
+            //file will created in this path  
+            string strAttachment = Server.MapPath("~/Downloadss/" + strPDFFileName);
+
+
+            PdfWriter.GetInstance(doc, workStream).CloseStream = false;
+            doc.Open();
+
+            //Add Content to PDF   
+
+            doc.Add(Add_Content_SettlementDetails_To_PDF(tableLayout));
+
+            // Closing the document  
+            doc.Close();
+
+            byte[] byteInfo = workStream.ToArray();
+            workStream.Write(byteInfo, 0, byteInfo.Length);
+            workStream.Position = 0;
+
+
+            return File(workStream, "application/pdf", strPDFFileName);
+
+        }
+
+        //Add Content
+        protected PdfPTable Add_Content_SettlementDetails_To_PDF(PdfPTable tableLayout)
+        {
+
+
+
+            PdfPTableHeader tableHeader = new PdfPTableHeader();
+            string fontpath = Environment.GetEnvironmentVariable("SystemRoot") + "\\fonts\\times.ttf";
+            BaseFont basefont = BaseFont.CreateFont(fontpath, BaseFont.IDENTITY_H, true);
+            float[] headers = { 20, 20, 20, 20, 20, 20, 20,20, 20,20, 20 }; //Header Widths  
+           // float[] headers = { 20, 20, 20, 20, 20, 20 }; //Header Widths  
+            tableLayout.SetWidths(headers); //Set the pdf headers  
+            tableLayout.WidthPercentage = 100; //Set the PDF File witdh percentage  
+            tableLayout.HeaderRows = 4;
+            //Add Title to the PDF file at the top  
+
+            //List < Employee > UserLog = _context.UserLog.ToList < Employee > ();  
+            List<Custreport> UserLog = new List<Custreport>();
+            UserLog = (List<Custreport>)Session["SettlementDetailsLog"];
+
+            DateTime dTime = DateTime.Now;
+
+
+            //paragraphs  (67, 160, 106)
+            Paragraph Title = new Paragraph("FCB - NAS ALBAIT MOBILE - Settlement Details Log",
+                new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+            //new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+
+            Paragraph Date = new Paragraph("Date: " + dTime.ToString("dd-MMM-yyyy"),
+                new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+
+            Paragraph Time = new Paragraph("TIME:" + dTime.ToString("HH:mm:ss"),
+                new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+            Paragraph Empty = new Paragraph("",
+               new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+
+
+
+            //Adding Cells
+            tableLayout.AddCell(new PdfPCell(new Phrase(Title))
+            {
+
+                Colspan = 11,
+                PaddingLeft = 60,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 5,
+                BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_CENTER
+            });
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(Date))
+            {
+                Colspan = 5,
+                PaddingRight = 10,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 15,
+                BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_LEFT
+            });
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(Time))
+            {
+                Colspan = 6,
+                PaddingLeft = 10,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 10,
+                BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_RIGHT
+            });
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(Empty)) //Empty
+            {
+                Colspan = 11,
+                PaddingLeft = 60,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 5,
+                HorizontalAlignment = Element.ALIGN_LEFT
+            });
+
+
+            ////Add header 
+
+            AddCellToHeader3(tableLayout, "Advice Number");
+            AddCellToHeader3(tableLayout, "Create Date");
+            AddCellToHeader3(tableLayout, "Settlement File Name");
+            AddCellToHeader3(tableLayout, "Biller Name");
+            AddCellToHeader3(tableLayout, "Transaction Type");
+            AddCellToHeader3(tableLayout, "Amount");
+            AddCellToHeader3(tableLayout, "From Account");
+            AddCellToHeader3(tableLayout, "To Account");
+            AddCellToHeader3(tableLayout, "CB Date");
+            AddCellToHeader3(tableLayout, "CB FT");
+            AddCellToHeader3(tableLayout, "Status");
+
+            ////Add body  
+
+            foreach (var emp in UserLog)
+            {
+
+                AddCellToBody3(tableLayout, emp.sbt_advice_no.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_create_date.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_sett_file.ToString());
+                AddCellToBody3(tableLayout, emp.bil_name.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_type.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_amount.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_source_account.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_destination_account.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_destination_date.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_authorization_number.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_status.ToString());
+
+            }
+
+            return tableLayout;
+        }
+
+
+        public FileResult SaveSettlementTempDetailsPDF()
+        {
+            MemoryStream workStream = new MemoryStream();
+            StringBuilder status = new StringBuilder("");
+            DateTime dTime = DateTime.Now;
+            //file name to be created   
+            string strPDFFileName = string.Format("UserLogPdf" + dTime.ToString("ddMMMyyyy") + "-" + ".pdf");
+            Document doc = new Document();
+            doc.SetMargins(0f, 0f, 0f, 0f);
+            //Create PDF Table with 6 columns  
+            /*PdfPTable tableLayout = new PdfPTable(5);*/
+            PdfPTable tableLayout = new PdfPTable(9);
+            doc.SetMargins(0f, 0f, 0f, 0f);
+            //Create PDF Table  
+
+            //file will created in this path  
+            string strAttachment = Server.MapPath("~/Downloadss/" + strPDFFileName);
+
+
+            PdfWriter.GetInstance(doc, workStream).CloseStream = false;
+            doc.Open();
+
+            //Add Content to PDF   
+
+            doc.Add(Add_Content_SettlementTempDetails_To_PDF(tableLayout));
+
+            // Closing the document  
+            doc.Close();
+
+            byte[] byteInfo = workStream.ToArray();
+            workStream.Write(byteInfo, 0, byteInfo.Length);
+            workStream.Position = 0;
+
+
+            return File(workStream, "application/pdf", strPDFFileName);
+
+        }
+
+        //Add Content
+        protected PdfPTable Add_Content_SettlementTempDetails_To_PDF(PdfPTable tableLayout)
+        {
+
+
+
+            PdfPTableHeader tableHeader = new PdfPTableHeader();
+            string fontpath = Environment.GetEnvironmentVariable("SystemRoot") + "\\fonts\\times.ttf";
+            BaseFont basefont = BaseFont.CreateFont(fontpath, BaseFont.IDENTITY_H, true);
+            float[] headers = { 20, 30, 30, 30, 30, 20, 20, 20, 20}; //Header Widths  
+                                                                              // float[] headers = { 20, 20, 20, 20, 20, 20 }; //Header Widths  
+            tableLayout.SetWidths(headers); //Set the pdf headers  
+            tableLayout.WidthPercentage = 100; //Set the PDF File witdh percentage  
+            tableLayout.HeaderRows = 4;
+            //Add Title to the PDF file at the top  
+
+            //List < Employee > UserLog = _context.UserLog.ToList < Employee > ();  
+            List<Custreport> UserLog = new List<Custreport>();
+            UserLog = (List<Custreport>)Session["SettlementTempsLog"];
+
+            DateTime dTime = DateTime.Now;
+
+
+            //paragraphs  (67, 160, 106)
+            Paragraph Title = new Paragraph("FCB - NAS ALBAIT MOBILE - Settlement Temp Details Log",
+                new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+            //new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+
+            Paragraph Date = new Paragraph("Date: " + dTime.ToString("dd-MMM-yyyy"),
+                new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+
+            Paragraph Time = new Paragraph("TIME:" + dTime.ToString("HH:mm:ss"),
+                new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+            Paragraph Empty = new Paragraph("",
+               new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
+
+
+
+            //Adding Cells
+            tableLayout.AddCell(new PdfPCell(new Phrase(Title))
+            {
+
+                Colspan = 9,
+                PaddingLeft = 60,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 5,
+                BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_CENTER
+            });
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(Date))
+            {
+                Colspan = 5,
+                PaddingRight = 10,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 15,
+                BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_LEFT
+            });
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(Time))
+            {
+                Colspan = 4,
+                PaddingLeft = 10,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 10,
+                BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_RIGHT
+            });
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(Empty)) //Empty
+            {
+                Colspan = 9,
+                PaddingLeft = 60,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 5,
+                HorizontalAlignment = Element.ALIGN_LEFT
+            });
+
+
+            ////Add header 
+
+                       
+
+            AddCellToHeader3(tableLayout, "Settlement Biller ID");
+            AddCellToHeader3(tableLayout, "Settlement Transaction Date");
+            AddCellToHeader3(tableLayout, "Settlement Transaction ID");
+            AddCellToHeader3(tableLayout, "Settlement Bank Refrence");
+            AddCellToHeader3(tableLayout, "Settlement Trace Number");
+            AddCellToHeader3(tableLayout, "Settlement Transaction Refrence");
+            AddCellToHeader3(tableLayout, "Settlement Amount");
+            AddCellToHeader3(tableLayout, "Settlement Fees");
+            AddCellToHeader3(tableLayout, "Settlement Biller Response");
+            
+
+            ////Add body  
+
+            foreach (var emp in UserLog)
+            {
+
+                AddCellToBody3(tableLayout, emp.sbt_sett_biller_id.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_sett_transaction_date.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_sett_transaction_id.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_sett_bank_ref.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_sett_trace_number.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_sett_transaction_ref.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_sett_amount.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_sett_fees.ToString());
+                AddCellToBody3(tableLayout, emp.sbt_sett_biller_response.ToString());
+               
+
+            }
+
+            return tableLayout;
+        }
+
+        //Header Cells:
+        // Method to add single cell to the Header  
+        private static void AddCellToHeader3(PdfPTable tableLayout, string cellText)
+        {
+
+            tableLayout.AddCell(new PdfPCell(new Phrase(cellText, new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(67, 160, 106))))
+            {
+                HorizontalAlignment = Element.ALIGN_LEFT,
+                Padding = 5,
+               // BackgroundColor = new iTextSharp.text.BaseColor(128, 128, 128)
+                 BackgroundColor = new iTextSharp.text.BaseColor(255, 255, 255)
+            });
+        }
+
+
+        // Method to add single cell to the body  
+        private static void AddCellToBody3(PdfPTable tableLayout, string cellText)
+        {
+
+            string fontpath = Environment.GetEnvironmentVariable("SystemRoot") + "\\fonts\\times.ttf";
+            BaseFont basefont = BaseFont.CreateFont(fontpath, BaseFont.IDENTITY_H, true);
+
+            const string regex_match_arabic_hebrew = @"[\u0600-\u06FF\u0590-\u05FF]+";
+            if (Regex.IsMatch(cellText, regex_match_arabic_hebrew, RegexOptions.IgnoreCase))
+            {
+                tableLayout.RunDirection = PdfWriter.RUN_DIRECTION_RTL;
+                tableLayout.AddCell(new PdfPCell(new Phrase(cellText,
+                    new Font(basefont, 8, 1, iTextSharp.text.BaseColor.BLACK)))
+                {
+                    HorizontalAlignment = Element.ALIGN_RIGHT,
+                    Padding = 5,
+                    BackgroundColor = new iTextSharp.text.BaseColor(255, 255, 255)
+                });
+            }
+            else
+            {
+                tableLayout.RunDirection = PdfWriter.RUN_DIRECTION_LTR;
+
+                tableLayout.AddCell(new PdfPCell(new Phrase(cellText,
+                    new Font(basefont, 8, 1, iTextSharp.text.BaseColor.BLACK)))
+                {
+                    HorizontalAlignment = Element.ALIGN_LEFT,
+                    Padding = 5,
+                    BackgroundColor = new iTextSharp.text.BaseColor(255, 255, 255)
+                });
             }
         }
 

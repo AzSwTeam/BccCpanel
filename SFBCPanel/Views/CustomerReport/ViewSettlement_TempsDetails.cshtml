@@ -1,0 +1,122 @@
+﻿@model IEnumerable<SFBCPanel.Models.Custreport>
+
+@{
+    ViewBag.Title = "View Settlement TransactionsReport";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<header>
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+        });
+    </script>
+</header>
+
+<section class="content" style="overflow-x:hidden">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <h2>Settlement Transactions Report</h2><br />
+                <ol class="breadcrumb" style="font-size:medium">
+                    Settlement Temps Log
+                </ol>
+                <div class="box-body" style="overflow-y:auto">
+
+
+                    <br />
+                    <table id="example" class="display nowrap" style="font-size:small">
+                        <thead>
+                            <tr>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.sbt_sett_biller_id)
+                                </th>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.sbt_sett_transaction_date)
+                                </th>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.sbt_sett_transaction_id)
+                                </th>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.sbt_sett_bank_ref)
+                                </th>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.sbt_sett_trace_number)
+                                </th>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.sbt_sett_transaction_ref)
+                                </th>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.sbt_sett_amount)
+                                </th>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.sbt_sett_fees)
+                                </th>
+
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.sbt_sett_biller_response)
+                                </th>
+
+
+                            </tr>
+                        </thead>
+
+
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.sbt_sett_biller_id)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.sbt_sett_transaction_date)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.sbt_sett_transaction_id)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.sbt_sett_bank_ref)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.sbt_sett_trace_number)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.sbt_sett_transaction_ref)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.sbt_sett_amount)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.sbt_sett_fees)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.sbt_sett_biller_response)
+                                    </td>
+
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <br />
+                    <br />
+                </div>
+            </div>
+        </div>
+       
+        @using (Html.BeginForm("SaveSettlementTempDetailsPDF", "CustomerReport", new { id = "form" }))
+        {
+            <div class="form-group">
+                <div class="col-xs-8 col-xs-offset-5">
+                    <input type="submit" onclick="submitanddisable()" value="Print" class="btn btn-lg btn-block btn-flat" style="color:white;font-size:small" />
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+

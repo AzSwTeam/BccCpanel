@@ -637,6 +637,9 @@
     <Content Include="Views\CustomerReport\CustomersCountReport.cshtml" />
     <Content Include="Views\CustomerReport\ViewCountReport.cshtml" />
     <Content Include="Views\CustomerReport\DisputeDetails.cshtml" />
+    <Content Include="Views\CustomerReport\ViewSettlement_TransactionsReport.cshtml" />
+    <Content Include="Views\CustomerReport\ViewSettlement_TransactionsDetails.cshtml" />
+    <Content Include="Views\CustomerReport\ViewSettlement_TempsDetails.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

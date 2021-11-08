@@ -1,0 +1,208 @@
+﻿@model IEnumerable<SFBCPanel.Models.Custreport>
+
+@{
+    ViewBag.Title = "View Settlement TransactionsReport";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<header>
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+        });
+    </script>
+</header>
+
+<section class="content" style="overflow-x:hidden">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <h2>Settlement Transactions Report</h2><br />
+                <ol class="breadcrumb" style="font-size:medium">
+                    Settlement Transactions Log
+                </ol>
+
+                        <div class="box-body" style="overflow-y:auto">
+
+                            <div class="col-lg-12 col-md-11 col-sm-11">
+                                <label class="control-label col-md-2" style="margin-top:0.5%">from Account</label>
+                                <div class="col-md-3">
+                                    <input class="form-control"  name="fromaccount" id="fromaccount">
+                                </div>
+                               
+                                <label class="control-label col-md-2" style="margin-top:0.5%">To Account</label>
+                                <div class="col-md-4">
+                                    <input class="form-control"  name="toaccount" id="toaccount">
+                                </div>
+                                
+                                <br />
+
+                                <br /><br />
+                                <div class="col-md-12 col-md-offset-5">
+                                    <input class="btn btn-md" id="filtercard" type="button" style="color:white;font-size:small" value="Filter" />
+                                </div>
+                                <br /><br />
+                            </div>
+
+
+                            <br />
+                            <table id="example" class="display nowrap" style="font-size:small">
+                                <thead>
+                                    <tr>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.sbt_advice_no)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.sbt_create_date)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.sbt_sett_file)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.bil_name)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.sbt_type)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.sbt_amount)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.sbt_source_account)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.sbt_destination_account)
+                                        </th>
+
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.sbt_destination_date)
+                                        </th>
+
+
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.sbt_authorization_number)
+                                        </th>
+
+
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.sbt_status)
+                                        </th>
+
+                                        <th style="font-size:small">
+                                            Action
+                                        </th>
+                                    </tr>
+                                </thead>
+
+
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td style="font-size:small">
+                                                @Html.DisplayFor(modelItem => item.sbt_advice_no)
+                                            </td>
+                                            <td style="font-size:small">
+                                                @Html.DisplayFor(modelItem => item.sbt_create_date)
+                                            </td>
+                                            <td style="font-size:small">
+                                                @Html.DisplayFor(modelItem => item.sbt_sett_file)
+                                            </td>
+                                            <td style="font-size:small">
+                                                @Html.DisplayFor(modelItem => item.bil_name)
+                                            </td>
+                                            <td style="font-size:small">
+                                                @Html.DisplayFor(modelItem => item.sbt_type)
+                                            </td>
+                                            <td style="font-size:small">
+                                                @Html.DisplayFor(modelItem => item.sbt_amount)
+                                            </td>
+                                            <td style="font-size:small">
+                                                @Html.DisplayFor(modelItem => item.sbt_source_account)
+                                            </td>
+                                            <td style="font-size:small">
+                                                @Html.DisplayFor(modelItem => item.sbt_destination_account)
+                                            </td>
+                                            <td style="font-size:small">
+                                                @Html.DisplayFor(modelItem => item.sbt_destination_date)
+                                            </td>
+                                            <td style="font-size:small">
+                                                @Html.DisplayFor(modelItem => item.sbt_authorization_number)
+                                            </td>
+                                            <td style="font-size:small">
+                                                @Html.DisplayFor(modelItem => item.sbt_status)
+                                            </td>
+
+                                            <td style="font-size:small">
+                                                @Html.ActionLink("Details", "ViewSettlement_TempsDetails", new { Settlement_File = item.sbt_sett_file  }, new { @class = "btn btn-block btn-flat ", value = "Details" })
+                                            </td>
+
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                            <br />
+                        </div>
+                    </div>
+                </div>
+        @using (Html.BeginForm("SaveSettlementDetailsPDF", "CustomerReport", new { id = "form" }))
+        {
+            <div class="form-group">
+                <div class="col-xs-8 col-xs-offset-5">
+                    <input type="submit" onclick="submitanddisable()" value="Print" class="btn btn-lg btn-block btn-flat" style="color:white;font-size:small" />
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+
+
+
+<script>
+    $("#filtercard").on("click", function () {
+       
+            $('#overlay').show();
+            $.ajax({
+                type: 'GET',
+                cache: false,
+                url: '/CustomerReport/FilterAccountSettlement_Transactions_Report',
+                dataType: 'json',
+                data: {
+
+                    fromaccount: $("#fromaccount").val(),
+                    toaccount: $("#toaccount").val(),
+                   
+                },
+                contentType: 'application/json',
+                success: function (result) {
+                    $("#example").dataTable().fnClearTable();
+                    $.each(result, function (status, data) {
+                        $.each(data, function (innerstatus, innerdata) {
+                            var data = [];
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbt_advice_no + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbt_create_date + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbt_sett_file + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.bil_name + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbt_type + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbt_amount + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbt_source_account + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbt_destination_account + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbt_destination_date + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbt_authorization_number + '</p>');
+                            data.push('<p style="font-size:small;color:black">' + innerdata.sbt_status + '</p>');
+
+                            data.push('<a class="btn btn-block btn-flat  waves-effect waves-effect" href="/CustomerReport/ViewSettlement_TransactionsDetails?BillerName=' + innerdata.bil_name + '" style="color:white">Details</a>');
+                            $("#example").dataTable().fnAddData(data);
+                        });
+                    });
+
+                    $('#overlay').hide();
+                }
+            });
+        //}
+    });
+</script>

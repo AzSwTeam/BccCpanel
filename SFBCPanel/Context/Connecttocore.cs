@@ -136,15 +136,16 @@ namespace SFBCPanel.Context
         {
             getconfig();
             //Uri requestUri = new Uri(BASE_URL + "/GetCustInfoByID");
-            Uri requestUri = new Uri(BASE_URL + "/GetCustinfo");
+           // Uri requestUri = new Uri(BASE_URL + "/GetCustinfo");
+            Uri requestUri = new Uri(BASE_URL + "/getCustomerInfo");
             dynamic dynamicJson = new ExpandoObject();
 
             //dynamicJson.CustID = cif;//"1300420105s93883".ToString();
             dynamicJson.account = account;
-            dynamicJson.Authentication = "Card";
-            dynamicJson.ChannelID = "InternetBanking";
+            //dynamicJson.Authentication = "Card";
+            //dynamicJson.ChannelID = "InternetBanking";
             dynamicJson.lang = "1";
-            dynamicJson.uuid = Guid.NewGuid();
+            //dynamicJson.uuid = Guid.NewGuid();
 
             string json = "";
             json = JsonConvert.SerializeObject(dynamicJson);

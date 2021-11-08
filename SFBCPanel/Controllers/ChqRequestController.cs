@@ -35,19 +35,20 @@ namespace SFBCPanel.Controllers
             }
             ChqRequest model = new ChqRequest();
             List<ChqRequest> requests = new List<ChqRequest>();
-            requests = ds.Chqrequest(Session["user_branch"].ToString());
-          /*  if (!customer.Count.Equals(0))
-            {
-                foreach (var item in customer)
-                {
-                    model.request_id = item.request_id;
-                    model.accountmap = item.accountmap;
-                    model.name = item.name;
-                    model.booksize = item.booksize;
-                    model.date = item.date;
+           // requests = ds.Chqrequest(Session["user_branch"].ToString());
+            requests = ds.ChqrequestReport(Session["user_branch"].ToString());
+            /*  if (!customer.Count.Equals(0))
+              {
+                  foreach (var item in customer)
+                  {
+                      model.request_id = item.request_id;
+                      model.accountmap = item.accountmap;
+                      model.name = item.name;
+                      model.booksize = item.booksize;
+                      model.date = item.date;
 
-                }
-            }*/
+                  }
+              }*/
             //select c.request_id,branch_name||'-'||curr_name||'-'||act_name||'-'|| SUBSTR(c.account_no,14),c.requested_size,c.req_date,u.user_name from cheque_reqs c,users u,branchs, currency,act_types where req_status='process' and u.user_id=c.user_id and   SUBSTR(c.account_no,3,3)='004' and branchs.branch_code=SUBSTR(c.account_no,3,3) and act_types.act_type_code=SUBSTR(c.account_no,6,5)and currency.curr_code=SUBSTR(c.account_no,11,3) order by c.request_id
 
             return View(requests);
@@ -130,7 +131,7 @@ namespace SFBCPanel.Controllers
             Document doc = new Document();
             doc.SetMargins(0f, 0f, 0f, 0f);
             //Create PDF Table with 5 columns
-            PdfPTable tableLayout = new PdfPTable(4);
+            PdfPTable tableLayout = new PdfPTable(5);
             doc.SetMargins(0f, 0f, 0f, 0f);
             //Create PDF Table
 
@@ -159,7 +160,7 @@ namespace SFBCPanel.Controllers
         protected PdfPTable Add_Content_To_PDF(PdfPTable tableLayout)
         {
 
-            float[] headers = { 50, 24, 45, 35 };  //Header Widths
+            float[] headers = { 30, 30, 30, 30 ,30 };  //Header Widths
             tableLayout.SetWidths(headers);        //Set the pdf headers
             tableLayout.WidthPercentage = 100;       //Set the PDF File witdh percentage
             tableLayout.HeaderRows = 1;
@@ -176,6 +177,7 @@ namespace SFBCPanel.Controllers
 
             ////Add header
             AddCellToHeader(tableLayout, "Customer");
+            AddCellToHeader(tableLayout, "Customer Account");
             AddCellToHeader(tableLayout, "Requested Size");
             AddCellToHeader(tableLayout, "Request Date");
             AddCellToHeader(tableLayout, "Request Status");
@@ -183,6 +185,7 @@ namespace SFBCPanel.Controllers
             foreach (var cheque in cheques)
             {
                 AddCellToBody(tableLayout, cheque.name);
+                AddCellToBody(tableLayout, cheque.accountmap);
                 AddCellToBody(tableLayout, cheque.booksize);
                 AddCellToBody(tableLayout, cheque.date);
                 AddCellToBody(tableLayout, cheque.status);

@@ -47,6 +47,9 @@
                                         @Html.DisplayNameFor(model => model.date)
                                     </th>
                                     <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.status)
+                                    </th>
+                                    <th style="font-size:small">
                                         Actions
                                     </th>
                                 </tr>
@@ -54,24 +57,27 @@
                             <tbody>
                                 @foreach (var item in Model)
                                 {
-                                    <tr>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.name)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.accountmap)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.booksize)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.date)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.ActionLink("Accept", "Accept", new { id = item.request_id }, new { @style = "color:black;" }) |
-                                            @Html.ActionLink("Reject", "Reject", new { id = item.request_id }, new { @style = "color:black;" })
-                                        </td>
-                                    </tr>
+                                <tr>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.name)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.accountmap)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.booksize)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.date)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.status)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.ActionLink("Accept", "Accept", new { id = item.request_id }, new { @style = "color:black;" }) |
+                                        @Html.ActionLink("Reject", "Reject", new { id = item.request_id }, new { @style = "color:black;" })
+                                    </td>
+                                </tr>
                                 }
                             </tbody>
                         </table>

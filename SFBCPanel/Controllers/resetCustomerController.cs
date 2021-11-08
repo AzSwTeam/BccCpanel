@@ -294,7 +294,7 @@ namespace Cpanel.Controllers
                 string customeraccount = account;
                 string usershorSthand = "23" + customeraccount.Substring(3, 3) + customeraccount.Substring(13);
                 string adminbranch = ds.getbranchnameenglish(Session["user_branch"].ToString());
-                ds.insertadminslog(Session["UserId"].ToString(), Session["user_name"].ToString(), adminbranch, Session["user_roleid"].ToString(), Session["user_status"].ToString(), "Reset password sent to customer vis sms", usershorSthand + " - " + custname, DateTime.Now.ToString());
+                 int res = ds.insertadminslog(Session["UserId"].ToString(), Session["user_name"].ToString(), adminbranch, Session["user_roleid"].ToString(), Session["user_status"].ToString(), "Reset password sent to customer vis sms", usershorSthand + " - " + custname, DateTime.Now.ToString());
 
                 TempData["Success"] = true;
                 ViewBag.ResponseStat = "Successful";
