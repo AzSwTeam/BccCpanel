@@ -69,25 +69,25 @@ namespace SFBCpanel.Controllers
                 model.catgories = ds.GetGatgories();
                 model.CustomerStatus = ds.PopulateCustStatus();
 
-                //var selectedBranch = model.Branches.Find(p => p.Value == model.BranchCode.ToString());
+                var selectedBranch = model.Branches.Find(p => p.Value == model.BranchCode.ToString());
                 var selectedCategory = model.catgories.Find(p => p.Value == model.CategoryCode.ToString());
                 var selectedStatus = model.CustomerStatus.Find(p => p.Value == model.StatusCode.ToString());
 
-                //if (selectedBranch != null)
-                //{
-                //    selectedBranch.Selected = true;
+                if (selectedBranch != null)
+                {
+                    selectedBranch.Selected = true;
 
-                //}
-                //if (selectedCategory != null)
-                //{
-                //    selectedCategory.Selected = true;
+                }
+                if (selectedCategory != null)
+                {
+                    selectedCategory.Selected = true;
 
-                //}
-                //if (selectedStatus != null)
-                //{
-                //    selectedStatus.Selected = true;
+                }
+                if (selectedStatus != null)
+                {
+                    selectedStatus.Selected = true;
 
-                //}
+                }
 
 
                 if (ModelState.IsValid)
@@ -139,7 +139,6 @@ namespace SFBCpanel.Controllers
         }
 
 
-
         public ActionResult ViewSettlement_TransactionsReport()
         {
 
@@ -163,9 +162,9 @@ namespace SFBCpanel.Controllers
                 return RedirectToAction("Login", "Login");
             }
 
-            Custreport model = new Custreport();
+            CustSettreport model = new CustSettreport();
 
-            List<Custreport> accas = new List<Custreport>();
+            List<CustSettreport> accas = new List<CustSettreport>();
             accas = ds.GetSettlement_Transactions();
 
             Session["SettlementLog"] = accas;
@@ -190,7 +189,7 @@ namespace SFBCpanel.Controllers
             //string[] words = customerid
 
             //string settfile = Request.Params["Settlement_File"];
-            List<Custreport> details = new List<Custreport>();
+            List<CustSettreport> details = new List<CustSettreport>();
             details = ds.GetSettlement_Transactions_Report_Details(settlement_file);
             //customer.linkedAccounts = ds.GetCustomerLinkedAccounts(biller_name);
             
@@ -212,8 +211,8 @@ namespace SFBCpanel.Controllers
             }
             //string[] words = customerid
            
-            Custreport customer = new Custreport();
-            List<Custreport> tempsdetails = new List<Custreport>();
+            CustSettreport customer = new CustSettreport();
+            List<CustSettreport> tempsdetails = new List<CustSettreport>();
             tempsdetails = ds.GetSettlement_Temps_Report_Details(settlement_file);
             //customer.linkedAccounts = ds.GetCustomerLinkedAccounts(biller_name);
             Session["SettlementTempsLog"] = tempsdetails;
@@ -228,7 +227,7 @@ namespace SFBCpanel.Controllers
             string formatedtodate = DateTime.Parse(todate).ToString();
             string[] readyfromdate = formatedFromDate.Split(' ');
             string[] readytodate = formatedtodate.Split(' ');
-            List<Custreport> GetSettlement_Transactions = new List<Custreport>();
+            List<CustSettreport> GetSettlement_Transactions = new List<CustSettreport>();
              GetSettlement_Transactions = ds.TotalSettlement_TransactionsPerDate(readyfromdate[0], readytodate[0]);
 
             Session["SettlementLog"] = GetSettlement_Transactions;
@@ -246,7 +245,7 @@ namespace SFBCpanel.Controllers
             //string[] readyfromdate = formatedFromDate.Split(' ');
             //string[] readytodate = formatedtodate.Split(' ');
            
-            List<Custreport> GetSettlement_Transactions = new List<Custreport>();
+            List<CustSettreport> GetSettlement_Transactions = new List<CustSettreport>();
             //string settfile = Request.Params["Settlement_File"];
             string settlement_file = Session["settlement_file"].ToString();
 
@@ -1865,6 +1864,31 @@ namespace SFBCpanel.Controllers
 
             List<CustomerTransferReportViewModel> accounttranfertransactions = new List<CustomerTransferReportViewModel>();
 
+            //accounttranfertransactions = ds.FilteredAccountToAccountAllTransactions("000", "All",0);
+            //foreach (CustomerTransferReportViewModel transaction in accounttranfertransactions)
+            //{
+            //    dynamic requestdata = JObject.Parse(transaction.TranFullReq);
+            //    dynamic responsedata = JObject.Parse(transaction.TranFullResp);
+            //     //transaction.TranReqAmount = requestdata.tranamount;
+            //    transaction.TranFromAccount = requestdata.accountfrom;
+            //    transaction.TranToAccount = requestdata.accountto;
+            //    transaction.alsocustomername = requestdata.FromAccountName;
+            //    transaction.CustomerName = requestdata.recipientName;
+            //    transaction.ResponseStatus = responsedata.status;
+            //    if (responsedata.status != "")
+            //    {
+            //        if (transaction.ResponseStatus.ToString() != "00")
+            //        {
+            //            string word = transaction.ResponseStatus;
+            //            string[] words = word.Split(':');
+            //            transaction.FT = words[1];
+            //        }
+            //    }
+            //    string amorpm = transaction.TranDate.Substring(transaction.TranDate.Length - 2);
+            //    transaction.TranDate = transaction.TranDate.Substring(0, 15) + " " + amorpm;
+            //}
+
+
             Session["accounttranfertransactions"] = accounttranfertransactions;
 
             return View(model);
@@ -2017,14 +2041,15 @@ namespace SFBCpanel.Controllers
             return data;
         }
 
-        public JsonResult FilterCreditAPIReport(string branch_code, string status, string fromdate, string todate)
+        public JsonResult FilterCreditAPIReport(string branch_code, string status, string fromdate, string todate, int pageNumber)
         {
             string formatedFromDate = DateTime.Parse(fromdate).ToString();
             string formatedtodate = DateTime.Parse(todate).ToString();
             string[] readyfromdate = formatedFromDate.Split(' ');
             string[] readytodate = formatedtodate.Split(' ');
 
-            List<CustomerTransferReportViewModel> creditapitransactions = ds.GetCreditAPITransaction(branch_code, status, readyfromdate[0], readytodate[0]);
+            
+            List<CustomerTransferReportViewModel> creditapitransactions = ds.GetCreditAPITransaction(branch_code, status, readyfromdate[0], readytodate[0], pageNumber);
             foreach (CustomerTransferReportViewModel transaction in creditapitransactions)
             {
                 dynamic requestdata = JObject.Parse(transaction.TranFullReq);
@@ -2642,8 +2667,9 @@ namespace SFBCpanel.Controllers
             AddCellToHeaderRefined(tableLayout, "Create By");
 
             List<CustomerReportModel> Printcustomers = new List<CustomerReportModel>();
-            Printcustomers = (List<CustomerReportModel>)Session["Printcustomersbyadmin"];
-
+            //Printcustomers = (List<CustomerReportModel>)Session["Printcustomersbyadmin"];
+            Printcustomers = (List<CustomerReportModel>)Session["customersbyadmin"];
+           // customersbyadmin
             foreach (var customer in Printcustomers)
             {
 
@@ -3161,8 +3187,8 @@ namespace SFBCpanel.Controllers
             //Add Title to the PDF file at the top  
 
             //List < Employee > UserLog = _context.UserLog.ToList < Employee > ();  
-            List<Custreport> UserLog = new List<Custreport>();
-            UserLog = (List<Custreport>)Session["SettlementLog"];
+            List<CustSettreport> UserLog = new List<CustSettreport>();
+            UserLog = (List<CustSettreport>)Session["SettlementLog"];
 
             DateTime dTime = DateTime.Now;
 
@@ -3313,8 +3339,8 @@ namespace SFBCpanel.Controllers
             //Add Title to the PDF file at the top  
 
             //List < Employee > UserLog = _context.UserLog.ToList < Employee > ();  
-            List<Custreport> UserLog = new List<Custreport>();
-            UserLog = (List<Custreport>)Session["SettlementDetailsLog"];
+            List<CustSettreport> UserLog = new List<CustSettreport>();
+            UserLog = (List<CustSettreport>)Session["SettlementDetailsLog"];
 
             DateTime dTime = DateTime.Now;
 
@@ -3472,8 +3498,8 @@ namespace SFBCpanel.Controllers
             //Add Title to the PDF file at the top  
 
             //List < Employee > UserLog = _context.UserLog.ToList < Employee > ();  
-            List<Custreport> UserLog = new List<Custreport>();
-            UserLog = (List<Custreport>)Session["SettlementTempsLog"];
+            List<CustSettreport> UserLog = new List<CustSettreport>();
+            UserLog = (List<CustSettreport>)Session["SettlementTempsLog"];
 
             DateTime dTime = DateTime.Now;
 

@@ -63,7 +63,7 @@
                                 <br />
                                 <br />
                                 <div class="col-md-12 col-md-offset-5">
-                                    <input class="btn btn-md" id="filtercard" type="button" style="color:white;font-size:small" value="Filter" />
+                                    <input class="btn btn-md" id="filtercard" onclick=" filteration()" type="button" style="color:white;font-size:small" value="Filter" />
                                 </div>
                                 <br /><br />
                             </div>
@@ -132,6 +132,15 @@
             </div>
         </div>
     </div>
+
+    <div class="form-group" style="margin-bottom : 5%">
+        <div class="col-md-12 col-md-offset-5">
+            @*<button onclick="buttonClick();">Next</button>*@
+            <input type="button" id="filteraccount" onclick="increment()" value="Next" style="background-color:#008B3B" class="btn btn-block btn-flat" />
+            <input type="button" id="filteraccount" onclick="decrement()" value="Back" style="background-color:#008B3B" class="btn btn-block btn-flat" />
+
+        </div>
+    </div>
     @using (Html.BeginForm("savecreditapireport", "CustomerReport", new { id = "form" }))
     {
         <div class="form-group">
@@ -147,44 +156,92 @@
 
 </section>
 
-<script>
-    $("#filtercard").on("click", function () {
-        if ($("#fromdate1").val() == "" || $("#todate1").val() == "") {
-            alert("Please select date filter");
-        } else {
-            $('#overlay').show();
-            $.ajax({
-                type: 'GET',
-                cache: false,
-                url: '/CustomerReport/FilterCreditAPIReport',
-                dataType: 'json',
-                data: {
-                    branch_code: $("#branchfilter1").val(),
-                    status: $("#statusfilter1").val(),
-                    fromdate: $("#fromdate1").val(),
-                    todate: $("#todate1").val()
 
-                },
-                contentType: 'application/json',
-                success: function (result) {
-                    $("#example").dataTable().fnClearTable();
-                    $.each(result, function (status, data) {
-                        $.each(data, function (innerstatus, innerdata) {
-                            var data = [];
-                            data.push(innerdata.TranFromAccount);
-                            data.push(innerdata.PAN);
-                            let tranAmount = Number.parseFloat(innerdata.TranReqAmount).toLocaleString();
-                            data.push(tranAmount);
-                            data.push(innerdata.ResponseStatus);
-                            data.push(innerdata.RRN);
-                            data.push(innerdata.FT);
-                            data.push(innerdata.TranDate);
-                            $("#example").dataTable().fnAddData(data);
+<script src="~/Scripts/credit-api.js"></script>
+
+
+@*<script>
+        var pageCounter = 0;
+        function filteration() {
+        //$("#filtercard").on("click", function () {
+            if ($("#fromdate1").val() == "" || $("#todate1").val() == "") {
+                alert("Please select date filter");
+            } else {
+                $('#overlay').show();
+                $.ajax({
+                    type: 'GET',
+                    cache: false,
+                    url: '/CustomerReport/FilterCreditAPIReport',
+                    dataType: 'json',
+                    data: {
+                        branch_code: $("#branchfilter1").val(),
+                        status: $("#statusfilter1").val(),
+                        fromdate: $("#fromdate1").val(),
+                        todate: $("#todate1").val()
+
+                    },
+                    contentType: 'application/json',
+                    success: function (result) {
+                        $("#example").dataTable().fnClearTable();
+                        $.each(result, function (status, data) {
+                            $.each(data, function (innerstatus, innerdata) {
+                                var data = [];
+                                data.push(innerdata.TranFromAccount);
+                                data.push(innerdata.PAN);
+                                let tranAmount = Number.parseFloat(innerdata.TranReqAmount).toLocaleString();
+                                data.push(tranAmount);
+                                data.push(innerdata.ResponseStatus);
+                                data.push(innerdata.RRN);
+                                data.push(innerdata.FT);
+                                data.push(innerdata.TranDate);
+                                $("#example").dataTable().fnAddData(data);
+                            });
                         });
-                    });
-                    $('#overlay').hide();
-                }
-            });
+                        $('#overlay').hide();
+                    }
+                });
+            }
+        //});
         }
-    });
-</script>
+
+
+
+        setInterval(function () { $("#overflow").hide(); }, 10000);
+
+        var value = parseInt(document.getElementById('number').value, 10);
+        value = isNaN(value) ? 0 : value;
+        value++;
+        document.getElementById('number').value = value;
+
+
+
+        function increment() {
+            pageCounter++;
+            // updatedTextField();
+            // alert(pageCounter);
+            filteration();
+        }
+
+        function decrement() {
+
+            if (pageCounter > 0) {
+                pageCounter--;
+                filteration();
+            }
+
+            // alert(pageCounter);
+            // updatedTextField();
+
+
+        }
+
+        function updatedTextField() {
+            var element = document.getElementById('inc');
+
+            var divElementCounter = document.getElementById('showPageCounter');
+            divElementCounter.innerHTML = pageCounter;
+            element.value = pageCounter;
+
+
+        }
+    </script>*@

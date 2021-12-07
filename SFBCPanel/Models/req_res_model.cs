@@ -22,12 +22,19 @@ namespace SFBCPanel.Models
         public string RESPONSE_DATE { get; set; }
 
         public string TRAN_Data { get; set; }
+        [Display(Name = "Biller Id")]
         public string Biller_ID { get; set; }
+        [Display(Name = "Biller Name")]
         public string Biller_Name { get; set; }
+        [Display(Name = "Biller Voucher Date")]
         public string BILLER_VOUCHER { get; set; }
+        [Display(Name = " Biller Amount")]
         public string BILL_AMOUNT { get; set; }
+        [Display(Name = "Biller Response")]
         public string BBL_BILLERRESPONSE { get; set; }
+        [Display(Name = "Bank Reference")]
         public string BBL_BNKREFRENCE { get; set; }
+        [Display(Name = "Biller Trace No")]
         public string BBL_SYS_TRACENO { get; set; }
         public String Biller { get; set; }
 

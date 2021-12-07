@@ -290,19 +290,9 @@ namespace SIBCPanel.Context
                 while (dr.Read())
                 {
 
-                    //dynamic jsonRequesrt = JsonConvert.DeserializeObject(dr["bbl_bnkrefrence"].ToString());
-                    //bnkRefernce = jsonRequesrt["reference"];
-
                     transactions.Add(new req_res_model
                     {
-                        //ID = dr["ID"].ToString(),
-                        //Request_Data = dr["REQUEST_DATA"].ToString(),
-                        //Response_Data = dr["RESPONSE_DATA"].ToString(),
-                        //CONNECTION_RESPONSE = dr["CONNECTION_RESPONSE"].ToString(),
-                        //RESPONSE_DATE = dr["RESPONSE_DATE"].ToString()
-
-
-
+                        
                         ID = dr["BBL_ID"].ToString(),
                         TRAN_Data = dr["BBL_TRANDATE"].ToString(),
                         Biller_Name = dr["BIL_NAME"].ToString(),
@@ -441,7 +431,7 @@ namespace SIBCPanel.Context
             return transactions;
         }
 
-        public List<CustomerTransferReportViewModel> GetCreditAPITransaction(string branch, string status, string fromdate, string todate)
+        public List<CustomerTransferReportViewModel> GetCreditAPITransaction(string branch, string status, string fromdate, string todate, int pageNumber)
         {
             string sqlbranch = ""; string sqlstatus = "";
 
@@ -450,11 +440,14 @@ namespace SIBCPanel.Context
             if (status != "All")
                 sqlstatus = " and tran_status = '" + status + "' ";
 
+            String sqlinc = "";
+            int offset = pageNumber * 500;
+            sqlinc = " OFFSET " + offset + "  ROWS FETCH NEXT 500 ROWS ONLY ";
             List<CustomerTransferReportViewModel> transactions = new List<CustomerTransferReportViewModel>();
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'AccountToCardTransfer' " + sqlbranch + " " + sqlstatus + " and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy')>= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')", con);
+                OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'AccountToCardTransfer' " + sqlbranch + " " + sqlstatus + " and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy')>= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')  " + sqlinc + "", con);
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
 
@@ -552,6 +545,49 @@ namespace SIBCPanel.Context
             return transactions;
         }
 
+        public List<CustomerTransferReportViewModel> FilteredAccountToAccountAllTransactions(string branch, string status,  int pageNumber)
+        {
+            string sqlbranch = ""; string sqlstatus = ""; String sqlinc = "";
+
+            if (branch != "000")
+                sqlbranch = " and substr(users.account,3,3) = " + branch + " ";
+            if (status != "All")
+                sqlstatus = " and tran_status = '" + status + "' ";
+
+            int offset = pageNumber * 500;
+            sqlinc = " OFFSET " + offset + "  ROWS FETCH NEXT 500 ROWS ONLY ";
+
+
+            List<CustomerTransferReportViewModel> transactions = new List<CustomerTransferReportViewModel>();
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+               // OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'To Bank Customer Transfer' " + sqlbranch + " " + sqlstatus + " " + sqlinc + " ", con);
+                OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'To Bank Customer Transfer' " + sqlbranch + " " + sqlstatus + " " + sqlinc + " ", con);
+
+                con.Open();
+                OracleDataReader dr = cmd.ExecuteReader();
+
+                while (dr.Read())
+                {
+                    transactions.Add(new CustomerTransferReportViewModel
+                    {
+
+                        TranFullReq = dr["tran_req"].ToString(),
+                        TranFullResp = dr["tran_resp"].ToString(),
+                        TranDate = dr["tran_resp_date"].ToString(),
+                        TranStatus = dr["tran_status"].ToString(),
+                        TranResult = dr["tran_resp_result"].ToString(),
+                        TranReqAmount = dr["tran_amount"].ToString()
+
+
+                    });
+                }
+                dr.Close();
+                con.Close();
+            }
+            return transactions;
+        }
 
         public List<CustomerTransferReportViewModel> FilteredAccountToAccountPrintTransactions(string branch, string status, string fromdate, string todate)
         {
@@ -687,21 +723,23 @@ namespace SIBCPanel.Context
 
 
 
-        public List<Custreport> TotalSettlement_TransactionsPerDate(  string fromdate, string todate)
+        public List<CustSettreport> TotalSettlement_TransactionsPerDate(  string fromdate, string todate)
         {
 
 
-            List<Custreport> transactions = new List<Custreport>();
+            List<CustSettreport> transactions = new List<CustSettreport>();
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("select sbf_sett_id ,sbf_create_date ,sbf_sattus ,sbf_no_rec,sbf_no_sett_rec, substr(sbf_sett_file,16,8) as Settlement_File from settlement_biller_files where to_date(substr(SBT_CREATE_DATE,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(SBT_CREATE_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')", con);
+                OracleCommand cmd = new OracleCommand("select sbf_sett_id ,sbf_create_date ,sbf_sattus ,sbf_no_rec,sbf_no_sett_rec, substr(sbf_sett_file,16,8) as Settlement_File from settlement_biller_files where to_date(substr(sbf_create_date,0,11),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(sbf_create_date,0,11),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')", con);
+               // OracleCommand cmd = new OracleCommand("select sbf_sett_id ,sbf_create_date ,sbf_sattus ,sbf_no_rec,sbf_no_sett_rec, substr(sbf_sett_file,16,8) as Settlement_File from settlement_biller_files where to_date(substr(sbf_create_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(sbf_create_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')", con);
+
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
 
                 while (dr.Read())
                 {
-                    transactions.Add(new Custreport
+                    transactions.Add(new CustSettreport
                     {
                         sbf_sett_id = dr[0].ToString(),
                         sbf_create_date = dr[1].ToString(),
@@ -719,11 +757,11 @@ namespace SIBCPanel.Context
             return transactions;
         }
 
-        public List<Custreport> TotalSettlement_TransactionsPerAccount( string settlement_file, string fromaccount, string toaccount)
+        public List<CustSettreport> TotalSettlement_TransactionsPerAccount( string settlement_file, string fromaccount, string toaccount)
         {
 
 
-            List<Custreport> transactions = new List<Custreport>();
+            List<CustSettreport> transactions = new List<CustSettreport>();
 
 
             using (OracleConnection con = new OracleConnection(conString))
@@ -737,7 +775,7 @@ namespace SIBCPanel.Context
 
                 while (dr.Read())
                 {
-                    transactions.Add(new Custreport
+                    transactions.Add(new CustSettreport
                     {
                         sbt_advice_no = dr[0].ToString(),
                         sbt_create_date = dr[1].ToString(),
@@ -761,11 +799,11 @@ namespace SIBCPanel.Context
         }
 
 
-        public List<Custreport> GetSettlement_Transactions_Report_Details(string settlement_file)
+        public List<CustSettreport> GetSettlement_Transactions_Report_Details(string settlement_file)
         {
 
 
-            List<Custreport> transactions = new List<Custreport>();
+            List<CustSettreport> transactions = new List<CustSettreport>();
             
 
             using (OracleConnection con = new OracleConnection(conString))
@@ -779,7 +817,7 @@ namespace SIBCPanel.Context
                 
                 while (dr.Read())
                 {
-                    transactions.Add(new Custreport
+                    transactions.Add(new CustSettreport
                     {
                        
                         sbt_advice_no = dr[0].ToString(),
@@ -808,11 +846,11 @@ namespace SIBCPanel.Context
 
 
 
-        public List<Custreport> GetSettlement_Temps_Report_Details(string settlement_file)
+        public List<CustSettreport> GetSettlement_Temps_Report_Details(string settlement_file)
         {
 
 
-            List<Custreport> transactions = new List<Custreport>();
+            List<CustSettreport> transactions = new List<CustSettreport>();
 
             using (OracleConnection con = new OracleConnection(conString))
             {
@@ -823,7 +861,7 @@ namespace SIBCPanel.Context
 
                 while (dr.Read())
                 {
-                    transactions.Add(new Custreport
+                    transactions.Add(new CustSettreport
                     {
                         sbt_sett_biller_id = dr[0].ToString(),
                         sbt_sett_transaction_date = dr[1].ToString(),
@@ -6731,9 +6769,9 @@ namespace SIBCPanel.Context
         }
 
 
-        public List<Custreport> GetSettlement_Transactions()
+        public List<CustSettreport> GetSettlement_Transactions()
         {
-            List<Custreport> SettlementTransactions = new List<Custreport>();
+            List<CustSettreport> SettlementTransactions = new List<CustSettreport>();
             using (OracleConnection con = new OracleConnection(conString))
             {
                 string query = "select sbf_sett_id ,sbf_create_date ,sbf_sattus ,sbf_no_rec,sbf_no_sett_rec, substr(sbf_sett_file,16,8) as Settlement_File from settlement_biller_files";
@@ -6745,7 +6783,7 @@ namespace SIBCPanel.Context
                 {
                     while (dr.Read())
                     {
-                        SettlementTransactions.Add(new Custreport
+                        SettlementTransactions.Add(new CustSettreport
                         {
                             //advice_no = dr[0].ToString(),
                             //bil_name = dr[1].ToString(),
