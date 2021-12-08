@@ -234,8 +234,8 @@ namespace SIBCPanel.Context
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-               // OracleCommand cmd = new OracleCommand("select * from log_req_res where  RESPONSE_DATA <> 'null' and ( request_data like '%pp%' or request_data like '%ps%' or request_data like '%PP%' or request_data like '%PS%') order by request_date desc", con);
-                OracleCommand cmd = new OracleCommand("select * from billers_payment_log inner join billers_statuses on billers_payment_log.BBL_BILLERID = billers_statuses.bil_billerid order by bbl_trandate desc", con);
+              OracleCommand cmd = new OracleCommand("select BBL_ID,BBL_TRANDATE,BIL_NAME,BBL_BILLERVOUCHER,BBL_BILLAMOUNT,decode(BBL_BILLERRESPONSE,'-1','COMPLETED_FAIL', '-2','TO_BE_REVERSED','-3','REVERSED ','-4','REVERSAL_FAILED','0','COMPLETED_SUCCESFUL','1','TO_BE_PENDDED',BBL_BILLERRESPONSE)  BBL_BILLERRESPONSE,BBL_BNKREFRENCE,BBL_SYS_TRACENO from billers_payment_log inner join billers_statuses on billers_payment_log.BBL_BILLERID = billers_statuses.bil_billerid order by bbl_trandate desc", con);
+              //OracleCommand cmd = new OracleCommand("select * from billers_payment_log inner join billers_statuses on billers_payment_log.BBL_BILLERID = billers_statuses.bil_billerid order by bbl_trandate desc", con);
 
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
@@ -281,8 +281,8 @@ namespace SIBCPanel.Context
             List<req_res_model> transactions = new List<req_res_model>();
             using (OracleConnection con = new OracleConnection(conString))
             {
-                //OracleCommand cmd = new OracleCommand("select * from ( select * from log_req_res where to_date(substr(request_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr(request_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') and RESPONSE_DATA <> 'null' order by request_date desc ) where request_data like '%pp%' or request_data like '%ps%' or request_data like '%PP%' or request_data like '%PS%'", con);
-                OracleCommand cmd = new OracleCommand("select * from billers_payment_log where BBL_BILLERID = '" + biller + "' and to_date(substr(bbl_trandate,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr(bbl_trandate,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') order by bbl_trandate desc ", con);
+                OracleCommand cmd = new OracleCommand("select BBL_ID,BBL_TRANDATE,BIL_NAME,BBL_BILLERVOUCHER,BBL_BILLAMOUNT,decode(BBL_BILLERRESPONSE,'-1','COMPLETED_FAIL', '-2','TO_BE_REVERSED','-3','REVERSED ','-4','REVERSAL_FAILED','0','COMPLETED_SUCCESFUL','1','TO_BE_PENDDED',BBL_BILLERRESPONSE)  BBL_BILLERRESPONSE,BBL_BNKREFRENCE,BBL_SYS_TRACENO from billers_payment_log inner join billers_statuses on billers_payment_log.BBL_BILLERID = billers_statuses.bil_billerid  where BBL_BILLERID = '" + biller + "' and to_date(substr(bbl_trandate,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr(bbl_trandate,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') order by bbl_trandate desc ", con);
+                //OracleCommand cmd = new OracleCommand("select * from billers_payment_log where BBL_BILLERID = '" + biller + "' and to_date(substr(bbl_trandate,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr(bbl_trandate,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') order by bbl_trandate desc ", con);
 
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
