@@ -90,7 +90,8 @@ namespace SIBCPanel.Context
             Boolean response = false;
             using (OracleConnection con = new OracleConnection(conString))
             {
-                string query = "update users set user_mobile = '" + phonenumber + "',user_name = '"+customername+"'  where user_id = " + userid + "";
+                string query = "update users set user_mobile = '" + phonenumber + "',user_name =  '" + customername+"'  where user_id = " + userid + "";
+                 
                 OracleCommand cmd = new OracleCommand(query, con);
                 con.Open();
                 int result = -1;
@@ -3912,8 +3913,8 @@ namespace SIBCPanel.Context
             int offset = PageNumber * 500;
             sqlinc = " OFFSET " + offset + "  ROWS FETCH NEXT 500 ROWS ONLY ";
             List<CustomerReportModel> customers = new List<CustomerReportModel>();
-            query1 = "select user_name,user_log,user_email,user_mobile,user_adrs,decode(user_status,'A','Active','U','Authorized','P','Pending','D','Deactive','B','Blocked','DE','Deleted') as status,def_acc,created_by,created_date from users where user_id > 0 " + sqladmin + " " + sqldate + "  " + sqlinc + " ";
-
+             query1 = "select user_name,user_log,user_email,user_mobile,user_adrs,decode(user_status,'A','Active','U','Authorized','P','Pending','D','Deactive','B','Blocked','DE','Deleted') as status,def_acc,created_by,created_date from users where user_id > 0 " + sqladmin + " " + sqldate + "  " + sqlinc + " ";
+            //query1 = "select U.user_name,U.user_log,U.user_email,U.user_mobile,U.user_adrs,decode(U.user_status, 'A', 'Active', 'U', 'Authorized', 'P', 'Pending', 'D', 'Deactive', 'B', 'Blocked', 'DE', 'Deleted') as status,U.def_acc, S.user_log as created_by,created_date from users U inner join security_master S on U.user_id = S.user_id where U.user_id > 0 " + sqladmin + " " + sqldate + "  " + sqlinc + " ";
             using (OracleConnection con = new OracleConnection(conString))
             {
                 cmd = new OracleCommand(query1, con);

@@ -26,7 +26,7 @@ namespace SFBCPanel.Context
             try
             {
 
-                using (StreamReader sr = new StreamReader("C:\\Users\\Administrator\\Desktop\\fcbcpanel\\SFBCPanel\\Configuration\\FCBconfiguration.txt"))
+               using (StreamReader sr = new StreamReader("C:\\Users\\Administrator\\Desktop\\fcbcpanel\\SFBCPanel\\Configuration\\FCBconfiguration.txt"))
                 //using (StreamReader sr = new StreamReader("C:\\inetpub\\wwwroot\\CPanel\\Configuration\\FCBconfiguration.txt"))
                 //using (StreamReader sr = new StreamReader("E:\\AZ\\FCB\\FCBCPanel\\SFBCPanel\\Configuration\\FCBconfiguration.txt"))
                 //using (StreamReader sr = new StreamReader("E:\\Dev-Apps\\fcbcpanel\\SFBCPanel\\Configuration\\FCBconfiguration.txt"))
@@ -152,6 +152,7 @@ namespace SFBCPanel.Context
             var responJsonText = "";
             JObject JResp = new JObject();
 
+            //responJsonText = "{  \"customerAddress\": \"\",  \"customerBranch\": \"031\", \"customerAccountType\": \"01011\",  \"blockedAmount\": \"0\",  \"customerName\": \"صلاح الدين محمد الحسن محمد\",  \"responseCode\": 200, \"customerStatus\": \"\",\"isDebitable\": \"True\",  \"isCreditable\": \"True\",\"iBAN\": \"SD6822001000010173\",\"customerBalance\": \":2.48\",\"responseMessage\": \"Customer information retrived successfully\",\"customerMobile\": \"249123821315\"}";
             using (var objClient = new HttpClient())
             {
                 try
@@ -170,7 +171,7 @@ namespace SFBCPanel.Context
                 }
 
                 return responJsonText;
-            }
+           }
         }
 
         public static string getCustomerInfo(string customerAccount)

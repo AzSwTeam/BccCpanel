@@ -1,14 +1,14 @@
-﻿using iTextSharp.text;
-using iTextSharp.text.pdf;
-using Newtonsoft.Json.Linq;
-using SFBCPanel.Models;
-using SIBCPanel.Context;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Mvc;
+using iTextSharp.text;
+using iTextSharp.text.pdf;
+using Newtonsoft.Json.Linq;
+using SFBCPanel.Models;
+using SIBCPanel.Context;
 
 namespace SFBCpanel.Controllers
 {
@@ -142,11 +142,11 @@ namespace SFBCpanel.Controllers
         public ActionResult ViewSettlement_TransactionsReport()
         {
 
-        //    List<UsersMangementViewModel> accas = new List<UsersMangementViewModel>();
-        //    accas = (List<UsersMangementViewModel>)Session["CustomerLog"];
-        //    Session["customerscount"] = accas.Count;
+            //    List<UsersMangementViewModel> accas = new List<UsersMangementViewModel>();
+            //    accas = (List<UsersMangementViewModel>)Session["CustomerLog"];
+            //    Session["customerscount"] = accas.Count;
 
-        //    return View(accas);
+            //    return View(accas);
 
 
 
@@ -192,7 +192,7 @@ namespace SFBCpanel.Controllers
             List<CustSettreport> details = new List<CustSettreport>();
             details = ds.GetSettlement_Transactions_Report_Details(settlement_file);
             //customer.linkedAccounts = ds.GetCustomerLinkedAccounts(biller_name);
-            
+
             Session["SettlementDetailsLog"] = details;
             Session["settlement_file"] = settlement_file;
             // customer.channels = ds.GetCustomerChannels(biller_name);
@@ -210,7 +210,7 @@ namespace SFBCpanel.Controllers
                 return RedirectToAction("Login", "Login");
             }
             //string[] words = customerid
-           
+
             CustSettreport customer = new CustSettreport();
             List<CustSettreport> tempsdetails = new List<CustSettreport>();
             tempsdetails = ds.GetSettlement_Temps_Report_Details(settlement_file);
@@ -228,10 +228,10 @@ namespace SFBCpanel.Controllers
             string[] readyfromdate = formatedFromDate.Split(' ');
             string[] readytodate = formatedtodate.Split(' ');
             List<CustSettreport> GetSettlement_Transactions = new List<CustSettreport>();
-             GetSettlement_Transactions = ds.TotalSettlement_TransactionsPerDate(readyfromdate[0], readytodate[0]);
+            GetSettlement_Transactions = ds.TotalSettlement_TransactionsPerDate(readyfromdate[0], readytodate[0]);
 
             Session["SettlementLog"] = GetSettlement_Transactions;
-           
+
             JsonResult data = Json(new { data = GetSettlement_Transactions }, JsonRequestBehavior.AllowGet);
             return data;
         }
@@ -244,13 +244,13 @@ namespace SFBCpanel.Controllers
             //string formatedtodate = DateTime.Parse(fromaccount).ToString(
             //string[] readyfromdate = formatedFromDate.Split(' ');
             //string[] readytodate = formatedtodate.Split(' ');
-           
+
             List<CustSettreport> GetSettlement_Transactions = new List<CustSettreport>();
             //string settfile = Request.Params["Settlement_File"];
             string settlement_file = Session["settlement_file"].ToString();
 
 
-            GetSettlement_Transactions = ds.TotalSettlement_TransactionsPerAccount(settlement_file,fromaccount, toaccount);
+            GetSettlement_Transactions = ds.TotalSettlement_TransactionsPerAccount(settlement_file, fromaccount, toaccount);
 
             Session["SettlementLog"] = GetSettlement_Transactions;
 
@@ -731,11 +731,14 @@ namespace SFBCpanel.Controllers
                 transaction.ResponseStatus = responsedata.status;
                 if (responsedata.status != "")
                 {
-                    if (transaction.ResponseStatus.ToString() != "00")
+                    if (transaction.ResponseStatus != null)
                     {
+                    if (transaction.ResponseStatus.ToString() != "00")
+                     { 
                         string word = transaction.ResponseStatus;
                         string[] words = word.Split(':');
                         transaction.FT = words[1];
+                    }
                     }
                 }
                 string amorpm = transaction.TranDate.Substring(transaction.TranDate.Length - 2);
@@ -1859,7 +1862,7 @@ namespace SFBCpanel.Controllers
 
             model.transactions_names = transaction_names_list;
             model.transactions_statuses = transactions_statuses;
-           
+
 
 
             List<CustomerTransferReportViewModel> accounttranfertransactions = new List<CustomerTransferReportViewModel>();
@@ -1894,18 +1897,18 @@ namespace SFBCpanel.Controllers
             return View(model);
         }
 
-        public JsonResult FilterAccountToAccountReport(string branch_code, string status, string fromdate, string todate , int pageNumber)
+        public JsonResult FilterAccountToAccountReport(string branch_code, string status, string fromdate, string todate, int pageNumber)
         {
             string formatedFromDate = DateTime.Parse(fromdate).ToString();
             string formatedtodate = DateTime.Parse(todate).ToString();
             string[] readyfromdate = formatedFromDate.Split(' ');
             string[] readytodate = formatedtodate.Split(' ');
-            
+
 
 
             List<CustomerTransferReportViewModel> accounttranfertransactions = new List<CustomerTransferReportViewModel>();
             List<CustomerTransferReportViewModel> Printaccounttranfertransactions = new List<CustomerTransferReportViewModel>();
-            accounttranfertransactions = ds.FilteredAccountToAccountTransactions(branch_code, status, readyfromdate[0], readytodate[0],pageNumber);
+            accounttranfertransactions = ds.FilteredAccountToAccountTransactions(branch_code, status, readyfromdate[0], readytodate[0], pageNumber);
             Printaccounttranfertransactions = ds.FilteredAccountToAccountPrintTransactions(branch_code, status, readyfromdate[0], readytodate[0]);
             foreach (CustomerTransferReportViewModel transaction in accounttranfertransactions)
             {
@@ -1960,7 +1963,7 @@ namespace SFBCpanel.Controllers
         }
 
 
-       
+
 
         public ActionResult CustomersByAdmin()
         {
@@ -1968,28 +1971,34 @@ namespace SFBCpanel.Controllers
             customer.admins = ds.populateadmins();
 
             List<CustomerReportModel> customers = new List<CustomerReportModel>();
-            customers = ds.GetCustomersByAdmin("All", "All", "All" , 0);
+            customers = ds.GetCustomersByAdmin("All", "All", "All", 0);
             Session["customersbyadmin"] = customers;
 
             return View(customer);
         }
 
-        public JsonResult FilteredCustomersByAdmin(string admin, string fromdate, string todate , int PageNumber)
+        public JsonResult FilteredCustomersByAdmin(string admin, string fromdate, string todate, int PageNumber)
         {
-            string formatedFromDate = DateTime.Parse(fromdate).ToString().Substring(0, 9);
-            string formatedtodate = DateTime.Parse(todate).ToString().Substring(0, 9);
+            string formatedFromDate = DateTime.Parse(fromdate).ToString();//.Substring(0,9);
+                                                                          // string parsedDate = DateTime.Parse(todate).ToString();
+            string formatedtodate = DateTime.Parse(todate).ToString();
+            string[] readyfromdate = formatedFromDate.Split(' ');
+            string[] readytodate = formatedtodate.Split(' ');//.Substring(0, 9);
+
+            
 
             List<CustomerReportModel> customers = new List<CustomerReportModel>();
             List<CustomerReportModel> Printcustomers = new List<CustomerReportModel>();
-            customers = ds.GetCustomersByAdmin(admin, formatedFromDate, formatedtodate ,PageNumber);
-            Printcustomers = ds.PrintGetCustomersByAdmin(admin, formatedFromDate, formatedtodate);
+            customers = ds.GetCustomersByAdmin(admin, readyfromdate[0], readytodate[0], PageNumber);
+            //customers = ds.GetCustomersByAdmin(admin, formatedFromDate, formatedtodate, PageNumber);
+           // Printcustomers = ds.PrintGetCustomersByAdmin(admin, readyfromdate[0], readytodate[0]);
             Session["customersbyadmin"] = customers;
-            Session["Printcustomersbyadmin"] = Printcustomers; 
-           JsonResult data = Json(new { data = customers }, JsonRequestBehavior.AllowGet);
+           // Session["Printcustomersbyadmin"] = Printcustomers;
+            JsonResult data = Json(new { data = customers }, JsonRequestBehavior.AllowGet);
             return data;
         }
 
-       
+
 
         public JsonResult FilteredOverviewReport(string branch_code)
         {
@@ -2048,7 +2057,7 @@ namespace SFBCpanel.Controllers
             string[] readyfromdate = formatedFromDate.Split(' ');
             string[] readytodate = formatedtodate.Split(' ');
 
-            
+
             List<CustomerTransferReportViewModel> creditapitransactions = ds.GetCreditAPITransaction(branch_code, status, readyfromdate[0], readytodate[0], pageNumber);
             foreach (CustomerTransferReportViewModel transaction in creditapitransactions)
             {
@@ -2250,7 +2259,7 @@ namespace SFBCpanel.Controllers
                 PaddingTop = 15,
                 HorizontalAlignment = Element.ALIGN_LEFT
             });
-             
+
 
 
             ////Add header
@@ -2267,10 +2276,10 @@ namespace SFBCpanel.Controllers
 
             foreach (var report in creditapireport)
             {
-               
+
 
                 //AddCellToBodyRefined(tableLayout, report.CustomerName);
-                AddCellToBodyRefined(tableLayout, report.alsocustomername); 
+                AddCellToBodyRefined(tableLayout, report.alsocustomername);
                 AddCellToBodyRefined(tableLayout, report.TranToAccount);
                 AddCellToBodyRefined(tableLayout, report.TranReqAmount);
                 AddCellToBodyRefined(tableLayout, report.CustomerName);
@@ -2294,7 +2303,7 @@ namespace SFBCpanel.Controllers
             });
 
             tableLayout.AddCell(new PdfPCell(new Phrase(Total))
-            {  
+            {
 
                 Colspan = 7,
                 PaddingLeft = 60,
@@ -2507,7 +2516,7 @@ namespace SFBCpanel.Controllers
         public FileResult savecustomersbyadminsreport(CustomerReportModel model)
         {
 
-         
+
             string branchname = "";
 
             if (branchname == "Admin")
@@ -2518,8 +2527,8 @@ namespace SFBCpanel.Controllers
 
             if (model.BranchCode != null)
             {
-                 branchname = model.BranchCode;
-                
+                branchname = model.BranchCode;
+
                 Session["Branchname"] = branchname;
             }
             else
@@ -2530,9 +2539,9 @@ namespace SFBCpanel.Controllers
 
 
             //
-          //  string branchname = model.BranchCode;
+            //  string branchname = model.BranchCode;
 
-           
+
 
             Session["Branchname"] = branchname;
             MemoryStream workStream = new MemoryStream();
@@ -2669,7 +2678,7 @@ namespace SFBCpanel.Controllers
             List<CustomerReportModel> Printcustomers = new List<CustomerReportModel>();
             //Printcustomers = (List<CustomerReportModel>)Session["Printcustomersbyadmin"];
             Printcustomers = (List<CustomerReportModel>)Session["customersbyadmin"];
-           // customersbyadmin
+            // customersbyadmin
             foreach (var customer in Printcustomers)
             {
 
@@ -3211,7 +3220,7 @@ namespace SFBCpanel.Controllers
             //Adding Cells
             tableLayout.AddCell(new PdfPCell(new Phrase(Title))
             {
-                
+
                 Colspan = 5,
                 PaddingLeft = 60,
                 Rowspan = 1,
@@ -3222,7 +3231,7 @@ namespace SFBCpanel.Controllers
             });
 
             tableLayout.AddCell(new PdfPCell(new Phrase(Date))
-            { 
+            {
                 Colspan = 2,
                 PaddingRight = 10,
                 Rowspan = 1,
@@ -3239,7 +3248,7 @@ namespace SFBCpanel.Controllers
                 Rowspan = 1,
                 Border = 0,
                 PaddingBottom = 10,
-               // BackgroundColor = new BaseColor(67, 160, 106),
+                // BackgroundColor = new BaseColor(67, 160, 106),
                 HorizontalAlignment = Element.ALIGN_LEFT
             });
 
@@ -3253,7 +3262,7 @@ namespace SFBCpanel.Controllers
                 HorizontalAlignment = Element.ALIGN_LEFT
             });
 
-           
+
 
             ////Add header 
 
@@ -3331,8 +3340,8 @@ namespace SFBCpanel.Controllers
             PdfPTableHeader tableHeader = new PdfPTableHeader();
             string fontpath = Environment.GetEnvironmentVariable("SystemRoot") + "\\fonts\\times.ttf";
             BaseFont basefont = BaseFont.CreateFont(fontpath, BaseFont.IDENTITY_H, true);
-            float[] headers = { 20, 20, 20, 20, 20, 20, 20,20, 20,20, 20 }; //Header Widths  
-           // float[] headers = { 20, 20, 20, 20, 20, 20 }; //Header Widths  
+            float[] headers = { 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20 }; //Header Widths  
+                                                                              // float[] headers = { 20, 20, 20, 20, 20, 20 }; //Header Widths  
             tableLayout.SetWidths(headers); //Set the pdf headers  
             tableLayout.WidthPercentage = 100; //Set the PDF File witdh percentage  
             tableLayout.HeaderRows = 4;
@@ -3490,8 +3499,8 @@ namespace SFBCpanel.Controllers
             PdfPTableHeader tableHeader = new PdfPTableHeader();
             string fontpath = Environment.GetEnvironmentVariable("SystemRoot") + "\\fonts\\times.ttf";
             BaseFont basefont = BaseFont.CreateFont(fontpath, BaseFont.IDENTITY_H, true);
-            float[] headers = { 20, 30, 30, 30, 30, 20, 20, 20, 20}; //Header Widths  
-                                                                              // float[] headers = { 20, 20, 20, 20, 20, 20 }; //Header Widths  
+            float[] headers = { 20, 30, 30, 30, 30, 20, 20, 20, 20 }; //Header Widths  
+                                                                      // float[] headers = { 20, 20, 20, 20, 20, 20 }; //Header Widths  
             tableLayout.SetWidths(headers); //Set the pdf headers  
             tableLayout.WidthPercentage = 100; //Set the PDF File witdh percentage  
             tableLayout.HeaderRows = 4;
@@ -3567,7 +3576,7 @@ namespace SFBCpanel.Controllers
 
             ////Add header 
 
-                       
+
 
             AddCellToHeader3(tableLayout, "Settlement Biller ID");
             AddCellToHeader3(tableLayout, "Settlement Transaction Date");
@@ -3578,7 +3587,7 @@ namespace SFBCpanel.Controllers
             AddCellToHeader3(tableLayout, "Settlement Amount");
             AddCellToHeader3(tableLayout, "Settlement Fees");
             AddCellToHeader3(tableLayout, "Settlement Biller Response");
-            
+
 
             ////Add body  
 
@@ -3594,7 +3603,7 @@ namespace SFBCpanel.Controllers
                 AddCellToBody3(tableLayout, emp.sbt_sett_amount.ToString());
                 AddCellToBody3(tableLayout, emp.sbt_sett_fees.ToString());
                 AddCellToBody3(tableLayout, emp.sbt_sett_biller_response.ToString());
-               
+
 
             }
 
@@ -3610,8 +3619,8 @@ namespace SFBCpanel.Controllers
             {
                 HorizontalAlignment = Element.ALIGN_LEFT,
                 Padding = 5,
-               // BackgroundColor = new iTextSharp.text.BaseColor(128, 128, 128)
-                 BackgroundColor = new iTextSharp.text.BaseColor(255, 255, 255)
+                // BackgroundColor = new iTextSharp.text.BaseColor(128, 128, 128)
+                BackgroundColor = new iTextSharp.text.BaseColor(255, 255, 255)
             });
         }
 

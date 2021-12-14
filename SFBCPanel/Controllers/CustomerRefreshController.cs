@@ -335,6 +335,7 @@ namespace SFBCPanel.Controllers
             CustomerRegBankinfo model = new CustomerRegBankinfo();
             if (passedmodel.Branch != null)
             {
+
                 model = new CustomerRegBankinfo();
                 String userbranch = Session["user_branch"].ToString();
                 model = ds.GetUserRegistrationData(passedmodel.Branch);
