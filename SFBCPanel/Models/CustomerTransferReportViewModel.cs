@@ -19,6 +19,8 @@ namespace SFBCPanel.Models
         public List<SelectListItem> Currencies { get; set; }
         public List<SelectListItem> catgories { get; set; }
         /*public List<channel> Channels { get; set; }*/
+        
+        public String CategoryCode { get; set; }
 
         public string SUBNO { get; set; }
         public string SUBGL { get; set; }

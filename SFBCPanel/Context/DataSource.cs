@@ -448,7 +448,7 @@ namespace SIBCPanel.Context
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'AccountToCardTransfer' " + sqlbranch + " " + sqlstatus + " and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy')>= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')  " + sqlinc + "", con);
+                OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'AccountToCardTransfer' " + sqlbranch + " " + sqlstatus + " and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy')>= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')" + sqlinc + "", con);
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
 
@@ -3906,8 +3906,9 @@ namespace SIBCPanel.Context
 
             if (admin != "All")
                 sqladmin = " and created_by = '" + admin + "' ";
-            if (fromdate != "All" && fromdate != null)
-                sqldate = " and to_date(substr(created_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(created_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy') ";
+           // if (fromdate != "All" || fromdate != null || todate != "All" || todate != null)
+                if (fromdate != "All" || todate != "All")
+                    sqldate = " and to_date(substr(created_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(created_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy') ";
 
 
             int offset = PageNumber * 500;
@@ -3989,6 +3990,53 @@ namespace SIBCPanel.Context
                 }
             }
             return customers;
+        }
+
+
+        public List<CustomerTransferReportViewModel> Printcreditapitransactions(string branch, string fromdate, string todate, string status)
+        {
+           
+            string sqldate = "";
+            string sqlbranch = ""; string sqlstatus = "";
+
+            if (fromdate != "All" || todate != "All")
+                sqldate = " and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy')>= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')";
+
+
+
+            if (branch != "000")
+                sqlbranch = " and substr(users.account,3,3) = " + branch + " ";
+            if (status != "All")
+                sqlstatus = " and tran_status = '" + status + "' ";
+
+   
+            List<CustomerTransferReportViewModel> transactions = new List<CustomerTransferReportViewModel>();
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'AccountToCardTransfer' " + sqlbranch + " " + sqlstatus + " " + sqldate + " " , con);
+                con.Open();
+                OracleDataReader dr = cmd.ExecuteReader();
+
+                while (dr.Read())
+                {
+                    transactions.Add(new CustomerTransferReportViewModel
+                    {
+                        TranFullReq = dr["tran_req"].ToString(),
+                        TranFullResp = dr["tran_resp"].ToString(),
+                        TranDate = dr["tran_resp_date"].ToString(),
+                        TranStatus = dr["tran_status"].ToString(),
+                        TranResult = dr["tran_resp_result"].ToString(),
+                        TranReqAmount = dr["tran_amount"].ToString()
+                    });
+                }
+                //change here 
+                
+
+                dr.Close();
+                con.Close();
+            }
+            return transactions;
         }
 
         public int custreg(string CustomerID, string CustomerName, string account, string userfullaccount, string username, string address, string CustomerPhone, string email, string customerprofile, string customercatgory, string CUSTOMERSERVICE, string created_by)

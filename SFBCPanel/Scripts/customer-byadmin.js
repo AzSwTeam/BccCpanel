@@ -47,6 +47,15 @@ var pageCounter = 0;
 //});
 function filteration() {
 
+    if ($("#fromdate").val() == "" || $("#todate").val() == "") {
+        alert("Please select date filter");
+    } else {
+
+        getData();
+    }
+}
+
+function getData() {
     $('#overlay').show();
     $.ajax({
         type: 'GET',
@@ -80,10 +89,7 @@ function filteration() {
             $('#overlay').hide();
         }
     });
-
 }
-
-
 setInterval(function () { $("#overflow").hide(); }, 10000);
 
 var value = parseInt(document.getElementById('number').value, 10);
@@ -97,14 +103,14 @@ function increment() {
     pageCounter++;
     // updatedTextField();
     // alert(pageCounter);
-    filteration();
+    getData();
 }
 
 function decrement() {
 
     if (pageCounter > 0) {
         pageCounter--;
-        filteration();
+        getData();
     }
 
     // alert(pageCounter);

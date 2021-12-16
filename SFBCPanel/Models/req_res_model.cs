@@ -40,5 +40,26 @@ namespace SFBCPanel.Models
 
         public List<string> Billers { get; set; }
 
+        [Display(Name = "Biller id")]
+        public String bbl_id { get; set; }
+        [Display(Name = "Transaction date")]
+        public String bbl_trandate { get; set; }
+        [Display(Name = "Biller name")]
+        public String bil_name { get; set; }
+        [Display(Name = "Voucher")]
+        public String bbl_billervoucher { get; set; }
+        [Display(Name = "Bill amount")]
+        public String bbl_billamount { get; set; }
+        [Display(Name = "Bank response")]
+        public String bbl_bnkresponse { get; set; }
+        [Display(Name = "Reversal status")]
+        public String bbl_reversalstatus { get; set; }
+        [Display(Name = "Trace number")]
+        public String bbl_sys_traceno { get; set; }
+        [Display(Name = "Customer name")]
+        public String bbl_customername { get; set; }
+        [Display(Name = "Biller response")]
+        public String bbl_response { get; set; }
+
     }
 }
