@@ -33,5 +33,8 @@ namespace SFBCpanel.Models
         public int wrong_password { set; get; }
         public string last_unssessful_login { set; get; }
         public string company_name { set; get; }
+        public string user_department { set; get; }
+
+        public string user_pass{ set; get; }
     }
 }

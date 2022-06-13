@@ -36,7 +36,13 @@ namespace SFBCPanel.Controllers
             String branchcode = Session["user_branch"].ToString();
 
             List<CustomerAuthorization> customer = new List<CustomerAuthorization>();
-            customer = ds.PendingCustomer(branchcode);
+            //customer = ds.PendingCustomer(branchcode);
+            customer.Add(new CustomerAuthorization() { 
+              CustomerID = "123",
+              Customername = "rest",
+              Customeraccount = "1234567890"
+            
+            });
 
             return View(customer);
         }
@@ -61,7 +67,14 @@ namespace SFBCPanel.Controllers
             String branchcode = Session["user_branch"].ToString();
 
             List<CustomerAuthorization> customer = new List<CustomerAuthorization>();
-            customer = ds.PendingCustomer(branchcode);
+            // customer = ds.PendingCustomer(branchcode);
+            customer.Add(new CustomerAuthorization()
+            {
+                CustomerID = "123",
+                Customername = "rest",
+                Customeraccount = "1234567890"
+
+            });
 
             //var jsonresponse = new JavaScriptSerializer().Serialize(customer);
             //dynamic obj = Newtonsoft.Json.JsonConvert.DeserializeObject(jsonresponse);
@@ -85,7 +98,14 @@ namespace SFBCPanel.Controllers
             String branchcode = Session["user_branch"].ToString();
 
             List<CustomerAuthorization> customer = new List<CustomerAuthorization>();
-            customer = ds.PendingCustomer(branchcode);
+            //customer = ds.PendingCustomer(branchcode);
+            customer.Add(new CustomerAuthorization()
+            {
+                CustomerID = "123",
+                Customername = "rest",
+                Customeraccount = "1234567890"
+
+            });
             return PartialView(customer);
         }
 

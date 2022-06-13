@@ -12,61 +12,71 @@
             <!-- Own Transfer -->
             <div class="box box-info">
                 <h2>Password Reset</h2><br />
-                <ol class="breadcrumb" style="font-size:medium">
-                    Customer Information
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Agent Information
                 </ol>
                 <div class="box-body">
                     <div class="row">
-                        <div class="col-md-8 col-md-offset-2">
-                            <blockquote>
-                                <dl class="dl-horizontal col-md-12">
-                                    <dt style=" text-align: left;width :30%">
-                                        @Html.DisplayNameFor(model => model.name)
-                                    </dt>
+                        <div class="col-md-6 col-md-offset-2">
+                            <ol class="breadcrumb">
 
-                                    <dd>
-                                        @Html.DisplayFor(model => model.name)
-                                    </dd>
+                                <blockquote>
+                                    <dl class="dl-horizontal">
+                                        <dt style=" text-align: left;width :30%">
+                                            @Html.DisplayNameFor(model => model.name)
+                                        </dt>
 
-                                    <dt style=" text-align: left;width :30%">
-                                        @Html.DisplayNameFor(model => model.account)
-                                    </dt>
+                                        <dd>
+                                            @Html.DisplayFor(model => model.name)
+                                        </dd>
 
-                                    <dd>
-                                        @Html.DisplayFor(model => model.account)
-                                    </dd>
+                                        <dt style=" text-align: left;width :30%">
+                                            @Html.DisplayNameFor(model => model.agent_code)
+                                        </dt>
 
-                                    @*<dt style=" text-align: left; width: 30%">
-                                        @Html.DisplayNameFor(model => model.branchname)
-                                    </dt>
+                                        <dd>
+                                            @Html.DisplayFor(model => model.agent_code)
+                                        </dd>
 
-                                    <dd>
-                                        @Html.DisplayFor(model => model.branchname)
-                                    </dd>*@
-                                </dl>
-                            </blockquote>
+                                        <dt style=" text-align: left; width: 30%">
+                                            @Html.DisplayNameFor(model => model.phone)
+                                        </dt>
+
+                                        <dd>
+                                            @Html.DisplayFor(model => model.phone)
+                                        </dd>
+                                        <dt style=" text-align: left; width: 30%">
+                                            @Html.DisplayNameFor(model => model.status)
+                                        </dt>
+
+                                        <dd>
+                                            @Html.DisplayFor(model => model.status)
+                                        </dd>
+                                    </dl>
+                                </blockquote>
+                            </ol>
                             @*<p>
-                                @using (Html.BeginForm("SavePDF", "resetCustomer"))
-                                {
-                                    <br />
+                                    @using (Html.BeginForm("SavePDF", "resetCustomer"))
+                                    {
+                                        <br />
 
 
-                                    <div class="form-group">
-                                        <div class="col-xs-10 col-xs-offset-5">
-                                            <input type="submit" value="Print" class="btn btn-block btn-flat" />
+                                        <div class="form-group">
+                                            <div class="col-xs-10 col-xs-offset-5">
+                                                <input type="submit" value="Print" class="btn btn-block btn-flat" />
+                                            </div>
                                         </div>
-                                    </div>
-                                }
+                                    }
 
-                            </p>*@
+                                </p>*@
                         </div>
 
                     </div>
                     <div class="row">
-                        @using (Html.BeginForm("smspassword", "resetCustomer", new { password = Model.pass, account = Model.account }))
+                        @using (Html.BeginForm("smspassword", "resetCustomer", new { password = Model.pass, agent_code = Model.agent_code }))
                         {
                             <div class="form-group" style="margin-left:2.7%">
-                                <div class="col-xs-10 col-xs-offset-5">
+                                <div class="col-xs-10 col-xs-offset-4">
                                     <input type="submit" value="Send SMS" class="btn btn-block btn-flat" />
                                 </div>
                             </div>

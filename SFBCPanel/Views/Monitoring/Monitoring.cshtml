@@ -294,10 +294,10 @@
                     <thead>
                         <tr>
                             <th style="font-size:small">
-                                From Account
+                                Agent Code
                             </th>
                             <th style="font-size:small">
-                                PAN
+                               Agent Name
                             </th>
 
                             <th style="font-size: small">
@@ -306,12 +306,7 @@
                             <th style="font-size: small">
                                 Status
                             </th>
-                            <th style="font-size:small">
-                                RRN
-                            </th>
-                            <th style="font-size:small">
-                                FT
-                            </th>
+                            
                             <th style="font-size:small">
                                 Date
                             </th>
@@ -337,12 +332,7 @@
                                             @item.ResponseStatus
                                         </span>
                                     </td>
-                                    <td style="font-size:small">
-                                        @item.RRN
-                                    </td>
-                                    <td style="font-size:small">
-                                        @item.FT
-                                    </td>
+                                   
                                     <td style="font-size:small">
                                         @item.TranDate
                                     </td>
@@ -365,12 +355,7 @@
                                             @item.ResponseStatus
                                         </span>
                                     </td>
-                                    <td style="font-size:small">
-                                        @item.RRN
-                                    </td>
-                                    <td style="font-size:small">
-                                        @item.FT
-                                    </td>
+                                   
                                     <td style="font-size:small">
                                         @item.TranDate
                                     </td>
@@ -393,12 +378,7 @@
                                             @item.ResponseStatus
                                         </span>
                                     </td>
-                                    <td style="font-size:small">
-                                        @item.RRN
-                                    </td>
-                                    <td style="font-size:small">
-                                        @item.FT
-                                    </td>
+                                   
                                     <td style="font-size:small">
                                         @item.TranDate
                                     </td>
@@ -421,12 +401,7 @@
                                             @item.ResponseStatus
                                         </span>
                                     </td>
-                                    <td style="font-size:small">
-                                        @item.RRN
-                                    </td>
-                                    <td style="font-size:small">
-                                        @item.FT
-                                    </td>
+                                  
                                     <td style="font-size:small">
                                         @item.TranDate
                                     </td>
@@ -491,7 +466,7 @@
     </script>*@
 
 <script>
-                    $(document).on('click', '.flip', function () {
+            $(document).on('click', '.flip', function () {
             let card = $(this).closest('.card');
             if (card.hasClass('flip-it')) card.removeClass('flip-it'); else
                 card.addClass('flip-it');

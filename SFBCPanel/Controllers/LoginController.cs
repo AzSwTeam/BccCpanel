@@ -14,6 +14,7 @@ namespace SFBCPanel.Controllers
         DataSource ds = new DataSource();
         //
         // GET: /Login/
+        
         public ActionResult Login()
         {
             Session["cpanelLogin"] = "false";
@@ -35,6 +36,7 @@ namespace SFBCPanel.Controllers
                 // We do not want to use any existing identity information
 
                 result = ds.checkuserlogin(model.Username, model.Password, ipAddress);
+                
 
                 if ( result.lblconfirm.Equals("home"))
                 {
@@ -43,7 +45,7 @@ namespace SFBCPanel.Controllers
                     Session["user_log"] = model.Username;
                     Session["UserId"] = result.UserId;
                     Session["user_name"] = result.user_name;
-                    Session["user_branch"] = result.user_branch;
+                    Session["user_department"] = result.user_department;
                     Session["user_roleid"] = result.user_roleid;
                     Session["user_status"] = result.status;
                     //model = ds.GetOnlineOfflineUsers(result.user_branch);
@@ -57,9 +59,9 @@ namespace SFBCPanel.Controllers
                     Session["user_log"] = model.Username;
                     Session["UserId"] = result.UserId;
                     Session["user_name"] = result.user_name;
-                    Session["user_branch"] = result.user_branch;
+                    Session["user_department"] = result.user_department;
                     Session["user_roleid"] = result.user_roleid;
-                    List<int> list = ds.GetOnlineOfflineUsers(result.user_branch);
+                    List<int> list = ds.GetOnlineOfflineUsers(result.user_department);
                     Session["onlineofflineusers"] = list;
                     return RedirectToAction("Changepassword");
                 }

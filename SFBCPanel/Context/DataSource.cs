@@ -23,7 +23,8 @@ namespace SIBCPanel.Context
     {
         //ConnectionString....
         private string conString = ConfigurationManager.ConnectionStrings["ConnectionString"].ConnectionString;
-       
+        //private string conString = "";
+
         //-----------------------GET chq------------------------------------------------------
         //
         public int updatechqsts(int id, string sts)
@@ -69,7 +70,82 @@ namespace SIBCPanel.Context
                 return count;
             }
         }
+        public string getbankid(String name)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select bankcode  from banks where bank_name = '" + name + "'", con);
+                string code = "";
+                if (con.State == ConnectionState.Closed)
+                {
+                    con.Open();
+                    OracleDataReader dr = cmd.ExecuteReader();
+                    while (dr.Read())
+                    {
+                        code = dr[0].ToString();
+                    }
+                }
+                return code;
+            }
+        }
 
+        public string getagentid(String name)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select agent_code  from agent where username = '" + name + "'", con);
+                string code = "";
+                if (con.State == ConnectionState.Closed)
+                {
+                    con.Open();
+                    OracleDataReader dr = cmd.ExecuteReader();
+                    while (dr.Read())
+                    {
+                        code = dr[0].ToString();
+                    }
+                }
+                return code;
+            }
+        }
+
+        public int getgroupid(String name)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select id  from agent_groups where group_name = '" + name + "'", con);
+                int id = 0;
+                if (con.State == ConnectionState.Closed)
+                {
+                    con.Open();
+                    OracleDataReader dr = cmd.ExecuteReader();
+                    while (dr.Read())
+                    {
+                        id = int.Parse(dr[0].ToString());
+                    }
+                }
+                return id;
+            }
+        }
+
+
+        public int getagentusernameid(String name)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select id  from agent where username = '" + name + "'", con);
+                int id = 0;
+                if (con.State == ConnectionState.Closed)
+                {
+                    con.Open();
+                    OracleDataReader dr = cmd.ExecuteReader();
+                    while (dr.Read())
+                    {
+                        id = int.Parse(dr[0].ToString());
+                    }
+                }
+                return id;
+            }
+        }
         public int updatecard(int id, string sts)
         {
             using (OracleConnection con = new OracleConnection(conString))
@@ -90,8 +166,8 @@ namespace SIBCPanel.Context
             Boolean response = false;
             using (OracleConnection con = new OracleConnection(conString))
             {
-                string query = "update users set user_mobile = '" + phonenumber + "',user_name =  '" + customername+"'  where user_id = " + userid + "";
-                 
+                string query = "update users set user_mobile = '" + phonenumber + "',user_name =  '" + customername + "'  where user_id = " + userid + "";
+
                 OracleCommand cmd = new OracleCommand(query, con);
                 con.Open();
                 int result = -1;
@@ -235,8 +311,8 @@ namespace SIBCPanel.Context
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-              OracleCommand cmd = new OracleCommand("select BBL_ID,BBL_TRANDATE,BIL_NAME,BBL_BILLERVOUCHER,BBL_BILLAMOUNT,decode(BBL_BILLERRESPONSE,'-1','COMPLETED_FAIL', '-2','TO_BE_REVERSED','-3','REVERSED ','-4','REVERSAL_FAILED','0','COMPLETED_SUCCESFUL','1','TO_BE_PENDDED',BBL_BILLERRESPONSE)  BBL_BILLERRESPONSE,BBL_BNKREFRENCE,BBL_SYS_TRACENO from billers_payment_log inner join billers_statuses on billers_payment_log.BBL_BILLERID = billers_statuses.bil_billerid order by bbl_trandate desc", con);
-              //OracleCommand cmd = new OracleCommand("select * from billers_payment_log inner join billers_statuses on billers_payment_log.BBL_BILLERID = billers_statuses.bil_billerid order by bbl_trandate desc", con);
+                OracleCommand cmd = new OracleCommand("select BBL_ID,BBL_TRANDATE,BIL_NAME,BBL_BILLERVOUCHER,BBL_BILLAMOUNT,decode(BBL_BILLERRESPONSE,'-1','COMPLETED_FAIL', '-2','TO_BE_REVERSED','-3','REVERSED ','-4','REVERSAL_FAILED','0','COMPLETED_SUCCESFUL','1','TO_BE_PENDDED',BBL_BILLERRESPONSE)  BBL_BILLERRESPONSE,BBL_BNKREFRENCE,BBL_SYS_TRACENO from billers_payment_log inner join billers_statuses on billers_payment_log.BBL_BILLERID = billers_statuses.bil_billerid order by bbl_trandate desc", con);
+                //OracleCommand cmd = new OracleCommand("select * from billers_payment_log inner join billers_statuses on billers_payment_log.BBL_BILLERID = billers_statuses.bil_billerid order by bbl_trandate desc", con);
 
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
@@ -293,7 +369,7 @@ namespace SIBCPanel.Context
 
                     transactions.Add(new req_res_model
                     {
-                        
+
                         ID = dr["BBL_ID"].ToString(),
                         TRAN_Data = dr["BBL_TRANDATE"].ToString(),
                         Biller_Name = dr["BIL_NAME"].ToString(),
@@ -504,49 +580,7 @@ namespace SIBCPanel.Context
             return transactions;
         }
 
-        public List<CustomerTransferReportViewModel> FilteredAccountToAccountTransactions(string branch, string status, string fromdate, string todate , int pageNumber)
-        {
-            string sqlbranch = ""; string sqlstatus = ""; String sqlinc = "" ;
-
-            if (branch != "000")
-                sqlbranch = " and substr(users.account,3,3) = " + branch + " ";
-            if (status != "All")
-                sqlstatus = " and tran_status = '" + status + "' ";
-
-            int offset = pageNumber * 500;
-                sqlinc = " OFFSET " + offset + "  ROWS FETCH NEXT 500 ROWS ONLY ";
-
-             
-            List<CustomerTransferReportViewModel> transactions = new List<CustomerTransferReportViewModel>();
-
-            using (OracleConnection con = new OracleConnection(conString))
-            {
-                OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'To Bank Customer Transfer' " + sqlbranch + " " + sqlstatus + " and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy') " + sqlinc + " ", con);
-                con.Open();
-                OracleDataReader dr = cmd.ExecuteReader();
-
-                while (dr.Read())
-                {
-                    transactions.Add(new CustomerTransferReportViewModel
-                    {
-                    
-                        TranFullReq = dr["tran_req"].ToString(),
-                        TranFullResp = dr["tran_resp"].ToString(),
-                        TranDate = dr["tran_resp_date"].ToString(),
-                        TranStatus = dr["tran_status"].ToString(),
-                        TranResult = dr["tran_resp_result"].ToString(),
-                        TranReqAmount = dr["tran_amount"].ToString()
-
-
-                    }) ;
-                }
-                dr.Close();
-                con.Close();
-            }
-            return transactions;
-        }
-
-        public List<CustomerTransferReportViewModel> FilteredAccountToAccountAllTransactions(string branch, string status,  int pageNumber)
+        public List<CustomerTransferReportViewModel> FilteredAccountToAccountTransactions(string branch, string status, string fromdate, string todate, int pageNumber)
         {
             string sqlbranch = ""; string sqlstatus = ""; String sqlinc = "";
 
@@ -563,7 +597,49 @@ namespace SIBCPanel.Context
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-               // OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'To Bank Customer Transfer' " + sqlbranch + " " + sqlstatus + " " + sqlinc + " ", con);
+                OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'To Bank Customer Transfer' " + sqlbranch + " " + sqlstatus + " and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy') " + sqlinc + " ", con);
+                con.Open();
+                OracleDataReader dr = cmd.ExecuteReader();
+
+                while (dr.Read())
+                {
+                    transactions.Add(new CustomerTransferReportViewModel
+                    {
+
+                        TranFullReq = dr["tran_req"].ToString(),
+                        TranFullResp = dr["tran_resp"].ToString(),
+                        TranDate = dr["tran_resp_date"].ToString(),
+                        TranStatus = dr["tran_status"].ToString(),
+                        TranResult = dr["tran_resp_result"].ToString(),
+                        TranReqAmount = dr["tran_amount"].ToString()
+
+
+                    });
+                }
+                dr.Close();
+                con.Close();
+            }
+            return transactions;
+        }
+
+        public List<CustomerTransferReportViewModel> FilteredAccountToAccountAllTransactions(string branch, string status, int pageNumber)
+        {
+            string sqlbranch = ""; string sqlstatus = ""; String sqlinc = "";
+
+            if (branch != "000")
+                sqlbranch = " and substr(users.account,3,3) = " + branch + " ";
+            if (status != "All")
+                sqlstatus = " and tran_status = '" + status + "' ";
+
+            int offset = pageNumber * 500;
+            sqlinc = " OFFSET " + offset + "  ROWS FETCH NEXT 500 ROWS ONLY ";
+
+
+            List<CustomerTransferReportViewModel> transactions = new List<CustomerTransferReportViewModel>();
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                // OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'To Bank Customer Transfer' " + sqlbranch + " " + sqlstatus + " " + sqlinc + " ", con);
                 OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'To Bank Customer Transfer' " + sqlbranch + " " + sqlstatus + " " + sqlinc + " ", con);
 
                 con.Open();
@@ -599,7 +675,7 @@ namespace SIBCPanel.Context
             if (status != "All")
                 sqlstatus = " and tran_status = '" + status + "' ";
 
-            
+
 
 
             List<CustomerTransferReportViewModel> transactions = new List<CustomerTransferReportViewModel>();
@@ -609,8 +685,8 @@ namespace SIBCPanel.Context
                 OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'To Bank Customer Transfer' " + sqlbranch + " " + sqlstatus + " and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy') ", con);
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
-                
-               
+
+
                 while (dr.Read())
                 {
                     transactions.Add(new CustomerTransferReportViewModel
@@ -641,7 +717,7 @@ namespace SIBCPanel.Context
             using (OracleConnection con = new OracleConnection(conString))
             {
                 OracleCommand cmd = new OracleCommand("select tran_name as transaction_type,count(tran_name) as count,sum(tran_amount) as amount from trans_log inner join users on users.user_id = trans_log.user_id " + sqlbranch + " and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(TRAN_RESP_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy') group by tran_name", con);
-                
+
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
 
@@ -659,7 +735,7 @@ namespace SIBCPanel.Context
             }
             return transactions;
         }
- 
+
         public List<CustomerTransferReportViewModel> TotalTransactionsAmountsPerBranch(string branch_code)
         {
             string sqlbranch = "";
@@ -691,7 +767,7 @@ namespace SIBCPanel.Context
 
         public List<UsersMangementViewModel> TotalCustomerLogbPerDate(string fromdate, string todate)
         {
-            
+
 
             List<UsersMangementViewModel> transactions = new List<UsersMangementViewModel>();
 
@@ -712,9 +788,9 @@ namespace SIBCPanel.Context
                         Category = dr["category"].ToString(),
                         UserID = dr["user_id"].ToString()
                     });
-                    
+
                 }
-                
+
                 dr.Close();
                 con.Close();
             }
@@ -724,7 +800,7 @@ namespace SIBCPanel.Context
 
 
 
-        public List<CustSettreport> TotalSettlement_TransactionsPerDate(  string fromdate, string todate)
+        public List<CustSettreport> TotalSettlement_TransactionsPerDate(string fromdate, string todate)
         {
 
 
@@ -733,7 +809,7 @@ namespace SIBCPanel.Context
             using (OracleConnection con = new OracleConnection(conString))
             {
                 OracleCommand cmd = new OracleCommand("select sbf_sett_id ,sbf_create_date ,sbf_sattus ,sbf_no_rec,sbf_no_sett_rec, substr(sbf_sett_file,16,8) as Settlement_File from settlement_biller_files where to_date(substr(sbf_create_date,0,11),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(sbf_create_date,0,11),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')", con);
-               // OracleCommand cmd = new OracleCommand("select sbf_sett_id ,sbf_create_date ,sbf_sattus ,sbf_no_rec,sbf_no_sett_rec, substr(sbf_sett_file,16,8) as Settlement_File from settlement_biller_files where to_date(substr(sbf_create_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(sbf_create_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')", con);
+                // OracleCommand cmd = new OracleCommand("select sbf_sett_id ,sbf_create_date ,sbf_sattus ,sbf_no_rec,sbf_no_sett_rec, substr(sbf_sett_file,16,8) as Settlement_File from settlement_biller_files where to_date(substr(sbf_create_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(sbf_create_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')", con);
 
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
@@ -758,7 +834,7 @@ namespace SIBCPanel.Context
             return transactions;
         }
 
-        public List<CustSettreport> TotalSettlement_TransactionsPerAccount( string settlement_file, string fromaccount, string toaccount)
+        public List<CustSettreport> TotalSettlement_TransactionsPerAccount(string settlement_file, string fromaccount, string toaccount)
         {
 
 
@@ -769,7 +845,7 @@ namespace SIBCPanel.Context
             {
                 // OracleCommand cmd = new OracleCommand(" select  sbt_advice_no,bil_name,sbt_type,sbt_create_date,SUBSTR(sbt_sett_file,16,8) as sbt_sett_file from settlement_biller_transactions inner join billers_statuses   on  settlement_biller_transactions.SBT_BILLER_ID =  billers_statuses.bil_billerid where to_date(substr(SBT_CREATE_DATE,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(SBT_CREATE_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy')", con);  //and substr(sbt_sett_file,16,8) = '" + settlement_file + "'
                 // OracleCommand cmd = new OracleCommand(" select  sbt_advice_no,bil_name,sbt_type,sbt_create_date,SUBSTR(sbt_sett_file,16,8) as sbt_sett_file from settlement_biller_transactions inner join billers_statuses   on  settlement_biller_transactions.SBT_BILLER_ID =  billers_statuses.bil_billerid ", con);
-                OracleCommand cmd = new OracleCommand("SELECT sbt_advice_no , sbt_create_date , substr(sbt_sett_file,16,8) as sbt_sett_file , bil_name , sbt_type , sbt_amount , sbt_source_account , sbt_destination_account , sbt_destination_date , sbt_authorization_number , sbt_status FROM settlement_biller_transactions inner join billers_statuses   on  settlement_biller_transactions.SBT_BILLER_ID =  billers_statuses.bil_billerid and substr(sbt_sett_file,16,8) = '" + settlement_file + "'  and sbt_source_account = '" + fromaccount + "' and sbt_destination_account = '"+ toaccount+"'", con);
+                OracleCommand cmd = new OracleCommand("SELECT sbt_advice_no , sbt_create_date , substr(sbt_sett_file,16,8) as sbt_sett_file , bil_name , sbt_type , sbt_amount , sbt_source_account , sbt_destination_account , sbt_destination_date , sbt_authorization_number , sbt_status FROM settlement_biller_transactions inner join billers_statuses   on  settlement_biller_transactions.SBT_BILLER_ID =  billers_statuses.bil_billerid and substr(sbt_sett_file,16,8) = '" + settlement_file + "'  and sbt_source_account = '" + fromaccount + "' and sbt_destination_account = '" + toaccount + "'", con);
 
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
@@ -805,7 +881,7 @@ namespace SIBCPanel.Context
 
 
             List<CustSettreport> transactions = new List<CustSettreport>();
-            
+
 
             using (OracleConnection con = new OracleConnection(conString))
             {
@@ -815,12 +891,12 @@ namespace SIBCPanel.Context
 
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
-                
+
                 while (dr.Read())
                 {
                     transactions.Add(new CustSettreport
                     {
-                       
+
                         sbt_advice_no = dr[0].ToString(),
                         sbt_create_date = dr[1].ToString(),
                         sbt_sett_file = dr[2].ToString(),
@@ -840,8 +916,8 @@ namespace SIBCPanel.Context
                 dr.Close();
                 con.Close();
             }
-            
-            return transactions ;
+
+            return transactions;
         }
 
 
@@ -855,7 +931,7 @@ namespace SIBCPanel.Context
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-                     OracleCommand cmd = new OracleCommand("select sbt_sett_biller_id, sbt_sett_transaction_date, sbt_sett_transaction_id, sbt_sett_bank_ref, sbt_sett_trace_number, sbt_sett_transaction_ref, sbt_sett_amount, sbt_sett_fees, sbt_sett_biller_response from settlement_biller_temp where substr(sbt_sett_file, 16, 8)  = '" + settlement_file + "' ", con);
+                OracleCommand cmd = new OracleCommand("select sbt_sett_biller_id, sbt_sett_transaction_date, sbt_sett_transaction_id, sbt_sett_bank_ref, sbt_sett_trace_number, sbt_sett_transaction_ref, sbt_sett_amount, sbt_sett_fees, sbt_sett_biller_response from settlement_biller_temp where substr(sbt_sett_file, 16, 8)  = '" + settlement_file + "' ", con);
 
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
@@ -873,7 +949,7 @@ namespace SIBCPanel.Context
                         sbt_sett_amount = dr[6].ToString(),
                         sbt_sett_fees = dr[7].ToString(),
                         sbt_sett_biller_response = dr[8].ToString(),
-                       
+
                     });
 
                 }
@@ -1175,6 +1251,28 @@ namespace SIBCPanel.Context
             return response;
         }
 
+        public Boolean AuthorizeDepartment(string department_code)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update departments set department_sts = '1' where department_code = '" + department_code + "'";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
         public Boolean RejectAccountType(string account_type_code)
         {
             Boolean response = false;
@@ -1220,7 +1318,27 @@ namespace SIBCPanel.Context
         }
 
 
-
+        public Boolean RejectDepartment(string department_code)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "delete from departments where department_code = '" + department_code + "'";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
         public List<AccountTypeModel> GetAllAccountTypes()
         {
             List<AccountTypeModel> accountTypes = new List<AccountTypeModel>();
@@ -1296,11 +1414,11 @@ namespace SIBCPanel.Context
                     {
                         branchs.Add(new BranchModel
                         {
-                            branch_code = dr[0].ToString(),
-                            branch_name = dr[1].ToString(),
-                            branch_status = dr[2].ToString(),
-                            branch_code_no = dr[3].ToString(),
-                            branch_name_arabic = dr[4].ToString(),
+                            department_code = dr[0].ToString(),
+                            department_name = dr[1].ToString(),
+                            department_status = dr[2].ToString(),
+                            department_code_no = dr[3].ToString(),
+                            department_name_arabic = dr[4].ToString(),
                         });
                     }
                 }
@@ -1308,12 +1426,41 @@ namespace SIBCPanel.Context
             return branchs;
         }
 
+        public List<DepartmentModel> GetAllDepartments()
+        {
+            List<DepartmentModel> department = new List<DepartmentModel>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select DEPARTMENT_CODE,DEPARTMENT_NAME,decode(DEPARTMENT_STS,'0','Deactive','1','Active' ,'2','Pending'),DEPARTMENT_CODE_NO,DEPARTMENT_NAME_AR from departments", con);
+                if (con.State == ConnectionState.Closed)
+                { con.Open(); }
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        department.Add(new DepartmentModel
+                        {
+                            department_code = dr[0].ToString(),
+                            department_name = dr[1].ToString(),
+                            department_status = dr[2].ToString(),
+                            department_code_no = dr[3].ToString(),
+                            department_name_arabic = dr[4].ToString(),
+                        });
+                    }
+                }
+            }
+            return department;
+        }
+
         public List<Charter> getUsersBranchsCount()
         {
             List<Charter> users = new List<Charter>();
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("select branch_name,count(user_id) as count from users inner join branchs on substr(account,3,3) = branch_code group by branch_name", con);
+                OracleCommand cmd = new OracleCommand("select department_name,count(user_id) as count from users inner join departments on users.user_department = departments.department_code group by department_name", con);
                 if (con.State == ConnectionState.Closed)
                 { con.Open(); }
 
@@ -1415,6 +1562,67 @@ namespace SIBCPanel.Context
             return branchs;
         }
 
+
+        public List<Transferlimit> GetAgentByGroup(int groupid)
+        {
+            List<Transferlimit> agents = new List<Transferlimit>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select agent_code,username,mobile,decode(status,0,'Deactive',1,'Active') as status from agent where group_id = " + groupid + " and status = 1 ", con);
+                if (con.State == ConnectionState.Closed)
+                { con.Open(); }
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        agents.Add(new Transferlimit
+                        {
+                            agent_code = dr[0].ToString(),
+                            agent_name = dr[1].ToString(),
+                            phone = dr[2].ToString(),
+                            status = dr[3].ToString()
+                            // number_limit = dr[4].ToString(),
+                        });
+                    }
+                }
+            }
+            return agents;
+        }
+
+        public List<profilelist> GetGroupInfo()
+        {
+            List<profilelist> branchs = new List<profilelist>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select s.agent_group_id, g.group_name, s.schedule_date, s.period, count(a.id) as Count_Agents from agent_groups g inner join agent a on g.id = a.group_id inner join schedule s on s.agent_group_id = g.id and s.status = 1 group by s.agent_group_id, g.group_name, s.schedule_date, s.period", con);
+                if (con.State == ConnectionState.Closed)
+                {
+                    con.Open();
+
+
+                    OracleDataReader dr = cmd.ExecuteReader();
+                    if (dr.HasRows)
+                    {
+                        while (dr.Read())
+                        {
+                            branchs.Add(new profilelist
+                            {
+                                group_id = int.Parse(dr[0].ToString()),
+                                name = dr[1].ToString(),
+                                inserted_date = dr[2].ToString(),
+                                period = dr[3].ToString(),
+                                agents_count = dr[4].ToString(),
+                            });
+                        }
+                    }
+                }
+            }
+            return branchs;
+        }
+
         public Transferlimit GetSingleServicesByRole(string roleid)
         {
             Transferlimit service = new Transferlimit();
@@ -1480,11 +1688,40 @@ namespace SIBCPanel.Context
                     {
                         branchs.Add(new BranchModel
                         {
-                            branch_code = dr[0].ToString(),
-                            branch_name = dr[1].ToString(),
-                            branch_status = dr[2].ToString(),
-                            branch_code_no = dr[3].ToString(),
-                            branch_name_arabic = dr[4].ToString(),
+                            department_code = dr[0].ToString(),
+                            department_name = dr[1].ToString(),
+                            department_status = dr[2].ToString(),
+                            department_code_no = dr[3].ToString(),
+                            department_name_arabic = dr[4].ToString(),
+                        });
+                    }
+                }
+            }
+            return branchs;
+        }
+
+        public List<BranchModel> GetAllPendingDepartments()
+        {
+            List<BranchModel> branchs = new List<BranchModel>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select department_code,department_name,decode(department_status,'0','Deactive','1','Active','P','Pending'),department_code_no,department_name_arabic from departments where department_sts = 'P'", con);
+                if (con.State == ConnectionState.Closed)
+                { con.Open(); }
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        branchs.Add(new BranchModel
+                        {
+                            department_code = dr[0].ToString(),
+                            department_name = dr[1].ToString(),
+                            department_status = dr[2].ToString(),
+                            department_code_no = dr[3].ToString(),
+                            department_name_arabic = dr[4].ToString(),
                         });
                     }
                 }
@@ -1616,7 +1853,7 @@ namespace SIBCPanel.Context
                 cmd.Parameters.Add(p1);
                 cmd.Parameters.Add("p_cr", OracleType.Cursor).Direction = ParameterDirection.Output;
 
-                OracleDataReader dr = cmd.ExecuteReader();
+                OracleDataReader dr = cmd.ExecuteReader();  
 
                 if (dr.Read())
                 {
@@ -1652,10 +1889,10 @@ namespace SIBCPanel.Context
 
                 if (dr.Read())
                 {
-                    branch.branch_code = dr["branch_code"].ToString();
-                    branch.branch_name = dr["branch_name"].ToString();
-                    branch.branch_status = dr["branch_sts"].ToString();
-                    branch.branch_name_arabic = dr["branch_name_ar"].ToString();
+                    branch.department_code = dr["branch_code"].ToString();
+                    branch.department_name = dr["branch_name"].ToString();
+                    branch.department_status = dr["branch_sts"].ToString();
+                    branch.department_name_arabic = dr["branch_name_ar"].ToString();
                 }
                 else
                 {
@@ -1666,6 +1903,65 @@ namespace SIBCPanel.Context
             }
             return branch;
         }
+
+
+        public DepartmentModel getdepartment(string departmentcode)
+        {
+            DepartmentModel department = new DepartmentModel();
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select  department_code,department_name,department_sts,department_code_no,department_name_ar from departments where department_code = " + departmentcode, con);
+                con.Open();
+                OracleDataReader dr = cmd.ExecuteReader();
+
+                if (dr.Read())
+                {
+                    department.department_code = dr["department_code"].ToString();
+                    department.department_name = dr["department_name"].ToString();
+                    department.department_status = dr["department_sts"].ToString();
+                    department.department_name_arabic = dr["department_name_ar"].ToString();
+                }
+                else
+                {
+                    dr.Close();
+                }
+                dr.Close();
+                con.Close();
+            }
+            return department;
+        }
+
+
+        public Agent getAgentInfo(string agentcode)
+        {
+            Agent info = new Agent();
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select  agent_code,username,status,group_id ,mobile from agent where agent_code = '" + agentcode +"' ", con);
+                con.Open();
+                OracleDataReader dr = cmd.ExecuteReader();
+
+                if (dr.Read())
+                {
+                    info.agent_code = dr["agent_code"].ToString();
+                    info.agent_name = dr["username"].ToString();
+                    info.status = dr["status"].ToString();
+                    info.phone_no = dr["mobile"].ToString();
+                    info.group_id = int.Parse(dr["group_id"].ToString());
+                }
+                else
+                {
+                    dr.Close();
+                }
+                dr.Close();
+                con.Close();
+            }
+            return info;
+        }
+
+
 
         public int deletebranch(string branch_code)
         {
@@ -1679,19 +1975,31 @@ namespace SIBCPanel.Context
             }
         }
 
-        public int Insertbranch(string branch_code, string branch_name, string branch_name_arabic, string branch_status, string branch_code_no)
+        public int deletedepartment(string department_code)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("delete from departments where department_code = '" + department_code + "'", con);
+                if (con.State == ConnectionState.Closed)
+                { con.Open(); }
+
+                return cmd.ExecuteNonQuery();
+            }
+        }
+
+        public int Insertbranch(string department_code, string department_name, string department_name_arabic, string department_status, string department_code_no)
         {
             using (OracleConnection con = new OracleConnection(conString))
             {
                 OracleCommand cmd = new OracleCommand("", con);
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.CommandText = "insertbranch";
+                cmd.CommandText = "insertdepartment";
 
-                cmd.Parameters.Add("BRANCHCODE", OracleType.VarChar).Value = branch_code;
-                cmd.Parameters.Add("BRANCHNAME", OracleType.VarChar).Value = branch_name;
-                cmd.Parameters.Add("BRANCHSTATUS", OracleType.VarChar).Value = branch_status;
-                cmd.Parameters.Add("BRANCHCODENO", OracleType.VarChar).Value = branch_code_no;
-                cmd.Parameters.Add("BRANCHNAMEARABIC", OracleType.VarChar).Value = branch_name_arabic;
+                cmd.Parameters.Add("DEPARTMENTCODE", OracleType.VarChar).Value = department_code;
+                cmd.Parameters.Add("DEPARTMENTNAME", OracleType.VarChar).Value = department_name;
+                cmd.Parameters.Add("DEPARTMENTSTATUS", OracleType.VarChar).Value = department_status;
+                cmd.Parameters.Add("DEPARTMENTCODENO", OracleType.VarChar).Value = department_code_no;
+                cmd.Parameters.Add("DEPARTMENTNAMEARABIC", OracleType.VarChar).Value = department_name_arabic;
                 OracleParameter p3 = new OracleParameter("res", OracleType.Int32);
                 p3.Direction = ParameterDirection.Output;
                 cmd.Parameters.Add(p3);
@@ -1708,6 +2016,39 @@ namespace SIBCPanel.Context
                 return result;
             }
         }
+
+
+
+        public int GeneratePass(string agent_code)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("", con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.CommandText = "genaratepasswors";
+
+                cmd.Parameters.Add("AGENTCODE", OracleType.VarChar).Value = agent_code;
+               
+                OracleParameter p3 = new OracleParameter("res", OracleType.Int32);
+                p3.Direction = ParameterDirection.Output;
+                cmd.Parameters.Add(p3);
+                OracleParameter p4 = new OracleParameter("errcode", OracleType.VarChar, 2000);
+                p4.Direction = ParameterDirection.Output;
+                cmd.Parameters.Add(p4);
+                OracleParameter p5 = new OracleParameter("errmsg", OracleType.VarChar, 2000);
+                p5.Direction = ParameterDirection.Output;
+                cmd.Parameters.Add(p5);
+
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                return result;
+            }
+        }
+
+
+
+
 
         public List<SelectListItem> GetDisputeReasons()
         {
@@ -1900,7 +2241,7 @@ namespace SIBCPanel.Context
             using (OracleConnection connection = new OracleConnection(ConfigurationManager.ConnectionStrings["ConnectionString"].ToString()))
             {
                 Dispute dispute = new Dispute();
-               
+
                 OracleCommand command = new OracleCommand("GETDISPUTE", connection);
                 command.CommandType = CommandType.StoredProcedure;
                 command.Parameters.Add("dp_id", OracleType.VarChar).Value = dispute_id;
@@ -1910,7 +2251,7 @@ namespace SIBCPanel.Context
                 IDataReader idr = command.ExecuteReader();
                 while (idr.Read())
                 {
-                  
+
                     dispute.id = idr["ID"].ToString();
                     dispute.ACCOUNTFROM = idr["ACCOUNTFROM"].ToString();
                     //dispute.ACCOUNTFROM = getbranchnameenglish(dispute.ACCOUNTFROM.Substring(2, 3) + " - " + getaccounttype(dispute.ACCOUNTFROM.Substring(5, 5)) + " - " + dispute.ACCOUNTFROM.Substring(13));
@@ -1964,7 +2305,19 @@ namespace SIBCPanel.Context
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("Update branchs set branch_name = '" + model.branch_name + "',branch_sts = '" + model.branch_status + "' ,branch_code_no = '" + model.branch_code_no + "',branch_name_ar = '" + model.branch_name_arabic + "'  where branch_code ='" + model.branch_code + "'", con);
+                OracleCommand cmd = new OracleCommand("Update branchs set branch_name = '" + model.department_name + "',branch_sts = '" + model.department_status + "' ,branch_code_no = '" + model.department_code_no + "',branch_name_ar = '" + model.department_name_arabic + "'  where branch_code ='" + model.department_code + "'", con);
+                if (con.State == ConnectionState.Closed)
+                { con.Open(); }
+
+                return cmd.ExecuteNonQuery();
+            }
+        }
+        public int Updatedepartment(DepartmentModel model)
+        {
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("Update departments set department_name = '" + model.department_name + "',department_sts = '" + model.department_status + "' ,department_code_no = '" + model.department_code_no + "',department_name_ar = '" + model.department_name_arabic + "'  where department_code ='" + model.department_code + "'", con);
                 if (con.State == ConnectionState.Closed)
                 { con.Open(); }
 
@@ -1972,18 +2325,30 @@ namespace SIBCPanel.Context
             }
         }
 
-        public int insert(userInsertModel model)
+        public int Updateagentgroup(DepartmentModel model)
+        {
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("Update schedule set department_name = '" + model.department_name + "',department_sts = '" + model.department_status + "' ,department_code_no = '" + model.department_code_no + "',department_name_ar = '" + model.department_name_arabic + "'  where department_code ='" + model.department_code + "'", con);
+                if (con.State == ConnectionState.Closed)
+                { con.Open(); }
+
+                return cmd.ExecuteNonQuery();
+            }
+        }
+        public int insert(string name, string user_name, string roleid, string departmentcode)
         {
             OracleCommand cmd;
             using (OracleConnection con = new OracleConnection(conString))
             {
-                if (model.roleid == "2")
+                if (roleid == "2")
                 {
-                    cmd = new OracleCommand("INSERT INTO security_master (USER_LOG,USER_PASS,USER_NAME,USER_LASTLOGIN,USER_LASTWORK,USER_ID,ROLEID,USER_BRANCH,USER_PAS,USER_STAT)VALUES('" + model.user_name + "','R6K2zyfxJqbwmXqixfkRMw==','" + model.name + "','T',NULL,CP_USERID.nextval,'" + model.roleid + "','000',NULL,'A')", con);
+                    cmd = new OracleCommand("INSERT INTO security_master (USER_LOG,USER_PASS,USER_NAME,USER_LASTLOGIN,USER_LASTWORK,USER_ID,ROLEID,USER_DEPARTMENT,USER_PAS,USER_STAT)VALUES('" + user_name + "','R6K2zyfxJqbwmXqixfkRMw==','" + name + "','T',NULL,CP_USERID.nextval,'" + roleid + "','00',NULL,'A')", con);
                 }
                 else
                 {
-                    cmd = new OracleCommand("INSERT INTO security_master (USER_LOG,USER_PASS,USER_NAME,USER_LASTLOGIN,USER_LASTWORK,USER_ID,ROLEID,USER_BRANCH,USER_PAS,USER_STAT)VALUES('" + model.user_name + "','R6K2zyfxJqbwmXqixfkRMw==','" + model.name + "','T',NULL,CP_USERID.nextval,'" + model.roleid + "','" + model.BranchCode + "',NULL,'A')", con);
+                    cmd = new OracleCommand("INSERT INTO security_master (USER_LOG,USER_PASS,USER_NAME,USER_LASTLOGIN,USER_LASTWORK,USER_ID,ROLEID,USER_DEPARTMENT,USER_PAS,USER_STAT)VALUES('" + user_name + "','R6K2zyfxJqbwmXqixfkRMw==','" + name + "','T',NULL,CP_USERID.nextval,'" + roleid + "','" + departmentcode + "',NULL,'A')", con);
                 }
                 if (con.State == ConnectionState.Closed)
                 { con.Open(); }
@@ -1996,7 +2361,7 @@ namespace SIBCPanel.Context
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("Update security_master set user_log ='" + model.user_name + "',user_name ='" + model.name + "',roleid='" + model.roleid + "',user_branch='" + model.BranchCode + "' where  user_id='" + model.user_id + "'", con);
+                OracleCommand cmd = new OracleCommand("Update security_master set user_log ='" + model.user_name + "',user_name ='" + model.name + "',roleid='" + model.roleid + "',user_department ='" + model.DepartmentCode + "' where  user_id='" + model.user_id + "'", con);
                 if (con.State == ConnectionState.Closed)
                 { con.Open(); }
 
@@ -2021,7 +2386,7 @@ namespace SIBCPanel.Context
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("select  user_id, user_log, user_name,roleid,user_branch  from security_master where user_id=" + id, con);
+                OracleCommand cmd = new OracleCommand("select  user_id, user_log, user_name,roleid,user_department from security_master where user_id=" + id, con);
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
 
@@ -2030,7 +2395,7 @@ namespace SIBCPanel.Context
 
                     updatemodel.user_id = Convert.ToInt32(dr["user_id"].ToString());
                     updatemodel.roleid = dr["roleid"].ToString();
-                    updatemodel.BranchCode = dr["user_branch"].ToString();
+                    updatemodel.DepartmentCode = dr["user_department"].ToString();
                     updatemodel.user_name = dr["user_log"].ToString();
                     updatemodel.name = dr["user_name"].ToString();
                 }
@@ -2277,6 +2642,296 @@ namespace SIBCPanel.Context
             return result;
         }
 
+        public Boolean checkadmingroupnameavailability(string name)
+        {
+            Boolean result = true;
+            int count = 1;
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                string query = "select count(group_name) as count from agent_groups where group_name = '" + name + "'";
+
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        while (sdr.Read())
+                        {
+                            count = int.Parse(sdr["count"].ToString());
+                        }
+                    }
+                    con.Close();
+                }
+            }
+
+            if (count > 0)
+            {
+                result = false;
+            }
+            return result;
+        }
+
+        public Boolean checkadminagentcodeavailability(string id)
+        {
+            Boolean result = true;
+            int count = 1;
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                string query = "select count(agent_code) as count from agent where agent_code = '" + id + "'";
+
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        while (sdr.Read())
+                        {
+                            count = int.Parse(sdr["count"].ToString());
+                        }
+                    }
+                    con.Close();
+                }
+            }
+
+            if (count > 0)
+            {
+                result = false;
+            }
+            return result;
+        }
+
+        public Boolean checkadminbankavailability(string name, string code)
+        {
+            Boolean result = true;
+            int count = 1;
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                string query = "select count(bankcode) as count from banks where bankcode = '" + code + "' or bank_name = '" + name + "'";
+
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        while (sdr.Read())
+                        {
+                            count = int.Parse(sdr["count"].ToString());
+                        }
+                    }
+                    con.Close();
+                }
+            }
+
+            if (count > 0)
+            {
+                result = false;
+            }
+            return result;
+        }
+
+        public Boolean checkadminbankaccountcardavailability(string account, string card)
+        {
+            Boolean result = true;
+            int count = 1;
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                string query = "select count(bank_id) as count from account_profile where bank_account = '" + account + "' or bank_card = '" + card + "'";
+
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        while (sdr.Read())
+                        {
+                            count = int.Parse(sdr["count"].ToString());
+                        }
+                    }
+                    con.Close();
+                }
+            }
+
+            if (count > 0)
+            {
+                result = false;
+            }
+            return result;
+        }
+
+
+
+        public Boolean checkadminaschedulegroupavailability(int id)
+        {
+            Boolean result = true;
+            int count = 1;
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                string query = "select count(agent_group_id) as count from schedule where agent_group_id = " + id + "";
+
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        while (sdr.Read())
+                        {
+                            count = int.Parse(sdr["count"].ToString());
+                        }
+                    }
+                    con.Close();
+                }
+            }
+
+            if (count > 0)
+            {
+                result = false;
+            }
+            return result;
+        }
+
+        public Boolean checkadminasharetypeavailability(int groupid)
+        {
+            Boolean result = true;
+            int count = 1;
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                string query = "select count(agent_group_id) as count from schedule where agent_group_id = " + groupid + " ";
+
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        while (sdr.Read())
+                        {
+                            count = int.Parse(sdr["count"].ToString());
+                        }
+                    }
+                    con.Close();
+                }
+            }
+
+            if (count > 0)
+            {
+                result = false;
+            }
+            return result;
+        }
+
+        public Boolean checkadminagentaccountavailability(string account)
+        {
+            Boolean result = true;
+            int count = 1;
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                string query = "select count(account_number) as count from agent_accounts where account_number = '" + account + "'";
+
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        while (sdr.Read())
+                        {
+                            count = int.Parse(sdr["count"].ToString());
+                        }
+                    }
+                    con.Close();
+                }
+            }
+
+            if (count > 0)
+            {
+                result = false;
+            }
+            return result;
+        }
+
+        public Boolean checkadminagentcardavailability(string card)
+        {
+            Boolean result = true;
+            int count = 1;
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                string query = "select count(card) as count from agent_accounts where card= '" + card + "'";
+
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        while (sdr.Read())
+                        {
+                            count = int.Parse(sdr["count"].ToString());
+                        }
+                    }
+                    con.Close();
+                }
+            }
+
+            if (count > 0)
+            {
+                result = false;
+            }
+            return result;
+        }
+
+        public Boolean checkadmindepartmentnameavailability(string departmentcode)
+        {
+            Boolean result = true;
+            int count = 1;
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                string query = "select count(department_code) as count from departments where department_code = '" + departmentcode + "'";
+
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        while (sdr.Read())
+                        {
+                            count = int.Parse(sdr["count"].ToString());
+                        }
+                    }
+                    con.Close();
+                }
+            }
+
+            if (count > 0)
+            {
+                result = false;
+            }
+            return result;
+        }
+
         public List<int> GetOnlineOfflineUsers(string branchcode)
         {
             string query;
@@ -2325,7 +2980,7 @@ namespace SIBCPanel.Context
                 if (status != "0" && status != "All")
                     sqlstatus = "  and user_status = '" + status + "'";
 
-                string query = "select user_name,def_acc,branch_name,decode(user_status,'A','Active','B','Blocked','U','Authorized','P','Pending','DE','Deleted','S','Stopped','D','DeActive') as status from users inner join branchs on substr(users.account,3,3) = branchs.branch_code where user_id > 0 "+sqlstatus+" " + sqlbranch + " and to_date(substr(created_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm-dd-yyyy') and to_date(substr(created_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm-dd-yyyy') order by branch_name";
+                string query = "select user_name,def_acc,branch_name,decode(user_status,'A','Active','B','Blocked','U','Authorized','P','Pending','DE','Deleted','S','Stopped','D','DeActive') as status from users inner join branchs on substr(users.account,3,3) = branchs.branch_code where user_id > 0 " + sqlstatus + " " + sqlbranch + " and to_date(substr(created_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm-dd-yyyy') and to_date(substr(created_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm-dd-yyyy') order by branch_name";
 
                 OracleCommand cmd = new OracleCommand(query, con);
                 if (con.State == ConnectionState.Closed)
@@ -2366,7 +3021,7 @@ namespace SIBCPanel.Context
                 if (status != "0" && status != "All")
                     sqlstatus = "  and user_status = '" + status + "'";
 
-                string query = "select branch_name,count(user_id) as count from users inner join branchs on substr(users.account,3,3) = branchs.branch_code where user_id > 0 and to_date(substr(created_date,0,9),'dd-mon-yy') >= to_date('"+fromdate+"','mm-dd-yyyy') and to_date(substr(created_date,0,9),'dd-mon-yy') <= to_date('"+todate+"','mm-dd-yyyy') "+sqlcategory+" "+sqlbranch+" "+sqlstatus+" group by branch_name order by branch_name";
+                string query = "select branch_name,count(user_id) as count from users inner join branchs on substr(users.account,3,3) = branchs.branch_code where user_id > 0 and to_date(substr(created_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm-dd-yyyy') and to_date(substr(created_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm-dd-yyyy') " + sqlcategory + " " + sqlbranch + " " + sqlstatus + " group by branch_name order by branch_name";
 
                 OracleCommand cmd = new OracleCommand(query, con);
                 if (con.State == ConnectionState.Closed)
@@ -2394,8 +3049,7 @@ namespace SIBCPanel.Context
             List<userlist> users = new List<userlist>();
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("" +
-                    "SELECT user_name,user_id,r.name,b.branch_name,decode(user_stat,'A','Active','DE','Deleted','D','Deactive') as user_status FROM security_master u , branchs b ,cpanel_rolemaster r where u.roleid=r.roleid and u.user_branch=b.branch_code", con);
+                OracleCommand cmd = new OracleCommand("SELECT user_name, user_id, r.name, d.department_name, decode(user_stat, 'A', 'Active', 'DE', 'Deleted', 'D', 'Deactive') as user_status FROM security_master u left outer join  departments d on u.user_department = d.department_code  left outer join cpanel_rolemaster r on u.roleid = r.roleid", con);
                 if (con.State == ConnectionState.Closed)
                 { con.Open(); }
 
@@ -2411,9 +3065,43 @@ namespace SIBCPanel.Context
                         {
                             name = dr[0].ToString(),
                             user_id = Convert.ToInt32(dr[1].ToString()),
-                            user_branch = dr[3].ToString(),
+                            user_department = dr[3].ToString(),
                             rolename = dr[2].ToString(),
                             user_status = dr[4].ToString()
+                        });
+                    }
+                }
+
+
+            }
+            return users;
+        }
+
+        public List<SalaryTransferViewModel> GetAllAgentSchedule()
+        {
+            List<SalaryTransferViewModel> users = new List<SalaryTransferViewModel>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("" +
+                    "select ID, AGENT_ID ,SCHEDULE_DATE , decode(status,'0','Deactive','1','Active')  as status from agent_schedule", con);
+                if (con.State == ConnectionState.Closed)
+                { con.Open(); }
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        users.Add(new SalaryTransferViewModel
+                        {
+                            id = int.Parse(dr[0].ToString()),
+                            agent_id = dr[1].ToString(),
+                            date = dr[2].ToString(),
+                            status = dr[3].ToString()
+
                         });
                     }
                 }
@@ -2442,10 +3130,11 @@ namespace SIBCPanel.Context
 
                         profiles.Add(new profilelist
                         {
-                            name = dr[1].ToString(),
+
                             role_id = Convert.ToInt32(dr[0].ToString()),
-                            inserted_date = dr[3].ToString(),
-                            users_count = dr[2].ToString()
+                            name = dr[1].ToString(),
+                            inserted_date = dr[2].ToString(),
+                            usercount = dr[3].ToString()
 
                         });
                     }
@@ -2476,9 +3165,9 @@ namespace SIBCPanel.Context
                         profiles.Add(new profilelist
                         {
                             name = dr[0].ToString(),
-                            role_id = Convert.ToInt32(dr[1].ToString()),
-                            //inserted_date = dr[3].ToString(),
-                            users_count = dr[2].ToString()
+                            group_id = Convert.ToInt32(dr[1].ToString()),
+                            inserted_date = dr[3].ToString(),
+                            agents_count = dr[2].ToString()
 
                         });
                     }
@@ -2508,6 +3197,26 @@ namespace SIBCPanel.Context
             }
         }
 
+        public int getcpanelagentcount(int roleid)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select count(a.id) as Count_Agents from agent_groups g inner join agent a on g.id = a.group_id  where g.id = " + roleid + "", con);
+                int count = 0;
+                if (con.State == ConnectionState.Closed)
+                {
+                    con.Open();
+                    OracleDataReader dr = cmd.ExecuteReader();
+                    while (dr.Read())
+                    {
+                        count = int.Parse(dr[0].ToString());
+                    }
+                }
+                return count;
+            }
+        }
+
+
         public int deletecpanelprofile(int roleid)
         {
             using (OracleConnection con = new OracleConnection(conString))
@@ -2518,6 +3227,2330 @@ namespace SIBCPanel.Context
 
                 return cmd.ExecuteNonQuery();
             }
+        }
+
+        public int deletecpanelprofilemapping(int roleid)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("delete from cpanel_rolemenumapping where roleid = '" + roleid + "'", con);
+                if (con.State == ConnectionState.Closed)
+                { con.Open(); }
+
+                return cmd.ExecuteNonQuery();
+            }
+        }
+
+        ///
+        public Boolean update_Agent_A(int id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update agent_schedule set status = '1' where id = " + id + "";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+        public Boolean update_Agent_D(int id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update agent_schedule set status = '0' where id = " + id + "";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+
+        public Boolean update_Agent_DD(int id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "delete from agent_schedule  where id = " + id + "";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        ///
+        public Boolean update_sts_banks_A(string id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update banks set status = 1 where bankcode = '" + id + "'";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+        public Boolean update_sts_banks_D(string id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update banks set status = 0 where bankcode = '" + id + "'";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+        public Boolean deleteBank(string id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "delete from banks where bankcode = '" + id + "'";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+        public Boolean update_acc_banks_A(string id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update account_profile set status = '1' where id = '" + id + "'";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+        //public Boolean update_card_banks_A(int id)
+        //{
+        //    Boolean response = false;
+        //    using (OracleConnection con = new OracleConnection(conString))
+        //    {
+        //        string query = "update card_profile set status = '1' where id = " + id + "";
+        //        OracleCommand cmd = new OracleCommand(query, con);
+        //        con.Open();
+        //        int result = -1;
+        //        result = cmd.ExecuteNonQuery();
+        //        if (result == -1)
+        //        {
+        //            response = false;
+        //        }
+        //        else
+        //        {
+        //            response = true;
+        //        }
+        //    }
+        //    return response;
+        //}
+        public Boolean update_acc_banks_D(string id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update account_profile set status = '0' where id = '" + id + "'";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+        //public Boolean update_card_banks_D(int id)
+        //{
+        //    Boolean response = false;
+        //    using (OracleConnection con = new OracleConnection(conString))
+        //    {
+        //        string query = "update card_profile set status = '0' where id = " + id + "";
+        //        OracleCommand cmd = new OracleCommand(query, con);
+        //        con.Open();
+        //        int result = -1;
+        //        result = cmd.ExecuteNonQuery();
+        //        if (result == -1)
+        //        {
+        //            response = false;
+        //        }
+        //        else
+        //        {
+        //            response = true;
+        //        }
+        //    }
+        //    return response;
+        //}
+        public Boolean deleteAccBank(string id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "delete from account_profile where id = '" + id + "'";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+        //public Boolean deleteCardBank(int id)
+        //{
+        //    Boolean response = false;
+        //    using (OracleConnection con = new OracleConnection(conString))
+        //    {
+        //        string query = "delete from card_profile where id = " + id + "";
+        //        OracleCommand cmd = new OracleCommand(query, con);
+        //        con.Open();
+        //        int result = -1;
+        //        result = cmd.ExecuteNonQuery();
+        //        if (result == -1)
+        //        {
+        //            response = false;
+        //        }
+        //        else
+        //        {
+        //            response = true;
+        //        }
+        //    }
+        //    return response;
+        //}
+
+
+        /// <summary>
+        /// Agent 
+        /// </summary>
+        /// <returns></returns>
+        /// 
+
+
+        public Boolean activegroup(int id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update agent_groups set status = 1 where id = " + id + "";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+        public Boolean deactivegroup(int id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update agent_groups set status = 0 where id = " + id + "";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+        public Boolean deletegroup(int id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "delete from agent_groups where id = " + id + "";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+        public Boolean deletegroupschedule(int id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "delete from schedule where id = " + id + " ";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+        public Boolean deletesharetype(int id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "delete from share_type where id = " + id + "";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+
+        public Boolean deleteAgent(string id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "delete from agent where agent_code =  '" + id + "' ";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+        public Boolean update_CreateAgent_A(string id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update agent set status = 1 where agent_code = '" + id + "'";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+        public Boolean update_CreateAgent_D(string id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update agent set status = 0 where agent_code = '" + id + "'";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+
+        ///agent
+        public Boolean deleteAgentAcc(int id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "delete from agent_accounts where id =  " + id + " ";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+        public Boolean update_CreateAgentAcc_A(int id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update agent_accounts set status = 1 where id = " + id + "";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+        public Boolean update_CreateAgentAcc_D(int id)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update agent_accounts set status = 0 where id = " + id + "";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+
+
+        public List<Banks> GetBanks()
+        {
+            List<Banks> banks = new List<Banks>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select bank_name,bankcode,bank_description,decode(status,0,'Deactive',1,'Active')as  status from banks where status <> 2", con);
+                if (con.State == ConnectionState.Closed)
+                {
+                    con.Open();
+                }
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        banks.Add(new Banks
+                        {
+
+                            bank_name = dr[0].ToString(),
+                            bank_code = dr[1].ToString(),
+                            bank_description = dr[2].ToString(),
+                            status = dr[3].ToString()
+
+                        });
+                    }
+                }
+
+
+                //con.Close();
+            }
+
+            return banks;
+        }
+
+        /// <summary>
+        /// /Get Salaries item by item 
+        /// </summary>
+        /// <param name="user_id"></param>
+        /// <param name="fileName"></param>
+        /// <returns></returns>
+        /// //-----------------------------------getSalaries---------------------
+        public List<SalaryTransferViewModel> getSalaries(string user_id, string fileName)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query =
+                    "select salary_account_no,salary_amount,salary_file_name,salary_comp_act from nb_salary_temp WHERE " +
+                    "salary_status = 'N' and salary_user_id = '" + user_id + "' and salary_file_name = '" + fileName +
+                    "'";
+
+                OracleCommand cmd = new OracleCommand(query, con);
+
+                con.Open();
+
+                List<SalaryTransferViewModel> list = new List<SalaryTransferViewModel>();
+                using (IDataReader dataReader = cmd.ExecuteReader())
+                {
+                    while (dataReader.Read())
+                    {
+                        SalaryTransferViewModel obj = new SalaryTransferViewModel();
+                        //if (dataReader["acc_id"] != DBNull.Value)
+                        //{
+                        if (dataReader["salary_account_no"] != DBNull.Value)
+                        {
+                            //obj.AccountID = (int)dataReader["acc_id"];
+                            obj.salary_account_no = (string)dataReader["salary_account_no"];
+                        }
+                        if (dataReader["salary_amount"] != DBNull.Value)
+                        {
+                            obj.salary_amount = (string)dataReader["salary_amount"];
+                        }
+                        if (dataReader["salary_file_name"] != DBNull.Value)
+                        {
+                            obj.salary_file_name = (string)dataReader["salary_file_name"];
+                        }
+                        if (dataReader["salary_comp_act"] != DBNull.Value)
+                        {
+                            obj.salary_comp_act = (string)dataReader["salary_comp_act"];
+                        }
+                        list.Add(obj);
+                        //}
+                    }
+
+                    return list;
+
+                }
+
+            }
+
+        }
+
+
+
+        /// //-----------------------------------getSalariesAuth---------------------
+        //public List<SalaryAuthViewModel> getSalariesAuth(string user_id, string fileName)
+        //{
+        //    using (OracleConnection con = new OracleConnection(conString))
+        //    {
+        //        string query =
+        //            "select salary_branch,salary_account_type,salary_account_no,salary_currency,salary_amount,salary_file_name,salary_comp_act,SALARY_ID from nb_salary_temp WHERE " +
+        //            "salary_status = 'N' and salary_file_name = '" + fileName +
+        //            "'";
+
+        //        OracleCommand cmd = new OracleCommand(query, con);
+
+        //        con.Open();
+
+        //        List<SalaryAuthViewModel> list = new List<SalaryAuthViewModel>();
+        //        using (IDataReader dataReader = cmd.ExecuteReader())
+        //        {
+        //            while (dataReader.Read())
+        //            {
+        //                SalaryAuthViewModel obj = new SalaryAuthViewModel();
+        //                //if (dataReader["acc_id"] != DBNull.Value)
+        //                //{
+        //                if (dataReader["salary_branch"] != DBNull.Value)
+        //                {
+        //                    obj.salary_Branch = (string)dataReader["salary_branch"];
+        //                }
+        //                if (dataReader["salary_account_type"] != DBNull.Value)
+        //                {
+        //                    obj.salary_account_Type = (string)dataReader["salary_account_type"];
+        //                }
+        //                if (dataReader["salary_account_no"] != DBNull.Value)
+        //                {
+        //                    //obj.AccountID = (int)dataReader["acc_id"];
+        //                    obj.salary_account_no = (string)dataReader["salary_account_no"];
+        //                }
+        //                if (dataReader["salary_currency"] != DBNull.Value)
+        //                {
+        //                    obj.salary_currency = (string)dataReader["salary_currency"];
+        //                }
+        //                if (dataReader["salary_amount"] != DBNull.Value)
+        //                {
+        //                    obj.salary_amount = (string)dataReader["salary_amount"];
+        //                }
+        //                if (dataReader["salary_file_name"] != DBNull.Value)
+        //                {
+        //                    obj.salary_file_name = (string)dataReader["salary_file_name"];
+        //                }
+        //                if (dataReader["salary_comp_act"] != DBNull.Value)
+        //                {
+        //                    obj.salary_comp_act = (string)dataReader["salary_comp_act"];
+        //                }
+        //                if (dataReader["SALARY_ID"] != DBNull.Value)
+        //                {
+        //                    obj.salary_id = dataReader["SALARY_ID"].ToString();
+        //                }
+
+        //                list.Add(obj);
+        //                //}
+        //            }
+
+        //            return list;
+
+        //        }
+
+        //    }
+
+        //}
+
+
+        //---------------------------------------------------------get FileID --------------------------------//
+        public String getSalaryFileID(string user_id, string fileName)
+        {
+            String fileID = "";
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                /* string query = " SELECT acc_id,acc_no from user_acc_link where user_id =" + user_id +
+                                " and substr(acc_no,14)=" + act;*/
+
+                string query = "select file_id from salary_files where user_id ='" + user_id + "' and file_name ='" + fileName + "'";
+
+                OracleCommand cmd = new OracleCommand(query, con);
+
+                con.Open();
+
+
+                using (IDataReader dataReader = cmd.ExecuteReader())
+                {
+                    while (dataReader.Read())
+                    {
+
+
+                        if (dataReader["file_id"] != DBNull.Value)
+                        {
+                            fileID = Convert.ToInt32(dataReader["file_id"]).ToString();
+
+                        }
+
+
+                    }
+
+                    return fileID;
+
+                }
+
+            }
+
+        }
+
+
+
+        //----------------------- update FiLE SALARY ITEMS----------------------------------------------
+        //
+        public int updatesalaryFile(string user_id, string FILE_NAME, string acc, string sts)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update nb_salary_temp  set SALARY_STATUS ='" + sts +
+                               "',SALARY_PROCESS_DATE=sysdate where SALARY_USER_ID=" + user_id +
+                               "   and SALARY_FILE_NAME='" + FILE_NAME + "'";
+
+                OracleCommand cmd = new OracleCommand(query, con);
+
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+
+
+
+                return result;
+
+            }
+
+
+
+        }
+
+        //----------------------- update FiLE SALARY ITEMS----------------------------------------------
+        //
+        public int updatesalaryitems(string salaryId, string user_id, string FILE_NAME, string acc, string sts)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update nb_salary_temp  set SALARY_STATUS ='" + sts +
+                               "',SALARY_AUTHORIZER_ID = '" + user_id + "' ,SALARY_PROCESS_DATE=sysdate where SALARY_ID=" + salaryId +
+                               "  and SALARY_FILE_NAME='" + FILE_NAME + "'";
+
+                OracleCommand cmd = new OracleCommand(query, con);
+
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+
+                if (sts.StartsWith("Your Transaction Complete Secussfully"))
+                {
+                    query = "update salary_files set NO_OF_PROCESS_ROWS= TO_NUMBER(NO_OF_PROCESS_ROWS)+1 where  no_of_process_rows < no_of_rows and status = 'RWS' and file_name ='" + FILE_NAME + "'";
+                    cmd = new OracleCommand(query, con);
+
+
+                    result = -1;
+                    result = cmd.ExecuteNonQuery();
+                }
+                return result;
+
+            }
+
+
+
+        }
+
+        //-----------------------------------InsertTranLog---------------------
+        /// <summary>
+        /// Insert into Log 
+        /// all the info about each transaction
+        /// </summary>
+        /// <param name="user_id"></param>
+        /// <param name="tranName"></param>
+        /// <param name="req"></param>
+        /// <param name="resp"></param>
+        /// <param name="status"></param>
+        /// <param name="respResult"></param>
+        /// <returns></returns>
+        public int InsertTranLog(string user_id, string tranName, string req, string resp, string status,
+            string respResult, string tranamount, string token)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query =
+                    "INSERT INTO trans_log (TRAN_ID,TRAN_REQ,TRAN_RESP,TRAN_REQ_DATE,TRAN_RESP_DATE,TRAN_STATUS,TRAN_RESP_RESULT,USER_ID,TRAN_NAME,tran_amount,tran_token)" +
+                    "VALUES(tranlog.nextval,'" + req + "','" + resp + "',sysdate,sysdate,'" + status + "','" +
+                    respResult + "','" + user_id + "','" + tranName + "','" + tranamount + "','" + token + "')";
+                //string query = "INSERT INTO trans_log (TRAN_ID,TRAN_REQ,TRAN_RESP,TRAN_REQ_DATE,TRAN_RESP_DATE)" +
+                //               "VALUES(tranlog.nextval,'" + req + "','"+ resp +"',sysdate,sysdate,sysdate)";
+
+                OracleCommand cmd = new OracleCommand(query, con);
+
+                con.Open();
+                int result = -1;
+
+                result = cmd.ExecuteNonQuery();
+
+
+
+                return result;
+
+            }
+        }
+
+
+        //----------------------- INSERT FiLE SALARY ITEMS----------------------------------------------
+        //
+        public int insertNileBankfilesalaryitems(string user_id, string serial, string Branch, string accType, string acc, string amount, string direction, string status, string narration, string currency, string FILE_NAME, string acccomp)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                /*string query =
+                    "INSERT INTO nb_salary_temp (SALARY_ID,SALARY_USER_ID,SALARY_ACCOUNT_NO,SALARY_AMOUNT,SALARY_STATUS,SALARY_FILE_NAME,SALARY_COMP_ACT,SALARY_PROCESS_DATE,SALARY_REQ_DATE)" +
+                    "VALUES(salarytemp.nextval," + user_id + ",'" + acc + "','" + amount + "','P','" + FILE_NAME +
+                    "','" + acccomp + "',sysdate,sysdate)";*/
+                string query1 = "select act_type_code from act_types where act_type_id='" + accType + "'";
+
+                currency = "736";
+
+                OracleCommand cmd2 = new OracleCommand(query1, con);
+
+                con.Open();
+                string acctypenew = cmd2.ExecuteOracleScalar().ToString();
+                con.Close();
+                string query =
+                    "INSERT INTO nb_salary_temp (salary_id,salary_user_id,salary_serial,salary_branch,salary_account_type,salary_account_no,salary_amount,salary_direction,salary_status,salary_narration,salary_currency,salary_file_name,salary_comp_act,salary_process_date,salary_req_date) " +
+                    "Values(salarytemp.nextval," + user_id + ",'" + serial + "','" + Branch + "','" + acctypenew + "','" + acc + "','" +
+                    amount + "','" + direction + "','" + status + "','" + narration + "','" + currency + "','" +
+                    FILE_NAME + "','" + acccomp + "',sysdate,sysdate)";
+
+                OracleCommand cmd = new OracleCommand(query, con);
+
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+
+
+
+                return result;
+
+            }
+
+
+
+        }
+
+
+        public int insertAgentScheduleitems(string agentcode, string agentname,string phone,string delegatorname)
+        {
+            //using (OracleConnection con = new OracleConnection(conString))
+            //{
+            //    /*string query =
+            //        "INSERT INTO nb_salary_temp (SALARY_ID,SALARY_USER_ID,SALARY_ACCOUNT_NO,SALARY_AMOUNT,SALARY_STATUS,SALARY_FILE_NAME,SALARY_COMP_ACT,SALARY_PROCESS_DATE,SALARY_REQ_DATE)" +
+            //        "VALUES(salarytemp.nextval," + user_id + ",'" + acc + "','" + amount + "','P','" + FILE_NAME +
+            //        "','" + acccomp + "',sysdate,sysdate)";*/
+            //    string query = "INSERT INTO agent_schedule (ID,CREATE_BY,CREATION_DATE,SCHEDULE_DATE,STATUS,AGENT_ID) VALUES(schedule_id_seq.nextval, 'admin', SYSDATE, '" + date + "', 0, '" + agentcode+ "')";
+
+
+            //    con.Open();
+            //    OracleCommand cmd = new OracleCommand(query, con);
+
+
+            //    //string acctypenew = cmd.ExecuteOracleScalar().ToString();
+
+            //    //string query =
+            //    //    "INSERT INTO nb_salary_temp (salary_id,salary_user_id,salary_serial,salary_branch,salary_account_type,salary_account_no,salary_amount,salary_direction,salary_status,salary_narration,salary_currency,salary_file_name,salary_comp_act,salary_process_date,salary_req_date) " +
+            //    //    "Values(salarytemp.nextval," + user_id + ",'" + serial + "','" + Branch + "','" + acctypenew + "','" + acc + "','" +
+            //    //    amount + "','" + direction + "','" + status + "','" + narration + "','" + currency + "','" +
+            //    //    FILE_NAME + "','" + acccomp + "',sysdate,sysdate)";
+
+            //   // OracleCommand cmd = new OracleCommand(query, con);
+
+            //    //con.Open();
+            //    int result = -1;
+            //    result = cmd.ExecuteNonQuery();
+            //    con.Close();
+
+
+            //    return result;
+
+            //}
+            int result = -1;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                
+                // string query = "INSERT INTO agent_schedule (ID,CREATE_BY,CREATION_DATE,SCHEDULE_DATE,STATUS,AGENT_ID) VALUES(schedule_id_seq.nextval, 'admin', SYSDATE, '" + date + "', 0, '" + agentcode + "')";
+                
+                
+                
+                
+                //string query = "INSERT INTO agent_schedule (ID,CREATE_BY,CREATION_DATE,SCHEDULE_DATE,STATUS,AGENT_ID) VALUES(schedule_id_seq.nextval, 'admin', SYSDATE, to_date('" + date + "','dd/mm/yyyy'), 0, '" + agentcode + "')";
+                string query = "insert into agent(id,agent_code,username, mobile, agent_type,delegator_name,group_id, status) values(agent_id_seq.nextval,'" + agentcode + "','" + agentname + "' ,'" + phone + "','Corporate','" + delegatorname + "',0,2) ";
+
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+
+                result = cmd.ExecuteNonQuery();
+
+            }
+            return result;
+
+        }
+
+        public int TotalAmount()
+        {
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select count(*) from agent_schedule", con);
+                int count = 0;
+                if (con.State == ConnectionState.Closed)
+                {
+                    con.Open();
+                    OracleDataReader dr = cmd.ExecuteReader();
+                    while (dr.Read())
+                    {
+                        count = int.Parse(dr[0].ToString());
+                    }
+                }
+                return count;
+            }
+
+        }
+
+
+
+
+        //----------------------- Reject FiLE SALARY Status----------------------------------------------
+        //
+        public int Rejectsalary(string user_id, string FILE_NAME)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update nb_salary_temp  set SALARY_STATUS ='Rj', SALARY_PROCESS_DATE=sysdate, salary_authorizer_id = '" + user_id + "' where SALARY_FILE_NAME='" + FILE_NAME + "'";
+
+                OracleCommand cmd = new OracleCommand(query, con);
+
+                string query2 = "update salary_files  set STATUS ='Rj', salary_authorizer_id = '" + user_id + "' where FILE_NAME='" + FILE_NAME + "'";
+
+                OracleCommand cmd2 = new OracleCommand(query2, con);
+
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                result = cmd2.ExecuteNonQuery();
+
+
+
+                return result;
+
+            }
+
+
+
+        }
+        public List<Banks> GetAccountBanks()
+        {
+            List<Banks> banks = new List<Banks>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select a.id, b.bank_name, a.bank_account, a.bank_card, decode(a.status, 0, 'Deactive', 1, 'Active') as status from account_profile a left outer join banks b  on b.bankcode = a.bank_code", con);
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        banks.Add(new Banks
+                        {
+                            id = int.Parse(dr[0].ToString()),
+                            bank_name = dr[1].ToString(),
+                            account = dr[2].ToString(),
+                            card = dr[3].ToString(),
+                            status = dr[4].ToString(),
+                            //bank_description = dr[3].ToString(),
+                            //status = dr[4].ToString()
+
+                        });
+                    }
+                }
+
+
+
+            }
+            return banks;
+        }
+
+        public List<Banks> GetCardBanks()
+        {
+            List<Banks> banks = new List<Banks>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select id, bank_id,card_number,decode(status,0,'Deactive',1,'Active')as  status from card_profile", con);
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        banks.Add(new Banks
+                        {
+                            id = int.Parse(dr[0].ToString()),
+                            bank_code = dr[1].ToString(),
+                            card = dr[2].ToString(),
+                            status = dr[3].ToString(),
+                            //bank_description = dr[3].ToString(),
+                            //status = dr[4].ToString()
+
+                        });
+                    }
+                }
+
+
+
+            }
+            return banks;
+        }
+        public int check_idBank(string bankcode)
+        {
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select id from banks where bankcode  = '" + bankcode + "'", con);
+                int id = 0;
+                if (con.State == ConnectionState.Closed)
+                {
+                    con.Open();
+                    OracleDataReader dr = cmd.ExecuteReader();
+                    while (dr.Read())
+                    {
+                        id = int.Parse(dr[0].ToString());
+                    }
+                }
+                return id;
+            }
+        }
+        public Boolean insertBank(string bankcode, string bankDes, string bankname)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                //insert into banks id, create_by, deleted, deleted_by, deleted_date, last_modified_by, last_modified_date, uuid, bank_description, bank_name, status, bankcode VALUES('3', '0', '0', '0', '0', '0', '0', '0', '0', '" + bankDes + "', '" + bankname + "', '0', '" + bankcode + "')
+                //string query = "insert into banks id, create_by, deleted, deleted_by, deleted_date, last_modified_by, last_modified_date, uuid, bank_description, bank_name, status, bankcode )VALUES('3', '0', '0', '0', '0', '0', '0', '0', '0', '" + bankDes + "', '" + bankname + "', '0', '" + bankcode + "')";
+                string query = "insert into banks(id, create_by, creation_date, bank_description, bank_name, status, bankcode)VALUES(bank_id_seq.nextval, 'admin', SYSDATE, '" + bankDes + "', '" + bankname + "', 2, '" + bankcode + "')";
+
+                // string query = "INSERT INTO banks(ID, creation_date, create_by, deleted, deleted_by, deleted_date, last_modified_by, last_modified_date, uuid, bank_description, bank_name, status, bankcode)VALUES('2', '0', '0', '0', '0', '0', '0', '0', '0', '" + bankcode + "', '" + bankname + "', '" + bankDes + "','0'";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+        public Boolean BankCard(string id, string card)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "insert into card_profile(id, create_by, creation_date, card_number, status, bank_id) VALUES(card_profile_id_seq.nextval, 'admin', sysdate, '" + card + "', '0', '" + id + "')";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+
+        public Boolean BankAccount(string bank, string account, string card)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                if (card == "")
+                    card = "0";
+
+                if (account == "")
+                    account = "0";
+
+
+
+                string query = "insert into account_profile(id, bank_code,bank_account,bank_card,status) VALUES(account_profile_id_seq.nextval,  '" + bank + "' , '" + account + "','" + card + "','0')";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+
+
+        public List<Agent> GetAgent()
+        {
+            List<Agent> agent = new List<Agent>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("", con);
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        agent.Add(new Agent
+                        {
+                            agentType = dr[0].ToString(),
+                            agentGroup = dr[1].ToString(),
+                            agent_code = dr[2].ToString(),
+                            name = dr[3].ToString(),
+                            phone_no = dr[4].ToString(),
+                            delegator_name = dr[5].ToString(),
+                            status = dr[6].ToString(),
+
+                        });
+                    }
+                }
+
+
+
+            }
+            return agent;
+        }
+
+        public List<Agent> GetAllAgent()
+        {
+            List<Agent> agent = new List<Agent>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select a.agent_type, b.group_name, a.agent_code,a.username, a.mobile, a.delegator_name, decode(a.status, 0, 'Deactive', 1, 'Active') as status from agent a inner join agent_groups b on a.group_id = b.id and a.status <> 2 ", con);
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        agent.Add(new Agent
+                        {
+                            agentType = dr[0].ToString(),
+                            group = dr[1].ToString(),
+                            agent_code = dr[2].ToString(),
+                            agent_name = dr[3].ToString(),
+                            phone = dr[4].ToString(),
+                            delegator_name = dr[5].ToString(),
+                            status = dr[6].ToString(),
+
+                        });
+                    }
+                }
+
+
+
+            }
+            return agent;
+        }
+
+
+
+        public List<pageparameter> GetAllAgentP()
+        {
+            List<pageparameter> agent = new List<pageparameter>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select agent_code,username ,agent_type,delegator_name from agent  where  status <> 2", con);
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        agent.Add(new pageparameter
+                        {
+                            agent_code = dr[0].ToString(),
+
+                            agent_name = dr[1].ToString(),
+                            agenttype = dr[2].ToString(),
+                           
+                            delegator_name = dr[3].ToString(),
+                           
+                        });
+                    }
+                }
+
+
+
+            }
+            return agent;
+        }
+
+        public List<SalaryTransferViewModel> GetAllAgentFile()
+        {
+            List<SalaryTransferViewModel> agent = new List<SalaryTransferViewModel>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select a.agent_type, b.group_name, a.agent_code,a.username, a.mobile, a.delegator_name, decode(a.status, 0, 'Deactive', 1, 'Active') as status from agent a inner join agent_groups b on a.group_id = b.id and a.status <> 2 ", con);
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        agent.Add(new SalaryTransferViewModel
+                        {
+                            agentType = dr[0].ToString(),
+                            group = dr[1].ToString(),
+                            agent_code = dr[2].ToString(),
+                            agent_name = dr[3].ToString(),
+                            phone = dr[4].ToString(),
+                            delegator_name = dr[5].ToString(),
+                            status = dr[6].ToString(),
+
+                        });
+                    }
+                }
+
+
+
+            }
+            return agent;
+        }
+
+        public List<Agent> GetAllAgentAccount()
+        {
+            List<Agent> agent = new List<Agent>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select ac.id, ac.create_by, ac.creation_date, a.username, b.bank_name, ac.account_number, ac.card, decode(ac.status, 0, 'Deactive', 1, 'Active') as status from agent_accounts ac left outer join agent a on a.agent_code = ac.agent_id left outer join banks b on  b.bankcode = ac.bank_id", con);
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        agent.Add(new Agent
+                        {
+                            id = int.Parse(dr[0].ToString()),
+                            create_by = dr[1].ToString(),
+                            create_date = dr[2].ToString(),
+                            agent_name = dr[3].ToString(),
+                            bank_name = dr[4].ToString(),
+                            account = dr[5].ToString(),
+                            card = dr[6].ToString(),
+                            status = dr[7].ToString()
+
+                        });
+                    }
+                }
+
+
+
+            }
+            return agent;
+        }
+
+
+        public List<CustomerTransferReportViewModel> GateOperator()
+        {
+            List<CustomerTransferReportViewModel> agent = new List<CustomerTransferReportViewModel>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select d.agent_code, d.driver_name, d.car_plate, g.quantaty_tons, s.last_share_date, decode(d.status, 0, 'Pending', 1, 'In', 2, 'Out' ,'Pending') as status from agent_drivers d inner join agent a on a.agent_code = d.agent_code inner join agent_groups g on a.group_id = g.id left outer join schedule s on s.agent_group_id = g.id where d.status in (0, 1)", con);
+
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        agent.Add(new CustomerTransferReportViewModel
+                        {
+                            
+
+                            agent_code = dr[0].ToString(),
+                            date = dr[4].ToString(),
+                            share = dr[3].ToString(),
+                            drivername = dr[1].ToString(),
+                            carplate = dr[2].ToString(),
+                            status = dr[5].ToString(),
+                           
+
+                        });
+                    }
+                }
+
+
+
+            }
+            return agent;
+        }
+
+        public List<CustomerTransferReportViewModel> BackOperator()
+        {
+            List<CustomerTransferReportViewModel> agent = new List<CustomerTransferReportViewModel>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select d.agent_code, d.driver_name, d.car_plate,  g.quantaty_tons, s.last_share_date, decode(d.status, 0, 'Pending', 1, 'In', 2, 'Out' ,'Pending') as status from agent_drivers d inner join agent a on a.agent_code = d.agent_code inner join agent_groups g on a.group_id = g.id left outer join schedule s on s.agent_group_id = g.id where d.status in (1, 2)", con);
+
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        agent.Add(new CustomerTransferReportViewModel
+                        {
+
+                            agent_code = dr[0].ToString(),
+                            date = dr[4].ToString(),
+                            share = dr[3].ToString(),
+                            drivername = dr[1].ToString(),
+                            carplate = dr[2].ToString(),
+                            status = dr[5].ToString(),
+
+
+                        });
+                    }
+                }
+
+
+
+            }
+            return agent;
+        }
+
+        public List<CustomerTransferReportViewModel> UpComingShareDriver()
+        {
+            List<CustomerTransferReportViewModel> agent = new List<CustomerTransferReportViewModel>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select d.agent_code, d.driver_name, d.phone, d.car_plate, g.quantaty_tons, s.last_share_date, decode(d.status, 0, 'Pending', 1, 'In', 2, 'Out' ,'Pending') as status from agent_drivers d inner join agent a on a.agent_code = d.agent_code inner join agent_groups g on a.group_id = g.id left outer join schedule s on s.agent_group_id = g.id", con);
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        agent.Add(new CustomerTransferReportViewModel
+                        {
+
+
+                            agent_code = dr[0].ToString(),
+                            date = dr[5].ToString(),
+                            share = dr[4].ToString() + "Tons",
+                            drivername = dr[1].ToString(),
+                            phone_no = dr[2].ToString(),
+                            carplate = dr[3].ToString(),
+                            status = dr[6].ToString(),
+
+
+                        });
+                    }
+                }
+
+
+
+            }
+            return agent;
+        }
+
+
+        public List<SelectListItem> AgentName()
+        {
+            List<SelectListItem> items = new List<SelectListItem>();
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = " select username from agent";
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        if (sdr.HasRows)
+                        {
+
+                            items.Add(new SelectListItem
+                            {
+                                Text = "Select Agent Name",
+                                Value = "0",
+                            });
+                            while (sdr.Read())
+                            {
+                                items.Add(new SelectListItem
+                                {
+                                    Text = sdr["username"].ToString(),
+                                    Value = sdr["username"].ToString()
+                                });
+                            }
+                        }
+                    }
+                    con.Close();
+                }
+            }
+
+            return items;
+        }
+
+
+        public List<Agent> FilterGetAgent(string Agent_Type, string Agent_Group, string Agent_Code, string Name, string Phone, string Delegator)
+        {
+            List<Agent> agent = new List<Agent>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("", con);
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        agent.Add(new Agent
+                        {
+                            agentType = dr[0].ToString(),
+                            agentGroup = dr[1].ToString(),
+                            agent_code = dr[2].ToString(),
+                            name = dr[3].ToString(),
+                            phone_no = dr[4].ToString(),
+                            delegator_name = dr[5].ToString(),
+                            status = dr[6].ToString(),
+
+                        });
+                    }
+                }
+
+
+
+            }
+            return agent;
+        }
+
+        public Boolean SubmitCreateAgents(int Agent_Code, string Name, string Phone, string email)
+        {
+
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "insert into agent(id, create_by, creation_date, email, full_name, mobile, status, username)values(" + Agent_Code + ", 'admin', sysdate, '" + email + "', '" + Name + "', '" + Phone + "', 0 ,'admin') ";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+
+
+            return response;
+        }
+
+        public Boolean SubmitAddShare(string agent_code, string agentname, string group, string share, string period, string nextshare)
+        {
+
+            Boolean response = false; string query = "";
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+               
+                    query = "insert into temp(id,name,agent_group, share_type, period,nextshare) values('" + agent_code + "','" + agentname + "' ,'" + group + "','" + share + "','" + period + "','" + nextshare + "') ";
+                
+               
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+
+
+            return response;
+        }
+
+
+
+        public Boolean UpdateGateOperator( string carplate)
+        {
+
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update agent_drivers set status = 1 where car_plate = '" + carplate + "'";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+
+
+            return response;
+        }
+
+
+        public Boolean UpdateBackOperator( string carplate)
+        {
+
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update agent_drivers set status = 2 where car_plate = '"+carplate +"'";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+
+
+            return response;
+        }
+
+
+
+        public Boolean UpdateAddShare()    //List<CustomerTransferReportViewModel> addshare
+        {
+          
+            Boolean response = false; string query = "";
+           
+
+            query = "select * from temp";
+
+
+
+
+            string id = " ", name = "", agent_group = "", share_type = "", period = "", nextshare = "";
+            int result2 = -1;
+            int result = -1;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+
+
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+
+               
+                //result = cmd.ExecuteNonQuery();
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        id = dr[0].ToString();
+                        name = dr[1].ToString();
+                        agent_group = dr[2].ToString();
+                        share_type = dr[3].ToString();
+                        period = dr[4].ToString();
+                        nextshare = dr[5].ToString();
+
+
+                        OracleCommand cmd2 = new OracleCommand("insert into TempNotification(id,name,agent_group, share_type, period,nextshare) values('" + id + "','" + name + "' ,'" + agent_group + "','" + share_type + "','" + period + "','" + nextshare + "') ", con);
+                        result2 = cmd2.ExecuteNonQuery();
+
+
+                        
+
+                        if (result2 == 1)
+                        {
+                            OracleCommand cmd3 = new OracleCommand("delete from temp where id = '" + id + "' ", con);
+                             result =  cmd3.ExecuteNonQuery();
+                        }
+                    }
+                }
+                /////
+
+
+                //int result = -1;
+                //result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+
+
+            return response;
+        }
+
+
+        public Boolean Message(List<pageparameter> listAgent , string msg)    //
+        {
+
+            Boolean response = false; string query = "";
+            
+
+            string id = " ", name = "", agent_group = "", share_type = "", period = "", nextshare = "";
+            int result2 = -1;
+            int result = -1;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                con.Open();
+                foreach (var item in listAgent)
+                {
+
+                    query = "insert into MsgNotification (id,agentcode,startDT, endDT, message) values( mess_id_seq.nextval ,'" + item.agent_code + "' ,sysdate,sysdate +30,'" + msg + "') ";
+                    OracleCommand cmd = new OracleCommand(query, con);
+                    result = cmd.ExecuteNonQuery();
+
+                }
+
+                
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+
+
+            return response;
+        }
+
+
+        public Boolean DeleteTemp(string agent_code)
+        {
+
+            Boolean response = false; string query = "";
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                query = " delete from temp where id = '"+agent_code+"' ";
+
+
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+
+
+            return response;
+        }
+
+
+
+        public Boolean SubmitCreateAgent(string agent_code, string agentname, string phone, string delegatorname, string agentType, int groupid)
+        {
+
+            Boolean response = false; string query = "";
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                 
+
+                if (delegatorname != null)
+                {
+
+                    query = "insert into agent(id,agent_code,username, mobile, agent_type,delegator_name,group_id, status) values(agent_id_seq.nextval,'" + agent_code + "','" + agentname + "' ,'" + phone + "','" + agentType + "','" + delegatorname + "'," + groupid + ",2) ";
+
+                    //query = "insert into agent(id,agent_code,username, mobile, agent_type,delegator_name,group_id) values(agent_id_seq.nextval,'" + agent_code + "','" + agentname + "' ,'" + phone + "','" + agentType + "','" + delegatorname + "'," + groupid + ") ";
+                }
+                else
+                {
+
+                    query = "insert into agent(id,agent_code, username,mobile, agent_type,group_id, status) values(agent_id_seq.nextval,'" + agent_code + "', '" + agentname + "','" + phone + "','" + agentType + "'," + groupid + ",2) ";
+                   // query = "insert into agent(id,agent_code, username,mobile, agent_type,group_id) values(agent_id_seq.nextval,'" + agent_code + "', '" + agentname + "','" + phone + "','" + agentType + "'," + groupid + ") ";
+
+                }
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+
+
+            return response;
+        }
+
+
+        public Boolean SubmitCreateAgentAccount(string bank_code, string agent_id, string card, string account)
+        {
+
+            Boolean response = false;
+
+
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                if (card == "")
+                    card = "0";
+                if (account == "")
+                    account = "0";
+                string query = "insert into agent_accounts(id, creation_date, status,card, account_number, bank_id,agent_id)values(agent_acc_id_seq.nextval, sysdate, 0,  '" + card + "', '" + account + "', '" + bank_code + "','" + agent_id + "')";
+
+                // string query = "insert into agent_accounts(id, create_by, creation_date, status,card, account_number, bank_id,agent_id)values(agent_acc_id_seq.nextval, 'admin', sysdate, 0,  '" + card + "', '" + account + "', " + bank_code + "," + agent_id + ")";
+
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+
+
+            return response;
+        }
+
+
+        public List<Agent> GetAgentGroup()
+        {
+            List<Agent> agentgroup = new List<Agent>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select id, group_name, decode(status,0,'Deactive',1,'Active')  as status, quantaty_tons from agent_groups where status <> 2 ", con);
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        agentgroup.Add(new Agent
+                        {
+                            id = int.Parse(dr[0].ToString()),
+                            name = dr[1].ToString(),
+                            status = dr[2].ToString(),
+                            quantity = dr[3].ToString() + " Tons",
+                            //create_date = dr[2].ToString(),
+                            //Operator = dr[3].ToString(),
+
+
+                        });
+                    }
+                }
+
+
+
+            }
+            return agentgroup;
+        }
+
+
+        public List<Agent> GetShareAgent()
+        {
+            List<Agent> agentgroup = new List<Agent>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select id, agent_group,share_type from share_type", con);
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        agentgroup.Add(new Agent
+                        {
+                            id = int.Parse(dr[0].ToString()),
+                            group = dr[1].ToString(),
+                            share = dr[2].ToString(),
+                            //quantity = dr[3].ToString() + " Tons",
+                            //create_date = dr[2].ToString(),
+                            //Operator = dr[3].ToString(),
+
+
+                        });
+
+                    }
+                }
+
+
+
+            }
+            return agentgroup;
+        }
+
+        public List<Agent> Getscheduleinsertdate()
+        {
+            List<Agent> agentgroup = new List<Agent>();
+            Agent model = new Agent();
+            String sqlperiod = "";
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+               // OracleCommand cmd = new OracleCommand("select s.id, s.schedule_date, g.group_name, s.period  from schedule s left outer join agent_groups g on  s.agent_group_id = g.id  ", con);
+
+               // OracleCommand cmd = new OracleCommand("select s.id, to_date(s.schedule_date, 'dd/mm/yyyy') as schedule_date, g.group_name, s.period ,  to_date(s.last_share_date, 'dd/mm/yyyy') as last_share_date ,to_date(sysdate, 'dd/mm/yyyy')  as currdate from schedule s left outer join agent_groups g on  s.agent_group_id = g.id  ", con);
+
+                OracleCommand cmd = new OracleCommand("select s.id, to_date(s.schedule_date, 'dd-mon-yy') as schedule_date, g.group_name, s.period ,  to_date(s.last_share_date, 'dd-mon-yy') as last_share_date ,to_date(sysdate, 'dd-mon-yy')  as currdate from schedule s left outer join agent_groups g on  s.agent_group_id = g.id  ", con);
+
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+                string  insert_date = "", group = "", period = "" ; int id; int num = 0;
+                DateTime last_share, currdate;
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+                        id = int.Parse(dr[0].ToString());
+                        insert_date = dr[1].ToString();
+                        group = dr[2].ToString();
+                        period = dr[3].ToString();
+                        last_share = DateTime.Parse( dr[4].ToString());
+                        currdate = DateTime.Parse( dr[5].ToString());
+
+
+
+                        //string formatedFromDate = "";
+
+                        //formatedFromDate = DateTime.Parse(insert_date).ToString();
+                        //string[] FromDate = formatedFromDate.Split(' ');
+
+                        if (period == "Daily")
+                        {
+                            num = 1;
+                        }
+                        if (period == "Weekly")
+                        {
+                            num = 7;
+                        }
+                        if (period == "Twice aweek")
+                        {
+                            num = 14;
+                        }
+                        if (period == "Monthly")
+                        {
+                            num = 30;
+                        }
+                       
+                       while (last_share < currdate)
+                        {
+                            //DateTime new_last_share = last_share.AddDays(num);
+                            string new_last_share = last_share.AddDays(num).ToString();
+                            string[] Date = new_last_share.Split(' ');
+                           // OracleCommand cmd1 = new OracleCommand("update schedule set last_share_date = to_date('"+Date[0]+"', 'dd/mm/yyyy') where id = " +id+" ", con);
+                            OracleCommand cmd1 = new OracleCommand("update schedule set last_share_date = to_date('" + Date[0] + "', 'mm/dd/yyyy') where id = " + id + " ", con);
+
+                            cmd1.ExecuteNonQuery();
+                            OracleCommand cmd2 = new OracleCommand("select last_share_date from schedule where id = " + id + "  ", con);
+                            OracleDataReader dr2 = cmd2.ExecuteReader();
+                            while (dr2.Read())
+                            {
+                                last_share = DateTime.Parse(dr2[0].ToString());
+                            }
+                        }
+                        //OracleCommand cmd1 = new OracleCommand("update agent set status ='1',agent_pwd='" + + "' , first_login='T',password='" +  + "' where  agent_code='" + agentcode + "'", con);
+                        //cmd.ExecuteNonQuery();
+
+                        agentgroup.Add(new Agent
+                        {
+                            id = id,
+                            insert_date = insert_date,
+                            group = group,
+                            period = period,
+                            //next_share = dr[4].ToString(),
+                            //Operator = dr[3].ToString(),
+
+
+                        });
+
+
+
+
+
+
+
+
+                    }
+                }
+
+
+
+            }
+            return agentgroup;
+        }
+
+        public List<Agent> FilterGetAgentGroup(string name, string quantity)
+        {
+            List<Agent> agent = new List<Agent>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("", con);
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        agent.Add(new Agent
+                        {
+                            name = dr[0].ToString(),
+                            quantity = dr[1].ToString(),
+                            create_date = dr[2].ToString(),
+                            Operator = dr[3].ToString(),
+
+
+                        });
+                    }
+                }
+
+
+
+            }
+            return agent;
+        }
+
+        public Boolean update_Group(int id, string quantity)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update agent_groups set quantaty_tons = '" + quantity + "' where id = " + id + "";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+
+        public Boolean update_Agent(string groupid ,string agent_name,string phone , string agentcode)
+        {
+            Boolean response = false;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "update agent set group_id = " + groupid + ", username = '"+agent_name+"' , mobile = '"+phone+"' where agent_code = '" + agentcode + "'";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+            }
+            return response;
+        }
+
+        public Boolean SetAgentGroup(string name, string quantity)
+        {
+            Boolean response = false;
+            //List<Agent> agentgroup = new List<Agent>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("insert into agent_groups (id,group_name,status,quantaty_tons)values(agent_groups_id_seq.nextval,'" + name + "',2,'" + quantity + "')", con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+
+
+
+            }
+            return response;
+        }
+
+        public Boolean SetShareAgent(string group, string period)
+        {
+            Boolean response = false;
+            //List<Agent> agentgroup = new List<Agent>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("insert into share_type (id,agent_group,share_type)values(share_type_id_seq.nextval,'" + group + "','" + period + "')", con);
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+
+
+
+            }
+            return response;
+        }
+
+
+        public Boolean Setscheduleinsertdate(string date, string lastdate, int groupid, string period)
+        {
+             Boolean response = false; String sqlperiod = "";
+
+             using (OracleConnection con = new OracleConnection(conString))
+             {
+
+                // OracleCommand cmd = new OracleCommand("insert into schedule (id,schedule_date,agent_group_id,period , status, next_share)values(schedule_id_seq.nextval,  to_date('" + date + "','mm/dd/yyyy','NLS_DATE_LANGUAGE = AMERICAN') ," + groupid + ",'" + period + "',1,'" + sqlperiod + "')", con);
+
+                //OracleCommand cmd = new OracleCommand("insert into schedule (id,schedule_date,agent_group_id,period , status)values(schedule_id_seq.nextval,  to_date('" + date + "','dd/mm/yyyy') ," + groupid + ",'" + period + "',1)", con);
+                OracleCommand cmd = new OracleCommand("insert into schedule (id, creation_date,schedule_date, last_share_date,agent_group_id,period , status)values(schedule_id_seq.nextval, sysdate, to_date('" + date + "','dd-mon-yy') ,to_date('" + lastdate + "','dd-mon-yy') ," + groupid + ",'" + period + "',1)", con);
+
+                //OracleCommand cmd1 = new OracleCommand("insert into agent_schedule (id, creation_date,schedule_date, last_share_date,agent_group_id,period , status)values(agent_schedule_id_seq.nextval,sysdate,  to_date('" + date + "','dd/mm/yyyy') ,to_date('" + lastdate + "','dd/mm/yyyy') ," + groupid + ",'" + period + "',1)", con);
+
+                con.Open();
+                int result = -1;
+                result = cmd.ExecuteNonQuery();
+                if (result == -1)
+                {
+                    response = false;
+                }
+                else
+                {
+                    response = true;
+                }
+
+
+
+            }
+            return response;
+        }
+        public List<Agent> GetShareAgentGroup()
+        {
+            List<Agent> agentgroup = new List<Agent>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("", con);
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        agentgroup.Add(new Agent
+                        {
+                            Group = dr[0].ToString(),
+                            Period = dr[1].ToString(),
+                            create_date = dr[2].ToString(),
+                            Operator = dr[3].ToString(),
+
+
+                        });
+                    }
+                }
+
+
+
+            }
+            return agentgroup;
+        }
+
+        public List<Agent> FilterGetShareAgent(string group, string period)
+        {
+            List<Agent> agent = new List<Agent>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("", con);
+                //if (con.State == ConnectionState.Closed)
+                //{
+                con.Open();
+                //}
+
+
+                OracleDataReader dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+
+                        agent.Add(new Agent
+                        {
+                            Group = dr[0].ToString(),
+                            Period = dr[1].ToString(),
+                            create_date = dr[2].ToString(),
+                            Operator = dr[3].ToString(),
+
+
+                        });
+                    }
+                }
+
+
+
+            }
+            return agent;
         }
 
         public int resetpassworduser(int user_id)
@@ -2641,14 +5674,14 @@ namespace SIBCPanel.Context
             List<ChqRequest> customer = new List<ChqRequest>();
             if (!bracode.Equals("000"))
             {
-               //query1 = "select users.user_name||' - '||SUBSTR(cheque_reqs.account_no,14,7) as customer,cheque_reqs.requested_size,cheque_reqs.req_date,cheque_reqs.req_status from cheque_reqs inner join users on users.user_id = cheque_reqs.user_id where cheque_reqs.req_status <> 'process' and SUBSTR(cheque_reqs.account_no,3,3) = '" + bracode + "'";
+                //query1 = "select users.user_name||' - '||SUBSTR(cheque_reqs.account_no,14,7) as customer,cheque_reqs.requested_size,cheque_reqs.req_date,cheque_reqs.req_status from cheque_reqs inner join users on users.user_id = cheque_reqs.user_id where cheque_reqs.req_status <> 'process' and SUBSTR(cheque_reqs.account_no,3,3) = '" + bracode + "'";
                 query1 = "select users.user_name,SUBSTR(cheque_reqs.account_no,14,7) as customer_account,cheque_reqs.requested_size,cheque_reqs.req_date,cheque_reqs.req_status from cheque_reqs inner join users on users.user_id = cheque_reqs.user_id where cheque_reqs.req_status <> 'process' and SUBSTR(cheque_reqs.account_no,3,3) = '" + bracode + "'";
 
             }
             else
             {
                 //query1 = "select users.user_name||' - '||SUBSTR(cheque_reqs.account_no,14,7) as customer,cheque_reqs.requested_size,cheque_reqs.req_date,cheque_reqs.req_status from cheque_reqs inner join users on users.user_id = cheque_reqs.user_id where cheque_reqs.req_status <> 'process'";
-               query1 = "select users.user_name,SUBSTR(cheque_reqs.account_no,14,7) as customer_account,cheque_reqs.requested_size,cheque_reqs.req_date,cheque_reqs.req_status from cheque_reqs inner join users on users.user_id = cheque_reqs.user_id where cheque_reqs.req_status <> 'process'";
+                query1 = "select users.user_name,SUBSTR(cheque_reqs.account_no,14,7) as customer_account,cheque_reqs.requested_size,cheque_reqs.req_date,cheque_reqs.req_status from cheque_reqs inner join users on users.user_id = cheque_reqs.user_id where cheque_reqs.req_status <> 'process'";
 
             }
 
@@ -2671,7 +5704,7 @@ namespace SIBCPanel.Context
 
                         customer.Add(new ChqRequest
                         {
-                           
+
                             name = name,
                             accountmap = accountmap,
                             booksize = booksize,
@@ -3041,6 +6074,42 @@ namespace SIBCPanel.Context
 
         //-----------------------GET BRANCH NAME English------------------------------------------------------
         //
+        public String getdepartmentnameenglish(string drcode)
+        {
+            String drname = "NULL";
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "select  department_name from departments where department_code=" + drcode;
+
+                OracleCommand cmd = new OracleCommand(query, con);
+
+                con.Open();
+
+
+                using (IDataReader dataReader = cmd.ExecuteReader())
+                {
+                    while (dataReader.Read())
+                    {
+
+
+
+                        if (dataReader["department_name"] != DBNull.Value)
+                        {
+                            drname = (string)dataReader["department_name"];
+                        }
+
+                    }
+                }
+                if (drcode == "00")
+                {
+                    return "Admin";
+                }
+                return drname;
+
+            }
+
+        }
+
         public String getbranchnameenglish(string brcode)
         {
             String brname = "NULL";
@@ -3076,16 +6145,14 @@ namespace SIBCPanel.Context
             }
 
         }
-
-
         public string getFromAccInfo(string account)
         {
-            
+
             String account_info = "NULL";
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-                string query = "select  branch_name||'-'||act_name||'-'|| SUBSTR('" + account+ "',14,11) account_info from users u,branchs,act_types where branchs.branch_code=SUBSTR('" + account + "',3,3) and act_types.act_type_code=SUBSTR('" + account + "',6,5) ";
+                string query = "select  branch_name||'-'||act_name||'-'|| SUBSTR('" + account + "',14,11) account_info from users u,branchs,act_types where branchs.branch_code=SUBSTR('" + account + "',3,3) and act_types.act_type_code=SUBSTR('" + account + "',6,5) ";
 
                 OracleCommand cmd = new OracleCommand(query, con);
 
@@ -3101,10 +6168,10 @@ namespace SIBCPanel.Context
                             account_info = (string)dr["account_info"];
                         }
 
-                      
+
 
                     }
-                    
+
                 }
                 return account_info;
 
@@ -3534,6 +6601,45 @@ namespace SIBCPanel.Context
             return items;
         }
 
+        public List<SelectListItem> PopulateDepartmentsForAdmins()
+        {
+            List<SelectListItem> items = new List<SelectListItem>();
+            //string constr = ConfigurationManager.ConnectionStrings["Constring"].ConnectionString;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                //string query = " select department_code,department_name from departments where department_sts = '1'";
+                string query = " select department_code,department_name from departments";
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        if (sdr.HasRows)
+                        {
+
+                            //items.Add(new SelectListItem
+                            //{
+                            //    Text = "-- Select Branch --",
+                            //    Value = "0",
+                            //});
+                            while (sdr.Read())
+                            {
+                                items.Add(new SelectListItem
+                                {
+                                    Text = sdr["department_name"].ToString(),
+                                    Value = sdr["department_code"].ToString()
+                                });
+                            }
+                        }
+                    }
+                    con.Close();
+                }
+            }
+
+            return items;
+        }
+
         public List<SelectListItem> populateadmins()
         {
             List<SelectListItem> items = new List<SelectListItem>();
@@ -3606,6 +6712,53 @@ namespace SIBCPanel.Context
                                 {
                                     Text = sdr["branch_name"].ToString(),
                                     Value = sdr["branch_code"].ToString()
+                                });
+                            }
+                        }
+                    }
+                    con.Close();
+                }
+            }
+
+            return items;
+        }
+
+        public List<SelectListItem> PopulateDepartments(string departmentcode)
+        {
+            string query;
+            List<SelectListItem> items = new List<SelectListItem>();
+            //string constr = ConfigurationManager.ConnectionStrings["Constring"].ConnectionString;
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                if (departmentcode == "00")
+                {
+                    query = " select department_code,department_name from departments where department_sts = '1'";
+                }
+                else
+                {
+                    query = " select department_code,department_name from departments where department_sts = '1' and department_code_no ='" + departmentcode + "' ";
+                }
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        if (sdr.HasRows)
+                        {
+
+
+                            //items.Add(new SelectListItem
+                            //{
+                            //    Text = "-- Select Branch --",
+                            //    Value = "0",
+                            //});
+                            while (sdr.Read())
+                            {
+                                items.Add(new SelectListItem
+                                {
+                                    Text = sdr["department_name"].ToString(),
+                                    Value = sdr["department_code"].ToString()
                                 });
                             }
                         }
@@ -3835,13 +6988,13 @@ namespace SIBCPanel.Context
             return items;
         }
 
-        internal List<SelectListItem> PopulatecpanelProfiles(string user_branch)
+        internal List<SelectListItem> PopulatecpanelProfiles(string user_department)
         {
             List<SelectListItem> items = new List<SelectListItem>();
             using (OracleConnection con = new OracleConnection(conString))
             {
                 string query = "";
-                if (user_branch == "000")
+                if (user_department == "00")
                 {
                     query = "select roleid,name  from cpanel_rolemaster where active='1'";
                 }
@@ -3876,7 +7029,7 @@ namespace SIBCPanel.Context
             Boolean result = true;
             using (OracleConnection con = new OracleConnection(conString))
             {
-                string query = "select * from users where user_log = '" + CustomerUsername + "'";
+                string query = "select * from security_master where user_log = '" + CustomerUsername + "'";
                 using (OracleCommand cmd = new OracleCommand(query))
                 {
                     cmd.Connection = con;
@@ -3895,7 +7048,7 @@ namespace SIBCPanel.Context
             return result;
         }
 
-        public List<CustomerReportModel> GetCustomersByAdmin(string admin, string fromdate, string todate , int PageNumber)
+        public List<CustomerReportModel> GetCustomersByAdmin(string admin, string fromdate, string todate, int PageNumber)
         {
             OracleCommand cmd;
             OracleDataReader dr;
@@ -3906,15 +7059,15 @@ namespace SIBCPanel.Context
 
             if (admin != "All")
                 sqladmin = " and created_by = '" + admin + "' ";
-           // if (fromdate != "All" || fromdate != null || todate != "All" || todate != null)
-                if (fromdate != "All" || todate != "All")
-                    sqldate = " and to_date(substr(created_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(created_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy') ";
+            // if (fromdate != "All" || fromdate != null || todate != "All" || todate != null)
+            if (fromdate != "All" || todate != "All")
+                sqldate = " and to_date(substr(created_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','mm/dd/yyyy') and to_date(substr(created_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','mm/dd/yyyy') ";
 
 
             int offset = PageNumber * 500;
             sqlinc = " OFFSET " + offset + "  ROWS FETCH NEXT 500 ROWS ONLY ";
             List<CustomerReportModel> customers = new List<CustomerReportModel>();
-             query1 = "select user_name,user_log,user_email,user_mobile,user_adrs,decode(user_status,'A','Active','U','Authorized','P','Pending','D','Deactive','B','Blocked','DE','Deleted') as status,def_acc,created_by,created_date from users where user_id > 0 " + sqladmin + " " + sqldate + "  " + sqlinc + " ";
+            query1 = "select user_name,user_log,user_email,user_mobile,user_adrs,decode(user_status,'A','Active','U','Authorized','P','Pending','D','Deactive','B','Blocked','DE','Deleted') as status,def_acc,created_by,created_date from users where user_id > 0 " + sqladmin + " " + sqldate + "  " + sqlinc + " ";
             //query1 = "select U.user_name,U.user_log,U.user_email,U.user_mobile,U.user_adrs,decode(U.user_status, 'A', 'Active', 'U', 'Authorized', 'P', 'Pending', 'D', 'Deactive', 'B', 'Blocked', 'DE', 'Deleted') as status,U.def_acc, S.user_log as created_by,created_date from users U inner join security_master S on U.user_id = S.user_id where U.user_id > 0 " + sqladmin + " " + sqldate + "  " + sqlinc + " ";
             using (OracleConnection con = new OracleConnection(conString))
             {
@@ -3995,7 +7148,7 @@ namespace SIBCPanel.Context
 
         public List<CustomerTransferReportViewModel> Printcreditapitransactions(string branch, string fromdate, string todate, string status)
         {
-           
+
             string sqldate = "";
             string sqlbranch = ""; string sqlstatus = "";
 
@@ -4009,12 +7162,12 @@ namespace SIBCPanel.Context
             if (status != "All")
                 sqlstatus = " and tran_status = '" + status + "' ";
 
-   
+
             List<CustomerTransferReportViewModel> transactions = new List<CustomerTransferReportViewModel>();
 
             using (OracleConnection con = new OracleConnection(conString))
             {
-                OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'AccountToCardTransfer' " + sqlbranch + " " + sqlstatus + " " + sqldate + " " , con);
+                OracleCommand cmd = new OracleCommand("select distinct trans_log.tran_req,trans_log.tran_resp,trans_log.tran_resp_date,trans_log.tran_status,trans_log.tran_resp_result,trans_log.tran_amount from branchs,trans_log inner join users on users.user_id = trans_log.user_id where tran_name = 'AccountToCardTransfer' " + sqlbranch + " " + sqlstatus + " " + sqldate + " ", con);
                 con.Open();
                 OracleDataReader dr = cmd.ExecuteReader();
 
@@ -4031,7 +7184,7 @@ namespace SIBCPanel.Context
                     });
                 }
                 //change here 
-                
+
 
                 dr.Close();
                 con.Close();
@@ -4164,42 +7317,173 @@ namespace SIBCPanel.Context
             return customer;
         }
 
-        public int insertadminslog(string userid, string username, string branch, string userrole, string userstatus, string action, string actiononuser, string timestamp)
+
+        public List<Agent> PendingAgent()
+        {
+            OracleCommand cmd;
+            OracleDataReader dr;
+
+            String agent_code, username, status;
+            String query1, result;
+            List<Agent> Agent = new List<Agent>();
+
+
+            query1 = "select agent_code ,username , decode(status,2,'Pending')  as status from agent where status = 2";
+
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                cmd = new OracleCommand(query1, con);
+
+                con.Open();
+
+                dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+                        agent_code = dr[0].ToString();
+                        username = dr[1].ToString();
+                        status = dr[2].ToString();
+
+
+                        Agent.Add(new Agent
+                        {
+                            agent_code = agent_code,
+                            agent_name = username,
+                            status = status
+                        });
+                    }
+                }
+
+
+            }
+
+
+            return Agent;
+        }
+
+        public List<Banks> PendingBank()
+        {
+            OracleCommand cmd;
+            OracleDataReader dr;
+
+            String agent_code, username, status;
+            String query1, result;
+            List<Banks> Agent = new List<Banks>();
+
+
+            query1 = "select bankcode ,bank_name , decode(status,2,'Pending')  as status from banks where status = 2";
+
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                cmd = new OracleCommand(query1, con);
+
+                con.Open();
+
+                dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+                        Agent.Add(new Banks
+                        {
+                            bank_code = dr[0].ToString(),
+                            bank_name = dr[1].ToString(),
+                            status = dr[2].ToString()
+                        });
+                    }
+                }
+
+
+            }
+
+
+            return Agent;
+        }
+
+
+        public List<Agent> PendingGroup()
+        {
+            OracleCommand cmd;
+            OracleDataReader dr;
+
+
+            String query1, result;
+            List<Agent> Agent = new List<Agent>();
+
+
+            query1 = "select id ,group_name , decode(status,2,'Pending')  as status  , quantaty_tons from agent_groups where status = 2";
+
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                cmd = new OracleCommand(query1, con);
+
+                con.Open();
+
+                dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+                        Agent.Add(new Agent
+                        {
+                            id = int.Parse(dr[0].ToString()),
+                            group = dr[1].ToString(),
+                            status = dr[2].ToString(),
+                            quantity = dr[3].ToString()
+                        });
+                    }
+                }
+
+
+            }
+
+
+            return Agent;
+        }
+
+        public int insertadminslog(string userid, string username, string department, string userrole, string userstatus, string action, string actiononuser, string timestamp)
         {
             int result = -1;
 
-            if (usernameavailabilitycheck(username))
+            //if (usernameavailabilitycheck(username))
+            //{
+            using (OracleConnection con = new OracleConnection(conString))
             {
-                using (OracleConnection con = new OracleConnection(conString))
-                {
-                    OracleCommand cmd = new OracleCommand();
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.CommandText = "INSERTADMINSLOG";
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Connection = con;
-                    con.Open();
+                OracleCommand cmd = new OracleCommand();
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.CommandText = "INSERTADMINSLOG";
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Connection = con;
+                con.Open();
 
-                    cmd.Parameters.Add("user_id", OracleType.VarChar).Value = userid;
-                    cmd.Parameters.Add("username", OracleType.VarChar).Value = username;
-                    cmd.Parameters.Add("user_role", OracleType.VarChar).Value = userrole;
-                    cmd.Parameters.Add("user_status", OracleType.VarChar).Value = userstatus;
-                    cmd.Parameters.Add("action", OracleType.VarChar).Value = action;
-                    cmd.Parameters.Add("action_on_user", OracleType.VarChar).Value = actiononuser;
-                    cmd.Parameters.Add("timedate", OracleType.VarChar).Value = timestamp;
-                    cmd.Parameters.Add("user_branch", OracleType.VarChar).Value = branch;
-                    OracleParameter p1 = new OracleParameter("status", OracleType.VarChar, 2000);
-                    p1.Direction = ParameterDirection.Output;
-                    cmd.Parameters.Add(p1);
+                cmd.Parameters.Add("user_id", OracleType.VarChar).Value = userid;
+                cmd.Parameters.Add("username", OracleType.VarChar).Value = username;
+                cmd.Parameters.Add("user_department", OracleType.VarChar).Value = department;
+                cmd.Parameters.Add("user_role", OracleType.VarChar).Value = userrole;
+                cmd.Parameters.Add("user_status", OracleType.VarChar).Value = userstatus;
+                cmd.Parameters.Add("action", OracleType.VarChar).Value = action;
+                cmd.Parameters.Add("action_on_user", OracleType.VarChar).Value = actiononuser;
+                cmd.Parameters.Add("timedate", OracleType.VarChar).Value = timestamp;
+                //cmd.Parameters.Add("timedate", OracleType.VarChar).Value = userstatus;
+                OracleParameter p1 = new OracleParameter("status", OracleType.VarChar, 2000);
+                p1.Direction = ParameterDirection.Output;
+                cmd.Parameters.Add(p1);
 
-                    result = cmd.ExecuteNonQuery();
-                }
-                return result;
+                result = cmd.ExecuteNonQuery();
             }
-            else
-            {
-                result = 2;
-                return result;
-            }
+            return result;
+            // }
+            //else
+            //{
+            //    result = 2;
+            //    return result;
+            //}
         }
 
 
@@ -4407,12 +7691,12 @@ namespace SIBCPanel.Context
 
                 if (dr.Read())
                 {
-                    branch.branch_code = dr["branch_code"].ToString();
-                    branch.branch_name = dr["branch_name"].ToString();
-                    branch.branch_status = dr["branch_sts"].ToString();
-                    branch.branch_code_no = dr["branch_code_no"].ToString();
-                    branch.branch_db_link = dr["branch_db_link"].ToString();
-                    branch.branch_name_arabic = dr["branch_name_ar"].ToString();
+                    branch.department_code = dr["branch_code"].ToString();
+                    branch.department_name = dr["branch_name"].ToString();
+                    branch.department_status = dr["branch_sts"].ToString();
+                    branch.department_code_no = dr["branch_code_no"].ToString();
+                    branch.department_db_link = dr["branch_db_link"].ToString();
+                    branch.department_name_arabic = dr["branch_name_ar"].ToString();
                 }
                 else
                 {
@@ -4422,6 +7706,35 @@ namespace SIBCPanel.Context
                 con.Close();
             }
             return branch;
+        }
+
+        public DepartmentModel getdepartmentdetails(string department_code)
+        {
+            DepartmentModel department = new DepartmentModel();
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                OracleCommand cmd = new OracleCommand("select  department_code,department_name,department_sts,department_code_no,department_name_ar from departments where department_code = " + department_code, con);
+                con.Open();
+                OracleDataReader dr = cmd.ExecuteReader();
+
+                if (dr.Read())
+                {
+                    department.department_code = dr["department_code"].ToString();
+                    department.department_name = dr["department_name"].ToString();
+                    department.department_status = dr["department_sts"].ToString();
+                    department.department_code_no = dr["department_code_no"].ToString();
+
+                    department.department_name_arabic = dr["department_name_ar"].ToString();
+                }
+                else
+                {
+                    dr.Close();
+                }
+                dr.Close();
+                con.Close();
+            }
+            return department;
         }
 
         public int deleteAccountType(string account_type_code)
@@ -4547,6 +7860,24 @@ namespace SIBCPanel.Context
             }
             return result;
         }
+
+        public int updateagent(String id, int status)
+        {
+            OracleCommand cmd;
+            int result = -1;
+
+
+            String query1;
+            query1 = "update agent set STATUS=" + status + " where id='" + id + "'";
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                cmd = new OracleCommand(query1, con);
+
+                con.Open();
+                result = cmd.ExecuteNonQuery();
+            }
+            return result;
+        }
         public int updatecustomerusingact(String account, String status)
         {
             OracleCommand cmd;
@@ -4617,7 +7948,7 @@ namespace SIBCPanel.Context
             OracleCommand cmd;
             OracleDataReader dr;
             string Sqlstr;
-            Sqlstr = "Select user_id,user_name,user_branch, USER_LASTLOGIN,roleid,user_stat from security_master where user_LOG= '"
+            Sqlstr = "Select user_id,user_name,user_department, USER_LASTLOGIN,roleid,user_stat from security_master where user_LOG= '"
                         + usrname + "' and user_pass= '" + encpass + "' and user_stat = 'A' or user_stat = 'D' and user_LOG= '"
                         + usrname + "' and user_pass= '" + encpass + "'";
             model.Login = false;
@@ -4644,7 +7975,7 @@ namespace SIBCPanel.Context
 
                             model.UserId = dr[0].ToString();
                             model.user_name = dr[1].ToString();
-                            model.user_branch = dr[2].ToString();
+                            model.user_department = dr[2].ToString();
                             model.USER_LASTLOGIN = dr[3].ToString();
                             model.user_roleid = dr[4].ToString();
                             model.status = dr[5].ToString();
@@ -4792,7 +8123,7 @@ namespace SIBCPanel.Context
                         {
                             new_encpass = Encrypt(newpass);
                             cmd2 = new OracleCommand("update security_master set user_pass='"
-                                            + new_encpass + "' where user_log= '"
+                                            + new_encpass + "' , user_pas = '"+ newpass + "' where user_log= '"
                                             + usrname + "'", con);
                             cmd2.ExecuteNonQuery();
                             lblconfirm = "Your Password was Changed Successfully";
@@ -5354,6 +8685,85 @@ namespace SIBCPanel.Context
 
 
 
+        public List<resetpass> Resetpassword(String agentcode)
+        {
+
+
+            List<resetpass> list = new List<resetpass>();
+            string enc_pwd = "", br, branchname = "", lblconfirm = "System Error", pass, name = "" , phone = "",status="";
+            OracleCommand cmd, cmd1;
+            OracleDataReader dr, dr1;
+            String Sqlstr, sqlstr1;
+            String re = "", enc_pwd2, str;
+            Random random = new Random();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                try
+                {
+                    //re = CreatePassword(8); random 8 characters
+                    re = random.Next(10000000, 99999999).ToString();
+
+                    enc_pwd = Encrypt(re);
+                    enc_pwd2 = enc_pwd;
+                    //br = agentcode.Substring(2, 3);
+
+                    OracleCommand cmd4;
+
+                    OracleDataReader dr4;
+
+                    //cmd4 = new OracleCommand("select BRANCH_NAME from BRANCHS where BRANCH_CODE_NO='" + br + "'", con);
+                    //con.Open();
+                    //dr4 = cmd4.ExecuteReader();
+                    //if (dr4.Read())
+                    //{
+                    //    branchname = dr4[0].ToString();
+                    //}
+
+                    con.Open();
+                    sqlstr1 = "select agent_code ,username,mobile ,decode(status,1 ,'Active', 2,'Deactive')  as status from agent where agent_code='" + agentcode + "'";
+                    cmd1 = new OracleCommand(sqlstr1, con);
+                    dr1 = cmd1.ExecuteReader();
+                    if (dr1.Read())
+                    {
+
+                        agentcode = dr1[0].ToString();
+                        name = dr1[1].ToString();
+                        phone = dr1[2].ToString();
+                        status = dr1[3].ToString();
+                        //cmd = new OracleCommand("update agent set status ='1',agent_pwd='" + enc_pwd.ToString() + "' , first_login='T',password='" + re.ToString() + "' where  agent_code='" + agentcode + "'", con);
+                        cmd = new OracleCommand("update agent agent_pwd='" + enc_pwd.ToString() + "' , first_login='T',password='" + re.ToString() + "' where  agent_code='" + agentcode + "'", con);
+
+                        cmd.ExecuteNonQuery();
+                        lblconfirm = "Successfully";
+
+
+                    }
+                    else
+                    {
+                        lblconfirm = "Pleace Check Your Agent Code";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    lblconfirm = "System Error";
+                }
+                list.Add(new resetpass
+                {
+                    pass = re,
+                    name = name,
+                    agent_code = agentcode,
+                    phone = phone,
+                    status = status,
+                    lblconfirm = lblconfirm
+                    //branchname = branchname,
+                });
+                return list;
+            }
+        }
+
+
+
         public string CreatePassword(int length)
         {
             const string valid = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
@@ -5419,6 +8829,49 @@ namespace SIBCPanel.Context
             }
             return model;
         }
+
+
+        public custinfo getagentinfo(String agentcode)
+        {
+            Boolean FLAG;
+            String lblconfirm = "";
+            OracleCommand cmd;
+            OracleDataReader dr;
+            int counter;
+            custinfo model = new custinfo();
+            //String query1 = "select  u.user_id, u.user_name,u.user_log,u.user_pwd,u.user_email,u.user_mobile,u.user_adrs,m.name,u.user_status" +
+            // " from users u, tbl_rolemaster m  where u.roleid=m.roleid and u.DEF_ACC='13" + branchcode + acttype + acc_curr + acc_no + "' and  catogry ='"+category+"'";
+            String query1 = "select agent_code,username,mobile,agent_type,group_id ,status from agent  where agent_code = '"+ agentcode + "' ";
+
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                cmd = new OracleCommand(query1, con);
+                con.Open();
+                dr = cmd.ExecuteReader();
+                if (dr.HasRows)
+                {
+                    while (dr.Read())
+                    {
+
+                       
+                        model. agentcode= dr["agent_code"].ToString();
+                        model.agentname = dr["username"].ToString();
+                        model.phone = dr["mobile"].ToString();
+                        model.agenttype = dr["agent_type"].ToString();
+                        model.group = dr["group_id"].ToString();
+                        model.status = dr["status"].ToString();
+                        model.lblconfirm = "This Agent is Already exist";
+                    }
+                }
+                else
+                {
+                    model.lblconfirm = "This Agent is available";
+                }
+            }
+            return model;
+        }
+
 
         public custinfo getcustinfobyid(String id)
         {
@@ -5603,7 +9056,44 @@ namespace SIBCPanel.Context
                                 Parent_menuname = sdr[3].ToString(),
                                 Parent_menuname_ar = sdr[4].ToString(),
 
-                                menuparentid = sdr[5].ToString(),
+                               menuparentid = sdr[5].ToString(),
+                                IsSelected = false,
+                            });
+                        }
+                    }
+                    con.Close();
+                }
+            }
+
+            return items;
+        }
+
+
+        public List<pageparameter> PopulateSendSMS(String categoryid)
+        {
+            int i = 0; ;
+            List<pageparameter> items = new List<pageparameter>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                string query = "select a.id, a.agent_type, b.group_name, a.agent_code,a.username, a.mobile, a.delegator_name, decode(a.status, 0, 'Deactive', 1, 'Active') as status from agent a inner join agent_groups b on a.group_id = b.id and a.status <> 2";
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        while (sdr.Read())
+                        {
+                            items.Add(new pageparameter
+                            {
+                                id = sdr[0].ToString(),
+                                agent_code = sdr[3].ToString(),
+                                agent_name = sdr[4].ToString(),
+                                agenttype = sdr[1].ToString(),
+                                delegator_name = sdr[6].ToString(),
+
+                                //menuparentid = sdr[5].ToString(),
                                 IsSelected = false,
                             });
                         }
@@ -5879,96 +9369,29 @@ namespace SIBCPanel.Context
             return model;
         }
 
-        public Customerinfopass GetUserinfoData(string idorname)
+        public Agent GetUserinfoData(string idorname)
         {
-            Customerinfopass usermodel = new Customerinfopass();
-            //char[] chararray = idorname.ToCharArray();
-            //if (char.IsDigit(chararray[0]) && idorname.Length == 12)
-            //{
+
+            Agent model = new Agent();
             using (OracleConnection con = new OracleConnection(conString))
             {
-                //string query = "select (select branch_code from branchs where branch_code = SUBSTR(users.def_acc,3,3)) as branch_code, (select branch_name from branchs where branch_code = SUBSTR(users.def_acc,3,3)) as branch_name, (select curr_code from currency where curr_code =  SUBSTR(def_acc,11,3)) as currency_code, (select curr_name from currency where curr_code =  SUBSTR(def_acc,11,3)) as currency_name, SUBSTR(def_acc,6,5) as account_type_code,(select act_name from act_types where ACT_TYPE_CODE = SUBSTR(def_acc,6,5)) as account_type,SUBSTR(def_acc,11,7) as account_number, (select cat_id from category where cat_id = users.catogry) as category_id,(select cat_name from category where cat_id = users.catogry) as category_name from users where user_id = '" + int.Parse(idorname) + "'";
-                string query = "select SUBSTR(def_acc,3,11) as account_number, (select cat_id from category where cat_id = users.catogry) as category_id,(select cat_name from category where cat_id = users.catogry) as category_name ,(select user_name from users where user_log = '" + idorname + "' or user_mobile = '" + idorname + "' or  SUBSTR(users.def_acc,14,5) = '" + idorname + "') as user_name from users where user_log = '" + idorname + "' or user_mobile = '" + idorname + "' or  SUBSTR(users.def_acc,14,5) = '" + idorname + "'";
+                string name = "";
+                string query = "select username from agent where agent_code = '" + idorname + "'";
                 OracleCommand cmd = new OracleCommand(query, con);
                 con.Open();
                 using (IDataReader dataReader = cmd.ExecuteReader())
                 {
                     while (dataReader.Read())
                     {
-                        //usermodel.BranchCode = dataReader["branch_code"].ToString();
-                        //usermodel.Branch = dataReader["branch_name"].ToString();
-                        //usermodel.CurrencyCode = dataReader["currency_code"].ToString();
-                        //usermodel.Currency = dataReader["currency_name"].ToString();
-                        //usermodel.AccountTypecode = dataReader["account_type_code"].ToString();
-                        //usermodel.AccountType = dataReader["account_type"].ToString();
-                        usermodel.AccountNumber = dataReader["account_number"].ToString();
-                        usermodel.CategoryCode = dataReader["category_id"].ToString();
-                        usermodel.category = dataReader["category_name"].ToString();
-                        usermodel.CustomerName = dataReader["user_name"].ToString();
-                        usermodel.CustomerID = idorname;
+
+
+                        model.name = dataReader["username"].ToString();
+
                     }
                 }
-                return usermodel;
+                return model;
             }
-            //}
-            //else if (char.IsDigit(chararray[0]))
-            //{
-            //    using (OracleConnection con = new OracleConnection(conString))
-            //    {
-            //        //string query = "select (select branch_code from branchs where branch_code = SUBSTR(users.def_acc,3,3)) as branch_code, (select branch_name from branchs where branch_code = SUBSTR(users.def_acc,3,3)) as branch_name, (select curr_code from currency where curr_code =  SUBSTR(def_acc,11,3)) as currency_code, (select curr_name from currency where curr_code =  SUBSTR(def_acc,11,3)) as currency_name, SUBSTR(def_acc,6,5) as account_type_code,(select act_name from act_types where ACT_TYPE_CODE = SUBSTR(def_acc,6,5)) as account_type,SUBSTR(def_acc,11,7) as account_number, (select cat_id from category where cat_id = users.catogry) as category_id,(select cat_name from category where cat_id = users.catogry) as category_name from users where user_id = '" + int.Parse(idorname) + "'";
-            //        string query = "select (select branch_code from branchs where branch_code = SUBSTR(users.def_acc,3,3)) as branch_code, (select branch_name from branchs where branch_code = SUBSTR(users.def_acc,3,3)) as branch_name, (select curr_code from currency where curr_code =  SUBSTR(def_acc,21,2)) as currency_code, (select curr_name from currency where curr_code =  SUBSTR(def_acc,21,2)) as currency_name, SUBSTR(def_acc,6,6) as account_type_code,(select act_name from act_types where ACT_TYPE_CODE = SUBSTR(def_acc,6,6)) as account_type,SUBSTR(def_acc,12,7) as account_number, (select cat_id from category where cat_id = users.catogry) as category_id,(select cat_name from category where cat_id = users.catogry) as category_name,SUBSTR(def_acc,19,2) as subno, SUBSTR(def_acc,23,3) as subgl from users where user_id = '" + idorname + "'";
-            //        OracleCommand cmd = new OracleCommand(query, con);
-            //        con.Open();
-            //        using (IDataReader dataReader = cmd.ExecuteReader())
-            //        {
-            //            while (dataReader.Read())
-            //            {
-            //                usermodel.BranchCode = dataReader["branch_code"].ToString();
-            //                usermodel.Branch = dataReader["branch_name"].ToString();
-            //                usermodel.CurrencyCode = dataReader["currency_code"].ToString();
-            //                usermodel.Currency = dataReader["currency_name"].ToString();
-            //                usermodel.AccountTypecode = dataReader["account_type_code"].ToString();
-            //                usermodel.AccountType = dataReader["account_type"].ToString();
-            //                usermodel.AccountNumber = dataReader["account_number"].ToString();
-            //                usermodel.CategoryCode = dataReader["category_id"].ToString();
-            //                usermodel.category = dataReader["category_name"].ToString();
-            //                usermodel.SUBNO = dataReader["subno"].ToString();
-            //                usermodel.SUBGL = dataReader["subgl"].ToString();
-            //                usermodel.CustomerID = idorname;
-            //            }
-            //        }
-            //        return usermodel;
-            //    }
-            //}
-            //else
-            //{
-            //    using (OracleConnection con = new OracleConnection(conString))
-            //    {
-            //        //string query = "select (select branch_code from branchs where branch_code = SUBSTR(users.def_acc,3,3)) as branch_code, (select branch_name from branchs where branch_code = SUBSTR(users.def_acc,3,3)) as branch_name, (select curr_code from currency where curr_code =  SUBSTR(def_acc,11,3)) as currency_code, (select curr_name from currency where curr_code =  SUBSTR(def_acc,11,3)) as currency_name, SUBSTR(def_acc,6,5) as account_type_code,(select act_name from act_types where ACT_TYPE_CODE = SUBSTR(def_acc,6,5)) as account_type,SUBSTR(def_acc,11,7) as account_number, (select cat_id from category where cat_id = users.catogry) as category_id,(select cat_name from category where cat_id = users.catogry) as category_name from users where user_log = '" + idorname + "'";
-            //        string query = "select (select branch_code from branchs where branch_code = SUBSTR(users.def_acc,3,3)) as branch_code, (select branch_name from branchs where branch_code = SUBSTR(users.def_acc,3,3)) as branch_name, (select curr_code from currency where curr_code =  SUBSTR(def_acc,21,2)) as currency_code, (select curr_name from currency where curr_code =  SUBSTR(def_acc,21,2)) as currency_name, SUBSTR(def_acc,6,6) as account_type_code,(select act_name from act_types where ACT_TYPE_CODE = SUBSTR(def_acc,6,6)) as account_type,SUBSTR(def_acc,12,7) as account_number, (select cat_id from category where cat_id = users.catogry) as category_id,(select cat_name from category where cat_id = users.catogry) as category_name,SUBSTR(def_acc,19,2) as subno, SUBSTR(def_acc,23,3) as subgl from users where user_log = '" + idorname + "'";
-            //        OracleCommand cmd = new OracleCommand(query, con);
-            //        con.Open();
-            //        using (IDataReader dataReader = cmd.ExecuteReader())
-            //        {
-            //            while (dataReader.Read())
-            //            {
-            //                usermodel.BranchCode = dataReader["branch_code"].ToString();
-            //                usermodel.Branch = dataReader["branch_name"].ToString();
-            //                usermodel.CurrencyCode = dataReader["currency_code"].ToString();
-            //                usermodel.Currency = dataReader["currency_name"].ToString();
-            //                usermodel.AccountTypecode = dataReader["account_type_code"].ToString();
-            //                usermodel.AccountType = dataReader["account_type"].ToString();
-            //                usermodel.AccountNumber = dataReader["account_number"].ToString();
-            //                usermodel.CategoryCode = dataReader["category_id"].ToString();
-            //                usermodel.category = dataReader["category_name"].ToString();
-            //                usermodel.SUBNO = dataReader["subno"].ToString();
-            //                usermodel.SUBGL = dataReader["subgl"].ToString();
-            //                usermodel.CustomerID = idorname;
-            //            }
-            //        }
-            //        return usermodel;
-            //    }
-            //}
+
         }
 
         public List<SelectListItem> CPanel_GetGatgories()
@@ -6534,6 +9957,91 @@ namespace SIBCPanel.Context
 
         }
 
+        //internal string cpanel_addnewprofile(string profilename, string menuid, string parnetid)
+        //{
+        //    String lblconfirm = "System Error", profileid = null;
+        //    bool FLAG;
+        //    OracleCommand cmd;
+        //    OracleDataReader dr;
+        //    using (OracleConnection con = new OracleConnection(conString))
+        //    {
+        //        try
+        //        {
+        //            cmd = new OracleCommand("select * from cpanel_rolemaster where name='" + profilename + "'", con);
+        //            OracleCommand cmd2;
+        //            OracleCommand cmd_acc_lnk;
+
+        //            con.Open();
+        //            dr = cmd.ExecuteReader();
+        //            if (dr.Read())
+        //            {
+        //                profileid = dr[0].ToString();
+        //                FLAG = true;
+        //                lblconfirm = "These Account Already exist";
+
+        //            }
+        //            else
+        //            {
+
+        //                DateTime datetoday = DateTime.Now;
+        //                cmd = new OracleCommand("select max(to_number(nvl(roleid,0)))+1 from cpanel_rolemaster", con);
+
+        //                profileid = cmd.ExecuteScalar().ToString();
+
+        //                cmd_acc_lnk = new OracleCommand(" INSERT INTO cpanel_rolemaster (ROLEID,NAME,ACTIVE,INSERTED_DATE) VALUES ('"
+        //                                    + profileid + "','" + profilename + "','1','" + datetoday.ToString() + "' )", con);
+        //                cmd_acc_lnk.ExecuteNonQuery();
+        //                lblconfirm = "Account Added Successfully";
+        //                FLAG = true;
+
+        //            }
+
+        //            if (FLAG == true)
+        //            {
+
+        //                cmd = new OracleCommand("select  max(to_number(nvl(id,0)))+ 1 maxid from cpanel_rolemenumapping", con);
+
+        //                String id = cmd.ExecuteScalar().ToString();
+        //                cmd = new OracleCommand("select id,roleid,menuid,active from cpanel_rolemenumapping where  menuid='" + parnetid + "' and roleid='" + profileid + "'", con);
+        //                dr = cmd.ExecuteReader();
+        //                if (dr.Read())
+        //                {
+        //                    cmd_acc_lnk = new OracleCommand("INSERT INTO cpanel_rolemenumapping (ID,ROLEID,MENUID,ACTIVE)VALUES('"
+        //                       + id + "','" + profileid + "','" + menuid + "','1')", con);
+        //                    cmd_acc_lnk.ExecuteNonQuery();
+        //                    lblconfirm = "Account Added Successfully";
+
+        //                }
+        //                else
+        //                {
+        //                    cmd_acc_lnk = new OracleCommand("INSERT INTO cpanel_rolemenumapping (ID,ROLEID,MENUID,ACTIVE)VALUES('"
+        //                        + id + "','" + profileid + "','" + parnetid + "','1')", con);
+        //                    cmd_acc_lnk.ExecuteNonQuery();
+        //                    cmd_acc_lnk = new OracleCommand("INSERT INTO cpanel_rolemenumapping (ID,ROLEID,MENUID,ACTIVE)VALUES('"
+        //                       + Convert.ToInt32(id) + 1 + "','" + profileid + "','" + menuid + "','1')", con);
+        //                    cmd_acc_lnk.ExecuteNonQuery();
+        //                    lblconfirm = "Account Added Successfully";
+        //                }
+        //            }
+        //            else
+        //            {
+        //                lblconfirm = "These Account Already exist";
+        //            }
+        //            con.Close();
+
+
+
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            lblconfirm = "System Error";
+        //        }
+        //    }
+        //    return lblconfirm;
+
+        //}
+
+
         internal string cpanel_addnewprofile(string profilename, string menuid, string parnetid)
         {
             String lblconfirm = "System Error", profileid = null;
@@ -6559,41 +10067,41 @@ namespace SIBCPanel.Context
                     }
                     else
                     {
+
                         DateTime datetoday = DateTime.Now;
                         cmd = new OracleCommand("select max(to_number(nvl(roleid,0)))+1 from cpanel_rolemaster", con);
 
                         profileid = cmd.ExecuteScalar().ToString();
+
 
                         cmd_acc_lnk = new OracleCommand(" INSERT INTO cpanel_rolemaster (ROLEID,NAME,ACTIVE,INSERTED_DATE) VALUES ('"
                                             + profileid + "','" + profilename + "','1','" + datetoday.ToString() + "' )", con);
                         cmd_acc_lnk.ExecuteNonQuery();
                         lblconfirm = "Account Added Successfully";
                         FLAG = true;
+
                     }
 
                     if (FLAG == true)
                     {
 
-                        cmd = new OracleCommand("select   max(to_number(nvl(id,0)))+ 1 maxid from cpanel_rolemenumapping", con);
+                        cmd = new OracleCommand("select  max(to_number(nvl(id,0)))+ 1 maxid from cpanel_rolemenumapping", con);
 
                         String id = cmd.ExecuteScalar().ToString();
                         cmd = new OracleCommand("select id,roleid,menuid,active from cpanel_rolemenumapping where  menuid='" + parnetid + "' and roleid='" + profileid + "'", con);
                         dr = cmd.ExecuteReader();
                         if (dr.Read())
                         {
-                            cmd_acc_lnk = new OracleCommand("INSERT INTO cpanel_rolemenumapping (ID,ROLEID,MENUID,ACTIVE)VALUES('"
-                               + id + "','" + profileid + "','" + menuid + "','1')", con);
+                            cmd_acc_lnk = new OracleCommand("INSERT INTO cpanel_rolemenumapping (ID,ROLEID,MENUID,ACTIVE)VALUES('role_mapping_id_seq.nextval','" + profileid + "','" + menuid + "','1')", con);
                             cmd_acc_lnk.ExecuteNonQuery();
                             lblconfirm = "Account Added Successfully";
 
                         }
                         else
                         {
-                            cmd_acc_lnk = new OracleCommand("INSERT INTO cpanel_rolemenumapping (ID,ROLEID,MENUID,ACTIVE)VALUES('"
-                                + id + "','" + profileid + "','" + parnetid + "','1')", con);
+                            cmd_acc_lnk = new OracleCommand("INSERT INTO cpanel_rolemenumapping (ID,ROLEID,MENUID,ACTIVE)VALUES('role_mapping_id_seq.nextval','" + profileid + "','" + parnetid + "','1')", con);
                             cmd_acc_lnk.ExecuteNonQuery();
-                            cmd_acc_lnk = new OracleCommand("INSERT INTO cpanel_rolemenumapping (ID,ROLEID,MENUID,ACTIVE)VALUES('"
-                               + Convert.ToInt32(id) + 1 + "','" + profileid + "','" + menuid + "','1')", con);
+                            cmd_acc_lnk = new OracleCommand("INSERT INTO cpanel_rolemenumapping (ID,ROLEID,MENUID,ACTIVE)VALUES('role_mapping_id_seq.nextval','" + profileid + "','" + menuid + "','1')", con);
                             cmd_acc_lnk.ExecuteNonQuery();
                             lblconfirm = "Account Added Successfully";
                         }
@@ -6615,6 +10123,7 @@ namespace SIBCPanel.Context
             return lblconfirm;
 
         }
+
 
         public List<channel> Channels()
         {
@@ -6969,14 +10478,14 @@ namespace SIBCPanel.Context
                     con.Open();
                     using (OracleDataReader dr = cmd.ExecuteReader())
                     {
-                       String amount, accountFrom, accountTo, accountFromBranch, accountFromAccType, fromAcc_Info; 
+                        String amount, accountFrom, accountTo, accountFromBranch, accountFromAccType, fromAcc_Info;
                         while (dr.Read())
                         {
                             dynamic jsonRequesrt = JsonConvert.DeserializeObject(dr["tran_req"].ToString());
                             amount = jsonRequesrt["amount"];
                             accountFrom = jsonRequesrt["accountfrom"];
                             fromAcc_Info = getFromAccInfo(accountFrom);
-                           // accountFromBranch = getbranchnameenglish(accountFrom.Substring(2, 3));
+                            // accountFromBranch = getbranchnameenglish(accountFrom.Substring(2, 3));
                             //accountFromAccType = getaccounttype(accountFrom.Substring(5, 5));
                             //accountFromNew = "Branch:  " + accountFromBranch + " " + "  Account Type:  " + accountFromAccType;
                             accountTo = jsonRequesrt["accountto"];
@@ -6992,6 +10501,109 @@ namespace SIBCPanel.Context
                                 TranFullResp = dr["tran_resp"].ToString(),
                                 TranResult = dr["tran_resp_result"].ToString(),
                                 TranStatus = dr["TRAN_STATUS"].ToString(),
+
+                            });
+                        }
+                        con.Close();
+                    }
+                }
+            }
+
+            return items;
+        }
+
+
+
+
+        public List<Agent> GetAgentTransactionReport()
+        {
+            List<Agent> items = new List<Agent>();
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                string query = "select at.creation_date ,at.agent_id, a.username, at.account_from,  at.account_to ,b.bank_name,at.amount,at.TRANSACTION_REFERENCE_NN, decode(at.TRANSACTION_STATUS,'11','SS','00','NS') as status " +
+                               "  from agent_transactions at left outer join agent a on at.agent_id = a.agent_code left outer join banks b on at.bank_id = b.bankcode ";
+
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader dr = cmd.ExecuteReader())
+                    {
+
+                        while (dr.Read())
+                        {
+
+                            items.Add(new Agent
+                            {
+                                date = dr[0].ToString(),
+                                agent_code = dr[1].ToString(),
+                                agent_name = dr[2].ToString(),
+                                fromaccount = dr[3].ToString(),
+                                toaccount = dr[4].ToString(),
+                                bank_name = dr[5].ToString(),
+                                amount = dr[6].ToString(),
+                                tranreference = dr[7].ToString(),
+                                status = dr[8].ToString()
+
+
+                            }) ;
+                        }
+                        con.Close();
+                    }
+                }
+            }
+
+            return items;
+        }
+
+        public List<Agent> FilterGetAgentTransactionReport( string fromdate, string todate, string agent_code,string bank)
+        {
+            List<Agent> items = new List<Agent>();
+
+            String query1;
+            string sqladmin = "";
+            string sqldate = "";
+            string sqlagent = "";
+
+            if (bank != "All")
+                sqladmin = " and at.bank_id = '" + bank + "' ";
+
+            if (agent_code != "All")
+                sqlagent = " where at.agent_id = '" + agent_code + "' ";
+            // if (fromdate != "All" || fromdate != null || todate != "All" || todate != null)
+            if (fromdate != "" || todate != "")
+                sqldate = " and to_date(substr(at.CREATION_DATE,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr(at.CREATION_DATE,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') ";
+
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+
+                string query = "select at.creation_date ,at.agent_id, a.username, at.account_from,  at.account_to ,b.bank_name,at.amount,at.TRANSACTION_REFERENCE_NN, decode(at.TRANSACTION_STATUS,'11','SS','00','NS') as status " +
+                               "  from agent_transactions at left outer join agent a on at.agent_id = a.agent_code left outer join banks b on at.bank_id = b.bankcode  "+sqladmin+ " "+sqlagent+" "+sqldate+" ";
+
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader dr = cmd.ExecuteReader())
+                    {
+
+                        while (dr.Read())
+                        {
+
+                            items.Add(new Agent
+                            {
+                                date = dr[0].ToString(),
+                                agent_code = dr[1].ToString(),
+                                agent_name = dr[2].ToString(),
+                                fromaccount = dr[3].ToString(),
+                                toaccount = dr[4].ToString(),
+                                bank_name = dr[5].ToString(),
+                                amount = dr[6].ToString(),
+                                tranreference = dr[7].ToString(),
+                                status = dr[8].ToString()
+
 
                             });
                         }
@@ -7119,6 +10731,9 @@ namespace SIBCPanel.Context
                     con.Close();
                 }
             }
+
+
+
             //}
             //else if (char.IsDigit(chararray[0]))
             //{
@@ -7174,6 +10789,85 @@ namespace SIBCPanel.Context
             return items;
         }
 
+
+        public List<SelectListItem> GetGroupName()
+        {
+            List<SelectListItem> items = new List<SelectListItem>();
+            //char[] chararray = idorusername.ToCharArray();
+            //if (char.IsDigit(chararray[0]) && idorusername.Length == 12)
+            //{
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "select group_name  from agent_groups ";
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        if (sdr.HasRows)
+                        {
+
+                            items.Add(new SelectListItem
+                            {
+                                Text = "Select Group Name ",
+                                Value = "All",
+                            });
+                            while (sdr.Read())
+                            {
+                                items.Add(new SelectListItem
+                                {
+                                    Text = sdr["group_name"].ToString(),
+                                    Value = sdr["group_name"].ToString(),
+                                });
+                            }
+                        }
+                    }
+                    con.Close();
+                }
+            }
+            return items;
+        }
+
+
+        public List<SelectListItem> GetBanksName()
+        {
+            List<SelectListItem> items = new List<SelectListItem>();
+            //char[] chararray = idorusername.ToCharArray();
+            //if (char.IsDigit(chararray[0]) && idorusername.Length == 12)
+            //{
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "select bank_name  from banks  where status = '1' ";
+                using (OracleCommand cmd = new OracleCommand(query))
+                {
+                    cmd.Connection = con;
+                    con.Open();
+                    using (OracleDataReader sdr = cmd.ExecuteReader())
+                    {
+                        if (sdr.HasRows)
+                        {
+
+                            items.Add(new SelectListItem
+                            {
+                                Text = "Select Bank Name ",
+                                Value = "All",
+                            });
+                            while (sdr.Read())
+                            {
+                                items.Add(new SelectListItem
+                                {
+                                    Text = sdr["bank_name"].ToString(),
+                                    Value = sdr["bank_name"].ToString(),
+                                });
+                            }
+                        }
+                    }
+                    con.Close();
+                }
+            }
+            return items;
+        }
         public CustomerRegBankinfo GetUserRegistrationData(string idorname)
         {
             CustomerRegBankinfo usermodel = new CustomerRegBankinfo();
@@ -7268,6 +10962,76 @@ namespace SIBCPanel.Context
                 //}
             }
             return usermodel;
+        }
+
+
+        //public Agent GetAgentRegistrationData(int idorname)
+        //{
+        //    Agent usermodel = new Agent();
+        //    if (idorname != null)
+        //    {
+        //        //char[] chararray = idorname.ToCharArray();
+        //        //if (char.IsDigit(chararray[0]) && idorname.Length == 12)
+        //        //{
+        //        using (OracleConnection con = new OracleConnection(conString))
+        //        {
+        //            string query = "select full_name  from agent where id  = " + idorname + "";
+
+        //            OracleCommand cmd = new OracleCommand(query, con);
+        //            con.Open();
+        //            using (IDataReader dataReader = cmd.ExecuteReader())
+        //            {
+        //                while (dataReader.Read())
+        //                {
+
+        //                    usermodel.agent_name = dataReader["full_name"].ToString();
+
+        //                    //usermodel.CustomerName = dataReader["user_name"].ToString();
+        //                    //usermodel.CustomerID = idorname;
+        //                }
+        //            }
+        //            return usermodel;
+        //        }
+        //        //}
+
+        //    }
+        //    return usermodel;
+        //}
+
+        public Agent GetAgentRegistrationData(string groupname)
+        {
+            // List<Agent> items = new List<Agent>();
+            Agent model = new Agent();
+            if (groupname != null)
+            {
+
+                using (OracleConnection con = new OracleConnection(conString))
+                {
+                    string query = "select id,group_name,quantaty_tons ,decode(status,0,'Deactive',1,'Active')  as status  from agent_groups where group_name  ='" + groupname + "'";
+
+                    OracleCommand cmd = new OracleCommand(query, con);
+                    con.Open();
+                    using (IDataReader dr = cmd.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+
+                            //items.Add(new Agent
+                            //{
+                            model.id = int.Parse(dr[0].ToString());
+                            model.group = dr[1].ToString();
+                            model.quantity = dr[2].ToString();
+                            model.status = dr[3].ToString();
+
+                            //});
+                        }
+                    }
+
+                }
+
+
+            }
+            return model;
         }
 
         public CustomerTransferReportViewModel GetUserReportData(string idorname)
@@ -7385,13 +11149,197 @@ namespace SIBCPanel.Context
                         action.action = dataReader["ACTION"].ToString();
                         action.action_on_user = dataReader["ACTION_ON_USER"].ToString();
                         action.timedate = dataReader["TIMEDATE"].ToString();
-                        action.user_branch = dataReader["USER_BRANCH"].ToString();
+                        action.user_department = dataReader["USER_DEPARTMENT"].ToString();
 
                         actions.Add(action);
                     }
                 }
             }
             return actions;
+        }
+
+
+        public List<CustomerTransferReportViewModel> upcomingshare()
+        {
+            List<CustomerTransferReportViewModel> upcomingshareactions = new List<CustomerTransferReportViewModel>();
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "select  a.agent_code , a.username , g.group_name,g.quantaty_tons , s.schedule_date, s.period ,s.last_share_date  from agent a inner join agent_groups g on a.group_id = g.id left outer join schedule s on s.agent_group_id = g.id where  s.period <> '-'  and  to_date(s.last_share_date,'dd/mm/yyyy') >= to_date(sysdate, 'dd/mm/yyyy')";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                using (IDataReader dataReader = cmd.ExecuteReader())
+                {
+                    while (dataReader.Read())
+                    {
+
+
+                        upcomingshareactions.Add(new CustomerTransferReportViewModel
+                        {
+                            agent_code = dataReader[0].ToString(),
+                            name = dataReader[1].ToString(),
+                            agent_group = dataReader[2].ToString(),
+                            share = dataReader[3].ToString() + " Tons",
+                            schedule_date = dataReader[4].ToString(),
+                            Period = dataReader[5].ToString(),
+                            nextshare = dataReader[6].ToString(),
+
+                        });
+                    }
+                }
+            }
+            return upcomingshareactions;
+        }
+       
+
+
+        public List<CustomerTransferReportViewModel> upcomingshare( string fromdate, string todate , string group)
+        {
+            List<CustomerTransferReportViewModel> upcomingshareactions = new List<CustomerTransferReportViewModel>();
+
+            String query1;
+            string sqladmin = "";
+            string sqldate = "";
+            string sqlagent = "";
+
+            if (group != "All")
+                sqladmin = " and g.group_name = '" + group + "' ";
+
+            //if (agent_code != "All")
+            //    sqlagent = " where at.agent_id = '" + agent_code + "' ";
+            //// if (fromdate != "All" || fromdate != null || todate != "All" || todate != null)
+            if (fromdate != "" || todate != "")
+                sqldate = " and to_date(substr( s.last_share_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr( s.last_share_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') ";
+
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "select a.agent_code , a.username , g.group_name,g.quantaty_tons , s.schedule_date, s.period ,s.last_share_date  from agent a inner join agent_groups g on a.group_id = g.id left outer join schedule s on s.agent_group_id = g.id where s.period <> '-'   and  to_date(s.last_share_date,'dd/mm/yyyy')>= to_date(sysdate, 'dd/mm/yyyy') " + sqldate+" "+ sqladmin + "";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                using (IDataReader dataReader = cmd.ExecuteReader())
+                {
+                    while (dataReader.Read())
+                    {
+                        upcomingshareactions.Add(new CustomerTransferReportViewModel
+                        {
+                            agent_code = dataReader[0].ToString(),
+
+                            name = dataReader[1].ToString(),
+                            agent_group = dataReader[2].ToString(),
+                            share = dataReader[3].ToString() + " Tons",
+                            schedule_date = dataReader[4].ToString(),
+                            Period = dataReader[5].ToString(),
+                            nextshare = dataReader[6].ToString(),
+                        });
+                    }
+                }
+            }
+            return upcomingshareactions;
+        }
+
+        public List<CustomerTransferReportViewModel> upcomingsharenonasign()
+        {
+            List<CustomerTransferReportViewModel> upcomingshareactions = new List<CustomerTransferReportViewModel>();
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+               // string query = "select a.agent_code , a.username , g.group_name,g.quantaty_tons , s.schedule_date, s.period from agent a inner join agent_groups g on a.group_id = g.id left outer join schedule s on s.agent_group_id = g.id  where  s.period = 'Not Assign' and to_date(s.last_share_date,'dd/mm/yyyy')>= to_date(sysdate, 'dd/mm/yyyy') "; // and to_date(s.last_share_date,'dd/mm/yyyy')>= sysdate 
+                string query = "select a.agent_code , a.username , g.group_name,g.quantaty_tons , s.schedule_date, s.period from agent a inner join agent_groups g on a.group_id = g.id left outer join schedule s on s.agent_group_id = g.id  where  s.period = '-' and to_date(s.last_share_date,'dd/mm/yyyy')>= to_date(sysdate, 'dd/mm/yyyy') "; // and to_date(s.last_share_date,'dd/mm/yyyy')>= sysdate 
+
+
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                using (IDataReader dataReader = cmd.ExecuteReader())
+                {
+                    while (dataReader.Read())
+                    {
+                        upcomingshareactions.Add(new CustomerTransferReportViewModel
+                        {
+                            agent_code = dataReader[0].ToString(),
+
+                            name = dataReader[1].ToString(),
+                            agent_group = dataReader[2].ToString(),
+                            share = dataReader[3].ToString(),
+                            schedule_date = dataReader[4].ToString(),
+                            Period = dataReader[5].ToString(),
+                        });
+                    }
+                }
+            }
+            return upcomingshareactions;
+        }
+
+        public List<CustomerTransferReportViewModel> AddShare()
+        {
+            List<CustomerTransferReportViewModel> upcomingAddShare= new List<CustomerTransferReportViewModel>();
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "select id,name,agent_group,share_type,period,nextshare from temp"; 
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                using (IDataReader dataReader = cmd.ExecuteReader())
+                {
+                    while (dataReader.Read())
+                    {
+                        upcomingAddShare.Add(new CustomerTransferReportViewModel
+                        {
+                            agent_code = dataReader[0].ToString(),
+
+                            name = dataReader[1].ToString(),
+                            agent_group = dataReader[2].ToString(),
+                            share = dataReader[3].ToString() ,
+                            Period = dataReader[4].ToString(),
+                            nextshare = dataReader[5].ToString(),
+                        });
+                    }
+                }
+            }
+            return upcomingAddShare;
+        }
+        public List<CustomerTransferReportViewModel> upcomingsharenonasign(string fromdate, string todate, string group)
+        {
+            List<CustomerTransferReportViewModel> upcomingshareactions = new List<CustomerTransferReportViewModel>();
+
+            String query1;
+            string sqladmin = "";
+            string sqldate = "";
+            string sqlagent = "";
+
+            if (group != "All")
+                sqladmin = " and g.group_name = '" + group + "' ";
+
+            //if (agent_code != "All")
+            //    sqlagent = " where at.agent_id = '" + agent_code + "' ";
+            //// if (fromdate != "All" || fromdate != null || todate != "All" || todate != null)
+            if (fromdate != "" || todate != "")
+                sqldate = " and to_date(substr( s.last_share_date,0,9),'dd-mon-yy') >= to_date('" + fromdate + "','yyyy-mm-dd') and to_date(substr( s.last_share_date,0,9),'dd-mon-yy') <= to_date('" + todate + "','yyyy-mm-dd') ";
+
+
+            using (OracleConnection con = new OracleConnection(conString))
+            {
+                string query = "select a.agent_code , a.username , g.group_name,g.quantaty_tons , s.schedule_date, s.period ,s.last_share_date from agent a inner join agent_groups g on a.group_id = g.id left outer join schedule s on s.agent_group_id = g.id where s.period = '-'  and  to_date(s.last_share_date,'dd/mm/yyyy')>= to_date(sysdate, 'dd/mm/yyyy')  " + sqldate + " " + sqladmin + "";
+                OracleCommand cmd = new OracleCommand(query, con);
+                con.Open();
+                using (IDataReader dataReader = cmd.ExecuteReader())
+                {
+                    while (dataReader.Read())
+                    {
+                        upcomingshareactions.Add(new CustomerTransferReportViewModel
+                        {
+                            agent_code = dataReader[0].ToString(),
+
+                            name = dataReader[1].ToString(),
+                            agent_group = dataReader[2].ToString(),
+                            share = dataReader[3].ToString(),
+                            schedule_date = dataReader[4].ToString(),
+                            Period = dataReader[5].ToString(),
+                        });
+                    }
+                }
+            }
+            return upcomingshareactions;
         }
 
         //-----------------------------------getTransactions---------------------
@@ -7631,7 +11579,7 @@ namespace SIBCPanel.Context
             UserDetailsModel usermodel = new UserDetailsModel();
             using (OracleConnection con = new OracleConnection(conString))
             {
-                string query = "select * from users where user_log = '" + IdOrName + "'";
+                string query = "select * from security_master where  user_log = '" + IdOrName + "' or user_name = '" + IdOrName + "' ";
                 OracleCommand cmd = new OracleCommand(query, con);
                 con.Open();
                 using (IDataReader dataReader = cmd.ExecuteReader())
@@ -7641,25 +11589,25 @@ namespace SIBCPanel.Context
                         usermodel.user_id = int.Parse(dataReader["user_id"].ToString());
                         usermodel.user_name = dataReader["user_name"].ToString();
                         usermodel.user_log = dataReader["user_log"].ToString();
-                        usermodel.user_email = dataReader["user_email"].ToString();
-                        usermodel.user_mobile = dataReader["user_mobile"].ToString();
-                        usermodel.user_fax = dataReader["user_fax"].ToString();
-                        usermodel.user_address = dataReader["user_adrs"].ToString();
-                        usermodel.user_status = dataReader["user_status"].ToString();
-                        usermodel.defult_account = dataReader["def_acc"].ToString();
-                        usermodel.last_login = dataReader["last_login"].ToString();
-                        usermodel.last_login_ip = dataReader["last_log_ip"].ToString();
-                        usermodel.faild_login = int.Parse(dataReader["faild_logins"].ToString());
-                        usermodel.first_login = dataReader["first_login"].ToString();
-                        usermodel.category = int.Parse(dataReader["catogry"].ToString());
-                        usermodel.user_transfer = dataReader["user_transfer"].ToString();
+                        //usermodel.user_pass = dataReader["user_pas"].ToString();
+                        // usermodel.user_mobile = dataReader["user_mobile"].ToString();
                         usermodel.role_id = int.Parse(dataReader["roleid"].ToString());
-                        usermodel.account = dataReader["account"].ToString();
-                        usermodel.active = dataReader["active"].ToString();
-                        usermodel.last_unssessful_login = dataReader["last_unsuccess_login"].ToString();
-                        usermodel.company_name = dataReader["company_name"].ToString();
-                        usermodel.user_custid = dataReader["user_custid"].ToString();
-                        usermodel.login_status = dataReader["login_status"].ToString();
+                        //usermodel.user_address = dataReader["user_adrs"].ToString();
+                        usermodel.user_status = dataReader["user_stat"].ToString();
+                        //usermodel.defult_account = dataReader["def_acc"].ToString();
+                        //usermodel.last_login = dataReader["last_login"].ToString();
+                        //usermodel.last_login_ip = dataReader["last_log_ip"].ToString();
+                        usermodel.user_department = dataReader["user_department"].ToString();
+                        //usermodel.first_login = dataReader["first_login"].ToString();
+                        //usermodel.category = int.Parse(dataReader["catogry"].ToString());
+                        //usermodel.user_transfer = dataReader["user_transfer"].ToString();
+                        //usermodel.role_id = int.Parse(dataReader["roleid"].ToString());
+                        //usermodel.account = dataReader["account"].ToString();
+                        //usermodel.active = dataReader["active"].ToString();
+                        //usermodel.last_unssessful_login = dataReader["last_unsuccess_login"].ToString();
+                        //usermodel.company_name = dataReader["company_name"].ToString();
+                        //usermodel.user_custid = dataReader["user_custid"].ToString();
+                        //usermodel.login_status = dataReader["login_status"].ToString();
                     }
                 }
                 return usermodel;

@@ -8,9 +8,9 @@ namespace SFBCPanel.Models
 {
     public class CustomerAuthorization
     {
-        [Display(Name = "Customer Name")]
+        [Display(Name = "Agent Name")]
         public String Customername { get; set; }
-        [Display(Name = "Customer Account")]
+        [Display(Name = "Agent Code")]
         public String Customeraccount { get; set; }
           [Display(Name = "Customer ID")]
         public String CustomerID { get; set; }

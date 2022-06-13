@@ -1,0 +1,226 @@
+﻿
+
+@model  SFBCPanel.Models.Agent
+@using SFBCPanel.Models;
+
+@{
+    ViewBag.Title = "Create Agent Account";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    List<Agent> CreateAgentsAccount = Model.agentsAcc;
+
+}
+
+<header>
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+    <style>
+
+        * {
+            overflow-y: visible
+        }
+
+        td {
+            font-size: small !important;
+        }
+    </style>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+        });
+    </script>
+</header>
+
+<section class="content">
+    <div class="row">
+        `
+        <div class="col-md-12">
+            <div class="box box-info">
+                <h3>Agent  Registeration</h3><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Banks  Registeration / Create Agents Account
+                </ol>
+                @if (ViewBag.SuccessMessage != null)
+                {
+                    <div class="alert alert-success" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Success!</strong> @ViewBag.SuccessMessage
+                    </div>
+                }
+
+                <div class="box-body">
+                    @using (Html.BeginForm(new { id = "form" }))
+                    {
+                        <div class="col-lg-12 col-md-12 col-sm-12">
+                            <div class="form-group">
+
+
+
+
+                                @Html.LabelFor(model => model.bank_name, new { @class = "control-label col-md-1" })
+                                <div class="col-md-4">
+                                    @Html.DropDownListFor(model => model.bank_name, Model.bankname, new { @class = "form-control ", @placeholder = "Select Bank Name", @id = "agentname" })
+                                </div>
+                                @Html.LabelFor(model => model.agent_name, new { @class = "control-label col-md-1" })
+                                <div class="col-md-4">
+                                    @Html.DropDownListFor(model => model.agent_name, Model.agentsName, new { @class = "form-control ", @placeholder = "Select Agent Name", @id = "agentname" })
+                                </div>
+                                <br />
+                                <br />
+                                <br />
+                                <br />
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.account, new { @class = "control-label col-md-1" })
+                                    <div class="col-md-4">
+                                        @Html.TextBoxFor(model => model.account, new { @class = "form-control ", @placeholder = "select bank account ", @id = "byaccount" })
+                                    </div>
+                                    @Html.LabelFor(model => model.card, new { @class = "control-label col-md-1" })
+                                    <div class="col-md-4">
+                                        @Html.TextBoxFor(model => model.card, new { @class = "form-control ", @placeholder = "select bank card", @id = "bycard" })
+                                        @*@Html.TextBoxFor(model => model.delegator, new { @class = "form-control ", @placeholder = "Only for Corporates", @id = "delegator", @disabled = "disabled" })*@
+                                    </div>
+                                </div>
+                                <br />
+                                <br />
+                                <br />
+
+
+                                <div class="form-group">
+
+                                    <div class="col-xs-57 col-xs-offset-5">
+                                        <input type="submit" onclick="submitanddisable()" value="Submit" class="btn btn-lg btn-flat btn-block" style="color:white;font-size:small" />
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="box-body">
+                                <div class="col-lg-12 col-md-16 col-sm-12">
+                                    <table id="example" class="display nowrap" style="font-size:small">
+                                        <thead>
+                                            <tr>
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.id)
+                                                </th>
+                                                @*<th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.create_by)
+                                                </th>*@
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.create_date)
+                                                </th>
+
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.agent_name)
+                                                    </th>
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.bank_name)
+                                                </th>
+
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.account)
+                                                </th>
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.card)
+                                                </th>
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.status)
+                                                </th>
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.action)
+                                                </th>
+
+
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tablebody">
+                                            @foreach (var transaction in CreateAgentsAccount)
+                                            {
+                                                <tr>
+
+                                                    <td style="font-size:small">
+                                                        @transaction.id
+                                                    </td>
+                                                    @*<td style="font-size:small">
+                                                        @transaction.create_by
+                                                    </td>*@
+                                                    <td style="font-size:small">
+                                                        @transaction.create_date
+                                                    </td>
+                                                    <td style="font-size:small">
+                                                         @transaction.agent_name
+                                                        </td>
+                                                    <td style="font-size:small">
+                                                        @transaction.bank_name
+                                                    </td>
+                                                   
+                                                    <td style="font-size:small">
+                                                        @transaction.account
+                                                    </td>
+                                                    <td style="font-size:small">
+                                                        @transaction.card
+                                                    </td>
+                                                    <td style="font-size:small">
+                                                        @transaction.status
+                                                    </td>
+                                                    <td style="font-size:small">
+                                                        @Html.ActionLink("Activate", "ActivateAgentAcc", new { id = @transaction.id }, new { @style = "color:black;" }) |
+                                                        @Html.ActionLink("Deactivate", "DeactivateAgentAcc", new { id = @transaction.id }, new { @style = "color:black;" }) |
+                                                        @Html.ActionLink("Delete", "DeleteAgentAcc", new { id = @transaction.id }, new { @style = "color:black;" })
+
+                                                    </td>
+
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <br />
+                        <br />
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--<div class="form-group" style="margin-bottom : 5%">
+        <div class="col-md-12 col-md-offset-5">-->
+    @*<button onclick="buttonClick();">Next</button>*@
+    <!--<input type="button" id="filteraccount" onclick="increment()" value="Next" style="background-color:#008B3B" class="btn btn-block btn-flat" />
+            <input type="button" id="filteraccount" onclick="decrement()" value="Back" style="background-color:#008B3B" class="btn btn-block btn-flat" />
+
+        </div>
+    </div>-->
+    @*@using (Html.BeginForm("savePDF", "Agent", new { id = "form" }))
+        {
+            <div class="form-group">
+                <div class="col-md-12 col-md-offset-5">
+                    <input type="submit" onclick="submitanddisable()" value="Print" class="btn btn-lg btn-block btn-flat" style="color:white;font-size:small" />
+                </div>
+            </div>
+        }*@
+    <br />
+    <br />
+    <br />
+    <br />
+
+</section>
+
+
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <script>
+        window.setTimeout(function () {
+            $(".alert").fadeTo(500, 0).slideUp(500, function () {
+                $(this).remove();
+            });
+        }, 4000);
+    </script>
+}
+
+@*<script src="~/Scripts/credit-api.js"></script>*@
+
+@*<script src="~/Scripts/create-agent.js"></script>*@

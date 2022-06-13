@@ -1,5 +1,9 @@
 ﻿@model IEnumerable<SFBCPanel.Models.profilelist>
 
+@{
+    ViewBag.Title = "Group Managment";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
 <header>
     @*<script src="~/Content/jquery-1.11.3.min.js"></script>*@
     <script src="~/Content/jquery.dataTables.js"></script>
@@ -13,83 +17,105 @@
 
 <section class="content">
     <div class="row">
-        <div class="col-md-auto ">
+        <section class="col-md-12 connectedSortable">
             <!-- TABLE: LATEST Transactions -->
             <div class="box box-info">
-                <h2>Customers Profile Informations</h2><br />
-                <ol class="breadcrumb" style="font-size:medium">
-                    All Profiles
+                <h2>Group Managment</h2><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Agent Group /  All Agent information
                 </ol>
-                <div class="box-body col-md-10 col-md-offset-1">
-                    <div class="table-responsive">
-                        <table id="example1" class="display nowrap">
-                            <thead>
-                                <tr>
-                                    <th style="font-size:small">
-                                        @Html.DisplayNameFor(model => model.role_id)
-                                    </th>
-                                    <th style="font-size:small">
-                                        @Html.DisplayNameFor(model => model.name)
-                                    </th>
-                                    <th style="font-size:small">
-                                        @Html.DisplayNameFor(model => model.users_count)
-                                    </th>
-                                    <th style="font-size:small">
-                                        @Html.DisplayNameFor(model => model.inserted_date)
-                                    </th>
-                                    <th style="font-size:small">
-                                        Action
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var item in Model)//.OrderBy(item => item.user_id)
-                                {
-                                    <tr>
-                                        <td style="font-size:small" class="col-md-1">
-                                            @Html.DisplayFor(modelItem => item.role_id)
-                                        </td>
-                                        <td style="font-size:small" class="col-md-3">
-                                            @Html.DisplayFor(modelItem => item.name)
-                                        </td>
-                                        <td style="font-size:small" class="col-md-3">
-                                            @Html.DisplayFor(modelItem => item.inserted_date)
-                                        </td>
-                                        <td style="font-size:small" class="col-md-3">
-                                            @Html.DisplayFor(modelItem => item.users_count)
-                                        </td>
-                                        <td class="col-md-2">
-                                            <table>
-                                                <tr>
-                                                    <td class="col-md-2"> @Html.ActionLink("Manage Limits", "managelimits", new { roleid = item.role_id }, new { @class = "btn btn-block btn-flat" ,@style="background-color:#fdc654" })</td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
+                @if (ViewBag.SuccessMessage != null)
+                {
+                    <div class="alert alert-success" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Success!</strong> @ViewBag.SuccessMessage
                     </div>
-                    <div class="box-footer">
-                        <section class="row">
-                            <div class="col-md-8">
+                }
+                @if (ViewBag.FailedMessage != null)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Failed!</strong> @ViewBag.FailedMessage
+                    </div>
+                }
 
-                                @using (Html.BeginForm("NewProfile", "Profile", FormMethod.Get))
-                                {
-                                    <div class="form-group">
-                                        <div class="col-xs-4 col-xs-offset-7">
-                                            <input type="submit" value="Create New Profile" class="btn btn-success btn-block btn-flat" />
-                                        </div>
-                                    </div>
-                                }
-                            </div>
-                        </section>
-                    </div>
-                </div>
+                <br />
+                <br />
             </div>
-        </div>
+            <div class="box-body col-md-12 col-md-12">
+                <div class="table-responsive">
+                    <table id="example1" class="display nowrap">
+                        <thead>
+                            <tr>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.group_id)
+                                </th>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.name)
+                                </th>
+
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.inserted_date)
+                                </th>
+                                <th style="font-size:small">
+                                    @Html.DisplayNameFor(model => model.agents_count)
+                                </th>
+                                <th style="font-size:small">
+                                    Action
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)//.OrderBy(item => item.user_id)
+                            {
+                                <tr>
+                                    <td style="font-size:small" class="col-md-2">
+                                        @Html.DisplayFor(modelItem => item.group_id)
+                                    </td>
+                                    <td style="font-size:small" class="col-md-2">
+                                        @Html.DisplayFor(modelItem => item.name)
+                                    </td>
+                                    <td style="font-size:small" class="col-md-3">
+                                        @Html.DisplayFor(modelItem => item.inserted_date)
+                                    </td>
+                                    <td style="font-size:small" class="col-md-2">
+                                        @Html.DisplayFor(modelItem => item.agents_count)
+                                    </td>
+                                    <td class="col-md-2">
+                                        <table>
+                                            <tr>
+                                                <td class="col-md-2"> @Html.ActionLink("Details", "managelimits", new { groupid = item.group_id }, new { @class = "btn btn-block btn-flat" })</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @*<div class="box-footer">
+                    <section class="row">
+                        <div class="col-md-8">
+
+                            @using (Html.BeginForm("NewProfile", "Profile", FormMethod.Get))
+                            {
+                                <div class="form-group">
+                                    <div class="col-xs-4 col-xs-offset-7">
+                                        <input type="submit" value="Create New Profile" class="btn btn-success btn-block btn-flat" />
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                </div>*@
+            </div>
+        </section>
     </div>
+    @*</div>*@
+
+    <!--<-->@*/div>*@
 </section>
+
 
 <script>
     var alert = $('.alert');

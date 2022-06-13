@@ -1,0 +1,172 @@
+﻿
+@model SFBCPanel.Models.Banks
+
+@using SFBCPanel.Models;
+@{
+    ViewBag.Title = "BankCard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    List<Banks> BankCard = Session["BankCard"] as List<Banks>;
+}
+<header>
+    @*<script src="~/Content/jquery-1.11.3.min.js"></script>*@
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+        });
+    </script>
+</header>
+<section class="content">
+    <div class="row">
+        <!-- Left col -->
+        @*<section class="col-md-12 connectedSortable">*@
+        <!-- Own Transfer -->
+        <div class="col-md-12">
+            <div class="box box-info">
+                <h3>Bank Configration</h3><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Bank Registeration /Bank Card
+                </ol>
+                @if (ViewBag.SuccessMessage != null)
+                {
+                    <div class="alert alert-success" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Success!</strong> @ViewBag.SuccessMessage
+                    </div>
+                }
+
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-10">
+                            @using (Html.BeginForm(new { id = "form" }))
+                            {
+                                @Html.AntiForgeryToken()
+
+                                <div class="form-horizontal">
+                                    @Html.ValidationSummary(true)
+
+
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.card, new { @class = "control-label col-md-2" })
+                                        <div class="col-md-4">
+                                            @Html.TextBoxFor(model => model.card, new { @class = "form-control ", @placeholder = " Select bank card" })
+                                            @Html.ValidationMessageFor(model => model.account)
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.bank_code, new { @class = "control-label col-md-2" })
+                                        <div class="col-md-3">
+                                            @Html.TextBoxFor(model => model.bank_code, new { @class = "form-control ", @placeholder = "Select bank code" })
+                                            @Html.ValidationMessageFor(model => model.bank_code)
+                                        </div>
+                                    </div>
+                                    <br />
+                                    <div class="form-group">
+
+                                        <div class="col-xs-57 col-xs-offset-5">
+                                            <input type="submit" onclick="submitanddisable()" value="Submit" class="btn btn-lg btn-flat btn-block" style="color:white;font-size:small" />
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <div class="box-body" style="margin-left:6%">
+                                    <div class="col-lg-16 col-md-18 col-sm-16">
+                                        <table id="example" class="display nowrap" style="font-size:small">
+                                            <thead>
+                                                <tr>
+                                                    <th style="font-size:small">
+                                                        @Html.DisplayNameFor(model => model.id)
+                                                    </th>
+                                                    <th style="font-size:small">
+                                                        @Html.DisplayNameFor(model => model.bank_code)
+                                                    </th>
+                                                    <th style="font-size:small">
+                                                        @Html.DisplayNameFor(model => model.card)
+                                                    </th>
+
+                                                    <th style="font-size:small">
+                                                        @Html.DisplayNameFor(model => model.status)
+                                                    </th>
+
+                                                    <th style="font-size:small">
+                                                        @Html.DisplayNameFor(model => model.action)
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var transaction in BankCard)
+                                                {
+                                                <tr>
+                                                    <td style="font-size:small">
+
+                                                        @transaction.id
+                                                    </td>
+                                                    <td style="font-size:small">
+                                                        @transaction.bank_code
+                                                    </td>
+                                                    <td style="font-size:small">
+                                                        @transaction.card
+                                                    </td>
+
+                                                    <td style="font-size:small">
+                                                        @transaction.status
+                                                    </td>
+
+                                                    <td style="font-size:small">
+                                                        @Html.ActionLink("Activate", "ActivateCardBank", new { id = @transaction.id }, new { @style = "color:black;" }) |
+                                                        @Html.ActionLink("Deactivate", "DeactivateCardBank", new { id = @transaction.id }, new { @style = "color:black;" }) |
+                                                        @Html.ActionLink("Delete", "DeleteCardBank", new { id = @transaction.id }, new { @style = "color:black;" })
+                                                    </td>
+                                                </tr>
+                                                }
+
+
+                                            </tbody>
+                                        </table>
+
+                                    </div>
+                                    <br />
+                                    @*<div class="box-footer">
+                                        <section class="row">
+                                            <div class="col-md-8" style="display:inline-block">
+
+                                                @using (Html.BeginForm("CreatePdf", "Banks", new { id = "form" }))
+                                                {
+                                                    <div class="form-group">
+                                                        <div class="col-xs-57 col-xs-offset-8">
+                                                            <input type="submit" onclick="submitanddisable()" value="Print" class="btn btn-lg btn-block btn-flat" style="color:white;font-size:small" />
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </section>
+                                    </div>*@
+                                </div>
+                            }
+                            @*<div class="form-group col-md-offset-2">
+                                @Html.ActionLink("Back to List", "BankProfile", new { @class = "btn btn-lg btn-primary" })
+                            </div>*@
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+    
+@*</section>*@
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <script>
+        window.setTimeout(function () {
+            $(".alert").fadeTo(500, 0).slideUp(500, function () {
+                $(this).remove();
+            });
+        }, 4000);
+    </script>
+}
+

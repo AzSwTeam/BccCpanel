@@ -45,6 +45,9 @@ namespace SFBCPanel.Models
         [Display(Name = "Category")]
         public String category { get; set; }
 
+        [Display(Name = "Message")]
+        public string message { get; set; }
+
     }
 
     //public class profilesparameter

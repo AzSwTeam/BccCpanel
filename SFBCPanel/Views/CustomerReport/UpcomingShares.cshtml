@@ -1,0 +1,435 @@
+﻿
+@model  SFBCPanel.Models.Custreport
+@using SFBCPanel.Models;
+
+@{
+    ViewBag.Title = "UpcomingShares";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    List<CustomerTransferReportViewModel> upcommingshare = Session["upcommingshares"] as List<CustomerTransferReportViewModel>;
+    List<CustomerTransferReportViewModel> upcommingsharenonasign = Session["upcommingsharesnonasign"] as List<CustomerTransferReportViewModel>;
+    List<CustomerTransferReportViewModel> addupcommingshare = Session["addupcommingshare"] as List<CustomerTransferReportViewModel>;
+
+}
+
+<header>
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+    <style>
+
+        * {
+            overflow-y: visible
+        }
+
+        td {
+            font-size: small !important;
+        }
+    </style>
+
+    
+</header>
+
+
+
+<header>
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+    <style>
+
+        * {
+            overflow-y: visible;
+        }
+
+        td {
+            font-size: small !important;
+        }
+    </style>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+            var table2 = $('#example2').DataTable();
+            var table3 = $('#example3').DataTable();
+        });
+    </script>
+</header>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <h2>Up Coming Shares</h2><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Up Coming Shares
+                </ol>
+
+                @if (ViewBag.SuccessMessage != null)
+                {
+                    <div class="alert alert-success" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Success!</strong> @ViewBag.SuccessMessage
+                    </div>
+                }
+                <div class="box-body">
+                    @using (Html.BeginForm(new { id = "form" }))
+                    {
+                        <div class="col-lg-12 col-md-11 col-sm-11">
+                            <div class="form-group">
+                                <label class="control-label col-md-1" style="margin-top:0.5%">from date</label>
+                                <div class="col-md-4">
+                                    <input class="form-control" type="date" name="fromdate" id="fromdate1">
+                                </div>
+                                <label class="control-label col-md-2" style="margin-top:0.5%">to date</label>
+                                <div class="col-md-4">
+                                    <input class="form-control" type="date" name="todate" id="todate1">
+                                </div>
+                                <br /><br />
+                                <br /><br />
+                                <label class="control-label col-md-1" style="margin-top:0.5%">Group</label>
+                                <div class="col-md-4">
+                                    @Html.DropDownListFor(model => model.group, Model.transactions_names, new { @class = "form-control ", @placeholder = "Group Name..", @id = "group" })
+                                </div>
+                                @*<br />
+
+                        <br />
+                        <br />
+                        <br />*@
+                                <div class="col-md-4 col-xs-offset-5">
+                                    <input type="submit" onclick="submitanddisable()" value="Filter" class="btn btn-lg btn-flat btn-block" style="color:white;font-size:small" />
+                                </div>
+                                <br /><br />
+
+
+                                <table id="example" class="display nowrap" style="font-size:small">
+                                    <thead>
+                                        <tr>
+
+                                            <th style="font-size:small">
+                                                @Html.DisplayNameFor(model => model.agent_code)
+                                            </th>
+                                            <th style="font-size:small">
+                                                @Html.DisplayNameFor(model => model.name)
+                                            </th>
+
+                                            <th style="font-size:small">
+                                                @Html.DisplayNameFor(model => model.agent_group)
+                                            </th>
+                                            <th style="font-size:small">
+                                                @Html.DisplayNameFor(model => model.share)
+                                            </th>
+
+                                            <th style="font-size:small">
+                                                @Html.DisplayNameFor(model => model.schedule_date)
+                                            </th>
+                                            <th style="font-size:small">
+                                                @Html.DisplayNameFor(model => model.Period)
+                                            </th>
+
+                                            <th style="font-size:small">
+                                                @Html.DisplayNameFor(model => model.next_share)
+                                            </th>
+                                            <th style="font-size:small">
+                                                @Html.DisplayNameFor(model => model.action)
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tablebody">
+                                        @foreach (var transaction in upcommingshare)
+                                        {
+                                            <tr>
+                                                <td style="font-size:small">
+                                                    @transaction.agent_code
+                                                </td>
+                                                <td style="font-size:small">
+                                                    @transaction.name
+                                                </td>
+                                                <td style="font-size:small">
+                                                    @transaction.agent_group
+                                                </td>
+                                                <td style="font-size:small">
+                                                    @transaction.share
+                                                </td>
+                                                <td style="font-size:small">
+                                                    @transaction.schedule_date
+                                                </td>
+                                                <td style="font-size:small">
+                                                    @transaction.Period
+                                                </td>
+                                                <td style="font-size:small">
+                                                    @transaction.nextshare
+                                                </td>
+
+
+
+                                                <td style="font-size:small">
+                                                    @Html.ActionLink("Add", "Add", new
+                                                    {
+                                                        id = transaction.agent_code,
+                                                        name = transaction.name,
+                                                    group = transaction.agent_group,
+                                                    share = transaction.share,
+                                                    period = transaction.Period,
+                                                    nextshare = transaction.nextshare,
+
+                                                }, new { @style = "color:black;" }) @*|
+                                            @Html.ActionLink("Delete", "Delete", new { id = transaction.agent_code }, new { @style = "color:black;" })*@
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                    </tbody>
+
+                                </table>
+                                <br />
+                                <br />
+                            </div>
+
+                            @*}*@
+                            <br />
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <br />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Extra Shares
+                </ol>
+                <div class="box-body">
+                    @using (Html.BeginForm(new { id = "form" }))
+                    {
+                        <div class="col-lg-12 col-md-12 col-sm-12">
+
+                            <table id="example2" class="display nowrap" style="font-size:small">
+                                <thead>
+                                    <tr>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.agent_code)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.name)
+                                        </th>
+
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.agent_group)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.share)
+                                        </th>
+
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.schedule_date)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.Period)
+                                        </th>
+
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.last_share)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.action)
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablebody2">
+                                    @foreach (var transaction in upcommingsharenonasign)
+                                    {
+                                        <tr>
+                                            <td style="font-size:small">
+                                                @transaction.agent_code
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.name
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.agent_group
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.share
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.schedule_date
+                                            </td>
+
+                                            <td style="font-size:small">
+                                                @transaction.Period
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.schedule_date
+                                            </td>
+
+
+                                            @if (transaction.Period.ToString() == "Not Assign")
+                                            {
+                                                <td style="font-size:small">
+                                                    -
+                                                </td>
+                                            }
+                                            <td style="font-size:small">
+                                                @Html.ActionLink("Add", "Add", new
+                                                {
+                                                    id = transaction.agent_code,
+                                               name = transaction.name,
+                                               group = transaction.agent_group,
+                                               share = transaction.share,
+                                               period = transaction.Period,
+                                               nextshare = transaction.nextshare,
+                                            }, new { @style = "color:black;" })@*|
+                                    @Html.ActionLink("Delete", "Delete", new { id = transaction.agent_code }, new { @style = "color:black;" })*@
+                                        </td>
+
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                            <br />
+                            <br />
+                        </div>
+                        @*<div class="col-md-12 col-md-offset-5">
+                            <input class="btn btn-md" id="filtercard" onclick=" filteration()" type="button" style="color:white;font-size:small" value="Submit" />
+                        </div>*@
+
+                        <div class="col-md-4 col-xs-offset-5">
+                            <input type="submit" onclick="submitanddisable()" formaction="@Url.Action("UpdateAddShare","CustomerReport")"  value="Submit" class="btn btn-lg btn-flat btn-block" style="color:white;font-size:small" />
+                        </div>
+
+                        <br /><br />
+
+
+
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <br />
+    <br />
+
+
+
+    <br />
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Add Shares
+                </ol>
+                <div class="box-body">
+                    @using (Html.BeginForm(new { id = "form" }))
+                    {
+                        <div class="col-lg-12 col-md-12 col-sm-12">
+
+                            <table id="example3" class="display nowrap" style="font-size:small">
+                                <thead>
+                                    <tr>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.agent_code)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.name)
+                                        </th>
+
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.agent_group)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.share)
+                                        </th>
+
+                                      
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.Period)
+                                        </th>
+
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.next_share)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.action)
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablebody2">
+                                  
+                                        @foreach (var transaction in addupcommingshare)
+                                        {
+                                            <tr>
+                                                <td style="font-size:small">
+                                                    @transaction.agent_code
+                                                </td>
+                                                <td style="font-size:small">
+                                                    @transaction.name
+                                                </td>
+                                                <td style="font-size:small">
+                                                    @transaction.agent_group
+                                                </td>
+                                                <td style="font-size:small">
+                                                    @transaction.share
+                                                </td>
+
+                                                <td style="font-size:small">
+                                                    @transaction.Period
+                                                </td>
+                                                <td style="font-size:small">
+                                                    @transaction.nextshare
+                                                </td>
+
+
+                                                @if (transaction.Period.ToString() == "Not Assign")
+                                                {
+                                                    <td style="font-size:small">
+                                                        -
+                                                    </td>
+                                                }
+                                                <td style="font-size:small">
+                                                    @*@Html.ActionLink("Add", "Add", new { model = transaction }, new { @style = "color:black;" })|*@
+                                                    @Html.ActionLink("Delete", "Delete", new
+                                                    {
+                                                       id = transaction.agent_code,
+
+                                                    }, new { @style = "color:black;" })
+                                                </td>
+
+                                            </tr>
+                                        }
+                                        
+                                    </tbody>
+                                    </table>
+                                    <br />
+                                    <br />
+                                </div>
+                                @*<div class="col-md-12 col-md-offset-5">
+                                    <input class="btn btn-md" id="filtercard" onclick=" filteration()" type="button" style="color:white;font-size:small" value="Submit" />
+                                </div>
+                                <br /><br />*@
+
+
+
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br />
+            <br />
+        </section>
+
+
+
+        @section Scripts {
+            @Scripts.Render("~/bundles/jqueryval")
+        }
+
+
+
+
+
+        <script src="~/Scripts/agent-group.js"></script>
+

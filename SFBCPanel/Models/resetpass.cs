@@ -14,7 +14,7 @@ namespace SFBCPanel.Models
         [Display(Name = "Customer Password")]
         public String pass { get; set; }
 
-        [Display(Name = "Customer Name")]
+        [Display(Name = "Agent Name")]
         public String name { get; set; }
         [Required]
         [Display(Name = "Customer Account")]
@@ -23,6 +23,14 @@ namespace SFBCPanel.Models
         [Display(Name = "Customer Branch")]
         public String branchname { get; set; }
         public String lblconfirm { get; set; }
+        [Display(Name = "Agent Code")]
+        public String agent_code { get; set; }
+
+        [Display(Name = "Phone No")]
+        public String phone { get; set; }
+
+        [Display(Name = "Status")]
+        public String status { get; set; }
     }
     public class Customerinfopass
     {
@@ -61,14 +69,20 @@ namespace SFBCPanel.Models
         //[Required]
         public String CurrencyCode { get; set; }
 
-
+        [Display(Name = "Agent Name")]
         public string CustomerName { get; set; }
 
         public String CustomerID { get; set; }
 
+        public String agent_code { get; set; }
+
         public String CategoryCode { get; set; }
         [Display(Name = "Category")]
         public String category { get; set; }
+
+
+        [Display(Name = "Name")]
+        public string name { get; set; }
     }
    
 }

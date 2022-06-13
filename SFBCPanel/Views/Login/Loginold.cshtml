@@ -1,0 +1,247 @@
+﻿@model  SFBCPanel.Models.Loginmodel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <link href="~/Images/app-icon.jpg" rel="shortcut icon" type="image/x-icon" />
+    <style>
+        body {
+            /*background-image: linear-gradient(#00853B, #00AF50);*/
+            background-color: #00AF50;
+            background-image: url('../../Images/pixel-weave.png'); 
+            /*background-color: #1a6900;
+            background-image: url("https://www.transparenttextures.com/patterns/beige-paper.png");*/
+            /*background-color: #1a6900;
+            background-image: url("https://www.transparenttextures.com/patterns/black-felt.png");*/
+            /*
+            background-color: #1a6900;
+            background-image: url("https://www.transparenttextures.com/patterns/asfalt-light.png");
+*/
+            /*
+            background-color: #1a6900;
+            background-image: url("https://www.transparenttextures.com/patterns/asfalt-dark.png");
+*/
+           /* background-color: #1a6900;
+            background-image: url("https://www.transparenttextures.com/patterns/fabric-of-squares.png");
+*/         /* background-color: #1a6900;
+            background-image: url("https://www.transparenttextures.com/patterns/dark-leather.png");
+*/
+           /* background-color: #00940a;
+            background-image: url("https://www.transparenttextures.com/patterns/brick-wall-dark.png");
+*/
+            background-attachment: fixed;
+            height: 100%;
+            margin: 0;
+            ;
+            display: flex;
+            align-items: center;
+            color: white;
+            font-family: "Montserrat", sans-serif;
+            font-size: 14px;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .validation-summary-errors {
+            color: red;
+        }
+
+        a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+            a:hover,
+            a:focus {
+                color: #fdc654;
+                transition: all 0.2s;
+            }
+
+           html {
+            height: 100%;
+            }
+
+        .login-card {
+            padding: 32px 32px 0;
+            box-sizing: border-box;
+            text-align: center;
+            width: 100%;
+            display: flex;
+            height: 100%;
+            max-height: 740px;
+            max-width: 350px;
+            flex-direction: column;
+        }
+
+        .login-card-content {
+            flex-grow: 2;
+            justify-content: center;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .login-card-footer {
+            padding: 32px 0;
+        }
+
+        h2 .highlight {
+            color: #fdc654;
+        }
+
+        h2 {
+            font-size: 32px;
+            margin: 0;
+        }
+
+        h3 {
+            color: white;
+            font-size: 14px;
+            line-height: 18px;
+            margin: 0;
+        }
+
+        .header {
+            margin-bottom: 50px;
+        }
+
+        .logo {
+            border-radius: 40px;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            margin: 0 auto 16px;
+            background: rgba(255, 255, 255, 0.1);
+            align-items: center;
+        }
+
+        button {
+            background: white;
+            display: block;
+            color: #FDC654;
+            width: 100%;
+            border: none;
+            border-radius: 40px;
+            padding: 12px 0;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 32px;
+            outline: none;
+        }
+
+        .form-field {
+            margin-bottom: 16px;
+            width: 100%;
+            position: relative;
+        }
+
+            .form-field .icon {
+                position: absolute;
+                background: white;
+                color: #FDC654;
+                left: 0;
+                top: 0;
+                display: flex;
+                align-items: center;
+                height: 100%;
+                width: 40px;
+                height: 40px;
+                justify-content: center;
+                border-radius: 20px;
+            }
+
+                .form-field .icon:after {
+                    content: "";
+                    display: block;
+                    width: 0;
+                    height: 0;
+                    border: 12px solid transparent;
+                    border-left: 12px solid white;
+                    position: absolute;
+                    top: 8px;
+                    right: -20px;
+                }
+
+            .form-field input {
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                text-align: center;
+                width: 100%;
+                border-radius: 16px;
+                height: 36px;
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+                outline: none;
+                transition: all 0.2s;
+            }
+
+                .form-field input::placeholder {
+                    color: white;
+                }
+
+                .form-field input:hover,
+                .form-field input:focus {
+                    background: white;
+                    color: #FDC654;
+                    transition: all 0.2s;
+                }
+
+                    .form-field input:hover::placeholder {
+                        color: #FDC654;
+                    }
+    </style>
+    <title>Login</title>
+</head>
+
+<body>
+
+    <div class="login-card">
+        <div class="login-card-content">
+            <div class="header">
+                <div style="padding-right:42%">
+                    <img src="~/Images/app-icon_preview_rev_1.png" style="width:170%;height:170%" />
+                </div>
+                @*<h2>BCC<span class="highlight">Control Panel</span></h2>*@
+                <h2>BCC CPanel</h2>
+                @*<h3>Login</h3>*@
+            </div>
+            <div class="form">
+                @using (Html.BeginForm(new { id = "form" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="form-field username">
+                        <div class="icon">
+                            <i class="far fa-user"></i>
+                        </div>
+                        @Html.TextBoxFor(model => model.Username, new { @placeholder = "Username", @type = "text" })
+                    </div>
+                    <div class="form-field password">
+                        <div class="icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        @Html.TextBoxFor(model => model.Password, new { minlength = "8", maxlength = "20", pattren = "\\[A-Za-z0-9]{8,20}", @placeholder = "Password", @type = "password", @style = "font-family: 'Roboto', sans-serif;" })
+                    </div>
+                    <button type="submit" style="color:#00853B;">
+                        Login
+                    </button>
+                    <div>
+                        @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger", @style = "color:red" })
+                    </div>
+                    @Html.ValidationSummary(true)
+                }
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+<script>
+    document.getElementsByTagName("h1")[0].style.fontSize = "80px";
+</script>

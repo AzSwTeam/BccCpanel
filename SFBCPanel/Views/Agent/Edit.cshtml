@@ -1,0 +1,84 @@
+﻿@model SFBCPanel.Models.Agent
+
+
+<section class="content">
+    <div class="row">
+        <!-- Left col -->
+        <section class="col-md-12 connectedSortable">
+            <!-- Own Transfer -->
+            <div class="box box-info">
+                <h2>Update Information</h2><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Agent Information
+                </ol>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-8 col-md-offset-2">
+                            @using (Html.BeginForm())
+                            {
+                                @Html.AntiForgeryToken()
+                                <div class="form-horizontal">
+                                    @Html.ValidationSummary(true)
+
+
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.agent_code, new { @class = "control-label col-md-2" })
+                                        <div class="col-md-10">
+                                            @Html.TextBoxFor(model => model.agent_code, new { @class = "form-control ", @placeholder = "Agent Code #", @readonly = "true" })
+                                            @Html.ValidationMessageFor(model => model.agent_code)
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.status, new { @class = "control-label col-md-2" })
+                                        <div class="col-md-10">
+                                            @Html.TextBoxFor(model => model.status, new { @class = "form-control ", @placeholder = "Status# ", @readonly = "true" })
+                                            @Html.ValidationMessageFor(model => model.status)
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.group_id, new { @class = "control-label col-md-2" })
+                                        <div class="col-md-10">
+                                            @Html.TextBoxFor(model => model.group_id, new { @class = "form-control ", @placeholder = "group# " })
+                                            @Html.ValidationMessageFor(model => model.group_id)
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.agent_name, new { @class = "control-label col-md-2" })
+                                        <div class="col-md-10">
+                                            @Html.TextAreaFor(model => model.agent_name, new { @class = "form-control ", @placeholder = "Agent Name #" })
+                                            @Html.ValidationMessageFor(model => model.agent_name)
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.phone_no, new { @class = "control-label col-md-2" })
+                                        <div class="col-md-10">
+                                            @Html.TextBoxFor(model => model.phone_no, new { @class = "form-control ", @placeholder = "Phone#" })
+                                            @Html.ValidationMessageFor(model => model.phone_no)
+                                        </div>
+                                    </div>
+
+                                    @*<div class="form-group">
+                                            @Html.LabelFor(model => model.department_status, new { @class = "control-label col-md-2" })
+                                            <div class="col-md-10">
+                                                @Html.DropDownListFor(model => model.department_status, new List<SelectListItem>
+                                                {
+                                                    new SelectListItem {Text = "Active", Value = "1"},
+                                                    new SelectListItem {Text = "Deactive", Value = "0"}
+                                                }, new { @class = "form-control", @style = "width: 100%" })
+                                            </div>
+                                        </div>*@
+                                </div>
+                                <div class="form-group">
+                                    <div class="col-xs-57 col-xs-offset-6">
+                                        <input type="submit" onclick="submitanddisable()" value="Update" class="btn btn-md" style="color:white;font-size:small" />
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</section>

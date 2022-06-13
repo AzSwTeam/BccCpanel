@@ -16,8 +16,8 @@ namespace SFBCPanel.Models
         public string user_role { get; set; }
         [Display(Name = "User Status")]
         public string user_status { get; set; }
-        [Display(Name = "User Branch")]
-        public string user_branch { get; set; }
+        [Display(Name = "User Department")]
+        public string user_department { get; set; }
         [Display(Name = "Action")]
         public string action { get; set; }
         [Display(Name = "Affected User")]

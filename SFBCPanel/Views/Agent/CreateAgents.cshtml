@@ -1,0 +1,233 @@
+﻿
+
+@model  SFBCPanel.Models.Agent
+@using SFBCPanel.Models;
+
+@{
+    ViewBag.Title = "Create Agent";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    List<Agent> CreateAgents = Model.agents;
+
+}
+
+<header>
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+    <style>
+
+        * {
+            overflow-y: visible
+        }
+
+        td {
+            font-size: small !important;
+        }
+    </style>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+        });
+    </script>
+</header>
+
+<section class="content">
+    <div class="row">
+        `
+        <div class="col-md-12">
+            <div class="box box-info">
+                <h3>Agent  Registeration</h3><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Agent  Registeration / Create Agents
+                </ol>
+                @if (ViewBag.SuccessMessage != null)
+                {
+                    <div class="alert alert-success" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Success!</strong> @ViewBag.SuccessMessage
+                    </div>
+                }
+
+                <div class="box-body">
+                    @using (Html.BeginForm(new { id = "form" }))
+                    {
+                        <div class="col-lg-12 col-md-12 col-sm-12">
+                            <div class="form-group">
+
+
+
+                                @Html.LabelFor(model => model.agent_code, new { @class = "control-label col-md-1" })
+                                <div class="col-md-4">
+                                    @Html.TextBoxFor(model => model.agent_code, new { @class = "form-control ", @placeholder = "Agent Code", @id = "agentcode" })
+                                </div>
+                                @Html.LabelFor(model => model.agent_name, new { @class = "control-label col-md-1" })
+                                <div class="col-md-4">
+                                    @Html.TextBoxFor(model => model.agent_name, new { @class = "form-control ", @placeholder = "Agent Name", @id = "agentname" })
+                                </div>
+                                <br />
+                                <br />
+                                <br />
+                                <br />
+                                @Html.LabelFor(model => model.phone, new { @class = "control-label col-md-1" })
+                                <div class="col-md-4">
+                                    @Html.TextBoxFor(model => model.phone, new { @class = "form-control ", @placeholder = "Phone Number", @id = "phone" })
+                                </div>
+
+                                @Html.LabelFor(model => model.email, new { @class = "control-label col-md-1" })
+                                <div class="col-md-4">
+                                    @Html.TextBoxFor(model => model.email, new { @class = "form-control ", @placeholder = "Email", @id = "email" })
+                                </div>
+                                <br />
+                                <br /><br />
+                               
+                                <div class="form-group">
+
+                                    <div class="col-xs-57 col-xs-offset-5">
+                                        <input type="submit" onclick="submitanddisable()" value="Submit" class="btn btn-lg btn-flat btn-block" style="color:white;font-size:small" />
+                                    </div>
+
+                                </div>
+                              
+                            </div>
+                            
+                            <div class="box-body">
+                                <div class="col-lg-12 col-md-16 col-sm-12">
+                                    <table id="example" class="display nowrap" style="font-size:small">
+                                        <thead>
+                                            <tr>
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.agent_code)
+                                                </th>
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.create_by)
+                                                </th>
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.create_date)
+                                                </th>
+
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.agent_name)
+                                                </th>
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.phone)
+                                                </th>
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.status)
+                                                </th>
+                                                <th style="font-size:small">
+                                                    @Html.DisplayNameFor(model => model.action)
+                                                </th>
+
+
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tablebody">
+                                            @foreach (var transaction in CreateAgents)
+                                            {
+                                                <tr>
+
+                                                    <td style="font-size:small">
+                                                        @transaction.agent_code
+                                                    </td>
+                                                    <td style="font-size:small">
+                                                        @transaction.create_by
+                                                    </td>
+                                                    <td style="font-size:small">
+                                                        @transaction.create_date
+                                                    </td>
+                                                    <td style="font-size:small">
+                                                        @transaction.agent_name
+                                                    </td>
+                                                    <td style="font-size:small">
+                                                        @transaction.phone
+                                                    </td>
+                                                    <td style="font-size:small">
+                                                        @transaction.status
+                                                    </td>
+                                                    <td style="font-size:small">
+                                                        @Html.ActionLink("Activate", "ActivateAgent", new { id = @transaction.agent_code }, new { @style = "color:black;" }) |
+                                                        @Html.ActionLink("Deactivate", "DeactivateAgent", new { id = @transaction.agent_code }, new { @style = "color:black;" }) |
+                                                        @Html.ActionLink("Delete", "DeleteAgent", new { id = @transaction.agent_code }, new { @style = "color:black;" })
+
+                                                    </td>
+
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <br />
+                        <br />
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--<div class="form-group" style="margin-bottom : 5%">
+        <div class="col-md-12 col-md-offset-5">-->
+    @*<button onclick="buttonClick();">Next</button>*@
+    <!--<input type="button" id="filteraccount" onclick="increment()" value="Next" style="background-color:#008B3B" class="btn btn-block btn-flat" />
+            <input type="button" id="filteraccount" onclick="decrement()" value="Back" style="background-color:#008B3B" class="btn btn-block btn-flat" />
+
+        </div>
+    </div>-->
+    @*@using (Html.BeginForm("savePDF", "Agent", new { id = "form" }))
+        {
+            <div class="form-group">
+                <div class="col-md-12 col-md-offset-5">
+                    <input type="submit" onclick="submitanddisable()" value="Print" class="btn btn-lg btn-block btn-flat" style="color:white;font-size:small" />
+                </div>
+            </div>
+        }*@
+    <br />
+    <br />
+    <br />
+    <br />
+
+</section>
+@*<script>
+
+        $('#bankby').change(function () {
+            if ($(this).val() == "Bank_By") {
+                $('#bycard').prop("disabled", true);
+                $('#byaccount').prop("disabled", true);
+            }
+            else {
+
+                if ($(this).val() == "Card") {
+                    $('#bycard').prop("disabled", false);
+                    $('#byaccount').prop("disabled", true);
+                } else {
+                    $('#bycard').prop("disabled", true);
+                    $('#byaccount').prop("disabled", false);
+                }
+            }
+        });
+
+        $('#bankby').change(function () {
+            if ($(this).val() == "Bank By") {
+                $('#bycard').prop("disabled", true);
+                $('#byaccount').prop("disabled", true);
+            }
+        });
+    </script>*@
+
+@*<script src="~/Scripts/credit-api.js"></script>*@
+
+@*<script src="~/Scripts/create-agent.js"></script>*@
+
+
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <script>
+        window.setTimeout(function () {
+            $(".alert").fadeTo(500, 0).slideUp(500, function () {
+                $(this).remove();
+            });
+        }, 4000);
+    </script>
+}

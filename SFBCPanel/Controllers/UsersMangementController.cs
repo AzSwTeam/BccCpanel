@@ -28,7 +28,7 @@ namespace SFBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
@@ -43,7 +43,7 @@ namespace SFBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
@@ -69,7 +69,7 @@ namespace SFBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
@@ -86,7 +86,7 @@ namespace SFBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
@@ -109,7 +109,7 @@ namespace SFBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
@@ -155,7 +155,7 @@ namespace SFBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
@@ -163,20 +163,20 @@ namespace SFBCPanel.Controllers
         }
 
         [HttpPost]
-        public ActionResult UsersDetails(UserDetailsModel idorname)
+        public ActionResult UsersDetails(string user_name)
         {
             if (Session["user_name"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
             if (ModelState.IsValid)
             {
                 UserDetailsModel userdetails = new UserDetailsModel();
-                userdetails = ds.GetUserDetails(idorname.user_name);
+                userdetails = ds.GetUserDetails(user_name);
 
                 Session["userdetails"] = userdetails;
 
@@ -197,7 +197,7 @@ namespace SFBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
@@ -213,7 +213,7 @@ namespace SFBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
@@ -232,7 +232,7 @@ namespace SFBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
@@ -319,7 +319,7 @@ namespace SFBCPanel.Controllers
             //String oDate = DateTime.ParseExact(fromDate.ToString(), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None).ToString("dd-MMM-yyyy");
 
             //paragraphs
-            Paragraph Title = new Paragraph("FCB - NAS ALBAIT MOBILE - User Log",
+            Paragraph Title = new Paragraph("BCC - Bearber Cement Company - User Log",
                 new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
 
             Paragraph Date = new Paragraph("Date: " + dTime.ToString("dd-MMM-yyyy"),
@@ -560,7 +560,7 @@ namespace SFBCPanel.Controllers
 
 
             //paragraphs
-            Paragraph Title = new Paragraph("FCB - NAS ALBAIT MOBILE - Customer Log",
+            Paragraph Title = new Paragraph("BCC - Bearber Cement Company - Customer Log",
                 new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));
 
             Paragraph Date = new Paragraph("Date: " + dTime.ToString("dd-MMM-yyyy"),

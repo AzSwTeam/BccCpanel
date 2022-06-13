@@ -38,18 +38,25 @@ namespace SFBCPanel.Models
     public class profilelist
     {
 
+        [Display(Name = "Id")]
+        public int group_id { get; set; }
+        [Display(Name = " Role Id")]
         public int role_id { get; set; }
+        [Display(Name = "Period")]
+        public string period { get; set; }
 
-        [Display(Name = "Name")]
+        [Display(Name = " Name")]
         public string name { get; set; }
 
 
-        [Display(Name = "Inserted Date")]
+        [Display(Name = "Started Date")]
         public string inserted_date { get; set; }
 
-        [Display(Name = "Users Count")]
+        [Display(Name = "Agents Count")]
 
-        public string users_count { get; set; }
+        public string agents_count { get; set; }
+        [Display(Name = "users Count")]
+        public string usercount { get; set; }
 
 
 

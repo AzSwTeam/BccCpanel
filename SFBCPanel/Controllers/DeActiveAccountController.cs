@@ -34,14 +34,14 @@ namespace SFBCpanel.Controllers
                 ViewBag.SuccessMessage = Session["deresult"].ToString();
                 Session["deresult"] = null;
             }
-            CustomerRegBankinfo model = new CustomerRegBankinfo();
+            Agent model = new Agent();
             String userbranch = Session["user_branch"].ToString();
 
-
-            model.Branches = ds.PopulateBranchs(userbranch);
-            model.AccTypes = ds.PopulateAccountTypes();
-            model.Currencies = ds.PopulateCurrencies();
-            model.catgories = ds.GetGatgories();
+            if (Session["statusresult"] != null)
+            {
+                ViewBag.SuccessMessage = Session["statusresult"].ToString();
+                Session["statusresult"] = null;
+            }
 
             Session["regmodel"] = model;
             return View(model);
@@ -191,7 +191,7 @@ namespace SFBCpanel.Controllers
         }
 
         [HttpPost]
-        public ActionResult DeActiveCustomerprocess(CustomerRegBankinfo passedmodel)
+        public ActionResult DeActiveCustomerprocess(Agent passedmodel)
         {
             if (Session["user_name"] == null)
             {
@@ -201,38 +201,101 @@ namespace SFBCpanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            CustomerRegBankinfo model = new CustomerRegBankinfo();
-            if (passedmodel.Branch != null)
+            Agent model = new Agent();
+            if (passedmodel.agent_code != null)
             {
-                model = new CustomerRegBankinfo();
+               // model = new CustomerRegBankinfo();
+                model = new Agent();
                 String userbranch = Session["user_branch"].ToString();
-                model = ds.GetUserRegistrationData(passedmodel.Branch);
+               // model = ds.GetAgentRegistrationData(passedmodel.agent_code);
+                model = ds.GetAgentRegistrationData(passedmodel.group);
 
-                model.Branches = ds.PopulateBranchs(model.BranchCode, passedmodel.Branch);
-                model.AccTypes = ds.PopulateAccountTypes(passedmodel.Branch);
-                model.Currencies = ds.PopulateCurrencies(model.CurrencyCode);
+                //model.Branches = ds.PopulateBranchs(model.BranchCode, passedmodel.agent_code);
+                //model.AccTypes = ds.PopulateAccountTypes(passedmodel.Branch);
+                //model.Currencies = ds.PopulateCurrencies(model.CurrencyCode);
 
-                model.catgories = ds.GetGatgories();
-                model.Channels = ds.Channels();
+                //model.catgories = ds.GetGatgories();
+                //model.Channels = ds.Channels();
+                if (model.agent_name != null)
+                {
+                    String message = "Loaded Agent Data Successfully";
+                    Session["statusresult"] = message;
+                }
                 return View("DeActiveCustomer", model);
             }
             else
             {
                 String userbranch = "";
-                if (Session["addaccountresult"] != null)
-                {
-                    ViewBag.SuccessMessage = Session["addaccountresult"].ToString();
-                    Session["addaccountresult"] = null;
-                }
+                //if (Session["addaccountresult"] != null)
+                //{
+                String message = " Can not Loaded Agent Data Successfully";
+                Session["statusresult"] = message;
+                //Session["addaccountresult"] = null;
+               // }
 
-                userbranch = Session["user_branch"].ToString();
-                model.Branches = ds.PopulateBranchs(userbranch);
-                model.AccTypes = ds.PopulateAccountTypes();
-                model.Currencies = ds.PopulateCurrencies();
-                model.catgories = ds.GetGatgories();
+                //userbranch = Session["user_branch"].ToString();
+                //model.Branches = ds.PopulateBranchs(userbranch);
+                //model.AccTypes = ds.PopulateAccountTypes();
+                //model.Currencies = ds.PopulateCurrencies();
+                //model.catgories = ds.GetGatgories();
                 return View("DeActiveCustomer", model);
             }
             
+
+        }
+
+
+        [HttpPost]
+        public ActionResult DeActiveAgentprocess(SFBCPanel.Models.Agent passedmodel)
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_branch"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            Agent model = new Agent();
+            if (passedmodel.agent_code != null)
+            {
+                // model = new CustomerRegBankinfo();
+                model = new Agent();
+                String userbranch = Session["user_branch"].ToString();
+                // model = ds.GetAgentRegistrationData(passedmodel.agent_code);
+                model = ds.GetAgentRegistrationData(passedmodel.group);
+
+                //model.Branches = ds.PopulateBranchs(model.BranchCode, passedmodel.agent_code);
+                //model.AccTypes = ds.PopulateAccountTypes(passedmodel.Branch);
+                //model.Currencies = ds.PopulateCurrencies(model.CurrencyCode);
+
+                //model.catgories = ds.GetGatgories();
+                //model.Channels = ds.Channels();
+                if (model.agent_name != null)
+                {
+                    String message = "Loaded Agent Data Successfully";
+                    Session["statusresult"] = message;
+                }
+                return View("DeActiveCustomer", model);
+            }
+            else
+            {
+                String userbranch = "";
+                //if (Session["addaccountresult"] != null)
+                //{
+                String message = " Can not Loaded Agent Data Successfully";
+                Session["statusresult"] = message;
+                //Session["addaccountresult"] = null;
+                // }
+
+                //userbranch = Session["user_branch"].ToString();
+                //model.Branches = ds.PopulateBranchs(userbranch);
+                //model.AccTypes = ds.PopulateAccountTypes();
+                //model.Currencies = ds.PopulateCurrencies();
+                //model.catgories = ds.GetGatgories();
+                return View("DeActiveCustomer", model);
+            }
+
 
         }
 

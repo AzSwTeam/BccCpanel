@@ -28,6 +28,14 @@ namespace FCBCPanel.Controllers
             }
 
             List<BranchModel> branchs = ds.GetAllBranchs();
+            //List<BranchModel> branchs = new List<BranchModel>();
+            //branchs.Add(new BranchModel()
+            //{
+            //    department_code = "00",
+            //    department_name = "test",
+            //    department_name_arabic = "تست",
+            //    department_status = "Pending"
+            //});
             return View(branchs);
         }
 
@@ -44,7 +52,15 @@ namespace FCBCPanel.Controllers
                 Session["useerresult"] = null;
             }
 
-            List<BranchModel> branchs = ds.GetAllPendingBranchs();
+            //List<BranchModel> branchs = ds.GetAllPendingBranchs();
+            List<BranchModel> branchs = new List<BranchModel>();
+            branchs.Add(new BranchModel()
+            {
+                department_code = "00",
+                department_name = "test",
+                department_name_arabic = "تست",
+                department_status = "0",
+            });
             return View(branchs);
         }
 
@@ -125,6 +141,12 @@ namespace FCBCPanel.Controllers
                 return RedirectToAction("Login", "Login");
             }
 
+            if (Session["departmentresult"] != null)
+            {
+                ViewBag.SuccessMessage = Session["departmentresult"].ToString();
+                Session["departmentresult"] = null;
+            }
+
             return View();
         }
 
@@ -142,14 +164,16 @@ namespace FCBCPanel.Controllers
             try
             {
                 ModelState.Clear();
-                model.branch_status = "P";
+                model.department_status = "P";
                 if (ModelState.IsValid)
                 {
-                    model.branch_code_no = model.branch_code;
-                    int _records = ds.Insertbranch(model.branch_code, model.branch_name, model.branch_name_arabic, model.branch_status,model.branch_code_no);
+                    model.department_code_no = model.department_code;
+                    int _records = ds.Insertbranch(model.department_code, model.department_name, model.department_name_arabic, model.department_status, model.department_code_no);
                     if (_records > 0)
                     {
-                        TempData["Success"] = model.branch_name + "branch added successfuly";
+                        // TempData["Success"] = model.branch_name + "Department added successfuly";
+                        string message = model.department_name + "Department added successfuly";
+                        Session["departmentresult"] = message;
                         return RedirectToAction("Branchs");
                     }
                     else
@@ -157,6 +181,7 @@ namespace FCBCPanel.Controllers
                         ModelState.AddModelError("", "Can Not Insert");
                     }
                 }
+
                 else
                 {
                     string message = "All Fields are required ";
@@ -199,15 +224,16 @@ namespace FCBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            updatemodel.branch_code = id;
-            updatemodel.branch_code_no = id;
+            updatemodel.department_code = id;
+            updatemodel.department_code_no = id;
             ModelState.Clear();
             if (ModelState.IsValid)
             {
                 int _records = ds.Updatebranch(updatemodel);
                 if (_records > 0)
                 {
-                    TempData["Success"] = updatemodel.branch_name + "branch updated successfuly";
+                    TempData["Success"] = updatemodel.department_name + "branch updated successfuly";
+
                     return RedirectToAction("Branchs");
                 }
                 else

@@ -1,0 +1,151 @@
+﻿
+@model  SFBCPanel.Models.Agent
+@using SFBCPanel.Models;
+
+@{
+    ViewBag.Title = "Agent Group";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    List<Agent> AgentGroup = Session["AgentGroup"] as List<Agent>;
+
+}
+
+<header>
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+    <style>
+
+        * {
+            overflow-y: visible
+        }
+
+        td {
+            font-size: small !important;
+        }
+    </style>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+        });
+    </script>
+</header>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <h3>Agent Group</h3><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Agent Registeration /Agent Group
+                </ol>
+                @if (ViewBag.SuccessMessage != null)
+                {
+                    <div class="alert alert-success" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Success!</strong> @ViewBag.SuccessMessage
+                    </div>
+                }
+                <div class="box-body">
+                    @using (Html.BeginForm(new { id = "form" }))
+                    {
+
+                        <div class="form-group">
+
+                            @Html.LabelFor(model => model.name, new { @class = "control-label col-md-1" })
+                            <div class="col-md-4">
+                                @Html.TextBoxFor(model => model.name, new { @class = "form-control ", @placeholder = "Name", @id = "name" })
+                            </div>
+                            @Html.LabelFor(model => model.quantity, new { @class = "control-label col-md-1" })
+                            <div class="col-md-4">
+                                @Html.TextBoxFor(model => model.quantity, new { @class = "form-control ", @placeholder = "Tons", @id = "quantity" })
+                            </div>
+
+
+                            <br />
+                            <br />
+                            <br />
+                            <div class="col-md-12 col-md-offset-5">
+                                @*<input class="btn btn-md" id="filtercard" onclick=" filteration()" type="button" style="color:white;font-size:small" value="Submit" />*@
+                                <input type="submit" onclick="submitanddisable()" value="Submit" class="btn btn-lg btn-flat btn-block" style="color:white;font-size:small" />
+                            </div>
+                            <br /><br />
+                        </div>
+                        <hr />
+                        <table id="example" class="display nowrap" style="font-size:small">
+                            <thead>
+                                <tr>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.id)
+                                    </th>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.name)
+                                    </th>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.quantity)
+                                    </th>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.status)
+                                    </th>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.action)
+                                    </th>
+
+                                </tr>
+                            </thead>
+                            <tbody id="tablebody">
+                                @foreach (var transaction in AgentGroup)
+                                {
+                                    <tr>
+
+                                        <td style="font-size:small">
+                                            @transaction.id
+                                        </td>
+                                        <td style="font-size:small">
+                                            @transaction.name
+                                        </td>
+                                        <td style="font-size:small">
+                                            @transaction.quantity
+                                        </td>
+                                        <td style="font-size:small">
+                                            @transaction.status
+                                        </td>
+                                        <td style="font-size:small">
+                                            @Html.ActionLink("Active", "ActiveGroup", new { id = transaction.id }, new { @style = "color:black;" }) |
+                                            @Html.ActionLink("Deactive", "DeActiveGroup", new { id = transaction.id }, new { @style = "color:black;" }) |
+                                            @Html.ActionLink("Delete", "DeleteGroup", new { id = transaction.id }, new { @style = "color:black;" })
+                                        </td>
+
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+
+                        <br />
+                        <br />
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <br />
+    <br />
+    <br />
+    <br />
+
+</section>
+
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <script>
+        window.setTimeout(function () {
+            $(".alert").fadeTo(500, 0).slideUp(500, function () {
+                $(this).remove();
+            });
+        }, 4000);
+    </script>
+}
+<script src="~/Scripts/agent-group.js"></script>
+

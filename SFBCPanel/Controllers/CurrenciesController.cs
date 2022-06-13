@@ -25,7 +25,16 @@ namespace FCBCPanel.Controllers
                 Session["userresult"] = null;
             }
 
-            List<CurrencyModel> currencies = ds.GetAllCurrencies();
+           // List<CurrencyModel> currencies = ds.GetAllCurrencies();
+            List<CurrencyModel> currencies = new List<CurrencyModel>();
+            currencies.Add(new CurrencyModel() {
+                currency_code = "000",
+                currency_name = "SDG",
+                currency_summary = "SDG",
+                currency_status = "Active"
+
+
+            });
             return View(currencies);
         }
 

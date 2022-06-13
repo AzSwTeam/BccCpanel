@@ -70,10 +70,10 @@
                 </div>
                 <div class="btn-toolbar justify-content-between" role="toolbar" aria-label="Toolbar with button groups" style="position:relative;left:30%">
                     <div class="btn-group" role="group" aria-label="First group">
-                        @Html.ActionLink("Authorize Branch", "AuthorizeBranch", new { branch_code = Model.branch_code }, new { @class = "btn btn-success btn-block btn-flat " })
+                        @Html.ActionLink("Authorize Branch", "AuthorizeBranch", new { branch_code = Model.department_code }, new { @class = "btn btn-success btn-block btn-flat " })
                     </div>
                     <div class="btn-group" role="group" aria-label="Second group">
-                        @Html.ActionLink("Reject Branch", "RejectBranch", new { branch_code = Model.branch_code }, new { @class = "btn btn-danger  btn-block btn-flat " })
+                        @Html.ActionLink("Reject Branch", "RejectBranch", new { branch_code = Model.department_code }, new { @class = "btn btn-danger  btn-block btn-flat " })
                     </div>
                 </div>
             </div>

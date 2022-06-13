@@ -1,0 +1,194 @@
+﻿
+
+@model  SFBCPanel.Models.Custreport
+@using SFBCPanel.Models;
+
+@{
+    ViewBag.Title = "Create Agent";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    List<CustomerTransferReportViewModel> creditapitransactions = Session["creditapitransactions"] as List<CustomerTransferReportViewModel>;
+
+}
+
+<header>
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+    <style>
+
+        * {
+            overflow-y: visible
+        }
+
+        td {
+            font-size: small !important;
+        }
+    </style>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+        });
+    </script>
+</header>
+
+<section class="content">
+    <div class="row">`
+        <div class="col-md-12">
+            <div class="box box-info">
+                <h2>Agent  Registeration</h2><br />
+                <ol class="breadcrumb" style="font-size:medium">
+                    Agent  Registeration
+                </ol>
+                <div class="box-body">
+                    @using (Html.BeginForm(new { id = "form" }))
+                    {
+                        <div class="col-lg-12 col-md-12 col-sm-12">
+                            <div class="form-group">
+
+                                <label class="control-label col-md-1" style="margin-top:0.5%">Agent Type</label>
+                                <div class="col-md-4">
+                                    @Html.DropDownListFor(model => model.BranchCode, Model.transactions_names, new { @class = "form-control ", @placeholder = "Branch...", @id = "agenttype" })
+                                </div>
+                                <label class="control-label col-md-2" style="margin-top:0.5%">Agent Group</label>
+                                <div class="col-md-4">
+                                    @Html.DropDownListFor(model => model.CategoryCode, Model.transactions_statuses, new { @class = "form-control ", @placeholder = "Branch...", @id = "agentgroup" })
+                                </div>
+                                <br />
+                                <br />
+                                <br /><br />
+                                <label class="control-label col-md-1" style="margin-top:0.5%">Agent Code</label>
+                                <div class="col-md-4">
+                                    @Html.TextBoxFor(model => model.AgentCode, new { @class = "form-control ", @placeholder = "Agent Code", @id = "agentcode" })
+                                </div>
+                                <label class="control-label col-md-2" style="margin-top:0.5%">Name</label>
+                                <div class="col-md-4">
+                                    @Html.TextBoxFor(model => model.Name, new { @class = "form-control ", @placeholder = "Corporate Name", @id = "name" })
+                                </div>
+                                <br />
+                                <br />
+                                <br />
+                                <br />
+
+                                <label class="control-label col-md-1" style="margin-top:0.5%">Phone Number</label>
+                                <div class="col-md-4">
+                                    @Html.TextBoxFor(model => model.Phone, new { @class = "form-control ", @placeholder = "PhoneNo", @id = "phone" })
+                                </div>
+                                <label class="control-label col-md-2" style="margin-top:0.5%">Delegator Name</label>
+                                <div class="col-md-4">
+                                    @Html.TextBoxFor(model => model.delegator, new { @class = "form-control ", @placeholder = "Only for Corporates", @id = "delegator", @disabled = "disabled" })
+                                    @*@Html.TextBoxFor(model => model.delegator, new { @class = "form-control ", @placeholder = "Only for Corporates", @id = "delegator", @disabled = "disabled" })*@
+                                </div>
+                                <br />
+                                <br />
+                                <br />
+                                <div class="col-md-12 col-md-offset-5">
+                                    <input class="btn btn-md" id="filtercard" onclick=" filteration()" type="button" style="color:white;font-size:small" value="Submit" />
+                                </div>
+                                <br /><br />
+                            </div>
+                            <hr />
+                            <table id="example" class="display nowrap" style="font-size:small">
+                                <thead>
+                                    <tr>
+                                        <th style="font-size:small">
+                                            Agent Type
+                                        </th>
+                                        <th style="font-size:small">
+                                            Agent Group
+                                        </th>
+                                        <th style="font-size:small">
+                                            Agent Code
+                                        </th>
+                                        <th style="font-size:small">
+                                            Name
+                                        </th>
+                                        <th style="font-size:small">
+                                            Phone Number
+                                        </th>
+                                        <th style="font-size:small">
+                                            Delegator Name
+                                        </th>
+                                        <th style="font-size:small">
+                                           Status
+                                        </th>
+
+
+                                    </tr>
+                                </thead>
+                                <tbody id="tablebody">
+                                    @foreach (var transaction in creditapitransactions)
+                                    {
+                                    <tr>
+
+                                        <td style="font-size:small">
+                                            @transaction.agent_type
+                                        </td>
+                                        <td style="font-size:small">
+                                            @transaction.agent_group
+                                        </td>
+                                        <td style="font-size:small">
+                                            @transaction.agent_code
+                                        </td>
+                                        <td style="font-size:small">
+                                            @transaction.name
+                                        </td>
+                                        <td style="font-size:small">
+                                            @transaction.phone_no
+                                        </td>
+                                        <td style="font-size:small">
+                                            @transaction.delegator_name
+                                        </td>
+                                        <td style="font-size:small">
+                                            @transaction.status
+                                        </td>
+
+                                    </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <br />
+                        <br />
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--<div class="form-group" style="margin-bottom : 5%">
+        <div class="col-md-12 col-md-offset-5">-->
+            @*<button onclick="buttonClick();">Next</button>*@
+            <!--<input type="button" id="filteraccount" onclick="increment()" value="Next" style="background-color:#008B3B" class="btn btn-block btn-flat" />
+            <input type="button" id="filteraccount" onclick="decrement()" value="Back" style="background-color:#008B3B" class="btn btn-block btn-flat" />
+
+        </div>
+    </div>-->
+    @using (Html.BeginForm("savecreditapireport", "CustomerReport", new { id = "form" }))
+    {
+        <div class="form-group">
+            <div class="col-md-12 col-md-offset-5">
+                <input type="submit" onclick="submitanddisable()" value="Print Report" class="btn btn-lg btn-block btn-flat" style="color:white;font-size:small" />
+            </div>
+        </div>
+    }
+    <br />
+    <br />
+    <br />
+    <br />
+
+</section>
+<script>
+
+    $('#agenttype').change(function () {
+        if ($(this).val() == "Corporate") {
+            $('#delegator').prop("disabled", false);
+        } else {
+            $('#delegator').prop("disabled", true);
+        }
+    });
+
+</script>
+
+@*<script src="~/Scripts/credit-api.js"></script>*@
+
+<script src="~/Scripts/create-agent.js"></script>

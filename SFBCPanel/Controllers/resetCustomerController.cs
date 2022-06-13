@@ -26,71 +26,44 @@ namespace Cpanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
-            String userbranch = Session["user_branch"].ToString();
+            String userbranch = Session["user_department"].ToString();
 
 
-            Customerinfopass model = new Customerinfopass();
-            model.Branches = ds.PopulateBranchs(userbranch);
-            model.AccTypes = ds.PopulateAccountTypes();
-            model.Currencies = ds.PopulateCurrencies();
-            model.catgories = ds.GetGatgories();
+            Agent model = new Agent();
+            //model.Branches = ds.PopulateBranchs(userbranch);
+            //model.AccTypes = ds.PopulateAccountTypes();
+            //model.Currencies = ds.PopulateCurrencies();
+            //model.catgories = ds.GetGatgories();
 
             Session["regmodel"] = model;
             return View(model);
         }
 
         [HttpPost]
-        public ActionResult ResetCust(Customerinfopass model)
+        public ActionResult ResetCust(string agent_code , string name)
         {
             if (Session["user_name"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
             resetpass restmodel = new resetpass();
+
+            Agent model = new Agent();
             string message = "";
             try
             {
-                String userbranch = Session["user_branch"].ToString();
+                String userbranch = Session["user_department"].ToString();
 
 
-                model.Branches = ds.PopulateBranchs(userbranch);
-                model.AccTypes = ds.PopulateAccountTypes();
-                model.Currencies = ds.PopulateCurrencies();
-                model.catgories = ds.GetGatgories();
-                //model.catgories.RemoveAt(0);
-                //var selectedBranch = model.Branches.Find(p => p.Value == model.BranchCode.ToString());
-                //var selectedAccType = model.AccTypes.Find(p => p.Value == model.AccountTypecode.ToString());
-                //var selectedCurrency = model.Currencies.Find(p => p.Value == model.CurrencyCode.ToString());
-                //var selectedcategory = model.catgories.Find(p => p.Value == model.CategoryCode.ToString());
 
-                //if (selectedBranch != null)
-                //{
-                //    selectedBranch.Selected = true;
-
-                //}
-                //if (selectedAccType != null)
-                //{
-                //    selectedAccType.Selected = true;
-
-                //}
-                //if (selectedCurrency != null)
-                //{
-                //    selectedCurrency.Selected = true;
-
-                //}
-                //if (selectedcategory != null)
-                //{
-                //    selectedcategory.Selected = true;
-
-                //}
 
 
                 if (ModelState.IsValid)
@@ -98,55 +71,28 @@ namespace Cpanel.Controllers
                     custinfo infomodel = new custinfo();
 
                     String response;
-                    String fullaccountnumber = "22" + model.AccountNumber;
-                    infomodel = ds.getcustinfo(model.BranchCode, model.AccountTypecode, model.AccountNumber, model.CurrencyCode, model.CategoryCode,fullaccountnumber);
+                    // String fullaccountnumber = "22" + model.AccountNumber;
+                    infomodel = ds.getagentinfo(agent_code);
+                    
                     response = infomodel.lblconfirm;
 
-                    if (response.Equals("This Account is Already exist") && infomodel.status.ToString().Equals("A"))
+                    if (response.Equals("This Agent is Already exist") && infomodel.status.ToString().Equals("1"))
                     {
                         //String Accountnumber = "13" + model.BranchCode + model.AccountTypecode + model.CurrencyCode +
                         //    model.AccountNumber;
-                        String Accountnumber = "22" + model.AccountNumber;
+                        //String Accountnumber = "22" + model.AccountNumber;
 
                         //String Accountnumber = restmodel.account;
                         List<resetpass> result = new List<resetpass>();
-                        result = ds.resetpassword(Accountnumber);
+                        result = ds.Resetpassword(agent_code);
                         foreach (var item in result)
                         {
                             if (item.lblconfirm == "Successfully")
                             {
                                 restmodel.name = item.name;
-                                restmodel.account = item.account;
-                                //restmodel.branchname = item.branchname;
-                                restmodel.pass = item.pass;
-                                Session["presetpassresult"] = restmodel;
-                                return RedirectToAction("Print","resetCustomer");
-                            }
-                            else
-                            {
-                                ModelState.AddModelError("", item.lblconfirm);
-                            }
-                        }
-
-
-                        return View(model);
-                    }
-                    else if (response.Equals("This Account is Already exist") && infomodel.status.ToString().Equals("B"))
-                    {
-                        String Accountnumber = "22" + model.BranchCode + model.AccountTypecode + model.CurrencyCode + model.AccountNumber;
-                        //String Accountnumber = "13" + model.BranchCode + model.AccountTypecode + model.CurrencyCode + model.AccountNumber;
-
-                        //String Accountnumber = restmodel.account;
-                        List<resetpass> result = new List<resetpass>();
-                        result = ds.resetpassword(Accountnumber);
-
-                        foreach (var item in result)
-                        {
-                            if (item.lblconfirm == "Successfully")
-                            {
-                                restmodel.name = item.name;
-                                restmodel.account = item.account;
-                                restmodel.branchname = item.branchname;
+                                restmodel.agent_code = item.agent_code;
+                                restmodel.phone = item.phone;
+                                restmodel.status = item.status;
                                 restmodel.pass = item.pass;
                                 Session["presetpassresult"] = restmodel;
                                 return RedirectToAction("Print", "resetCustomer");
@@ -161,62 +107,12 @@ namespace Cpanel.Controllers
                         return View(model);
                     }
 
-                    else if (response.Equals("This Account is Already exist") && infomodel.status.ToString().Equals("P"))
-                    {
-
-                        message = "This Customer Account Is Not Authorized";
-                        ModelState.AddModelError("", message);
-                        return View(model);
-                    }
-
-                    else if (response.Equals("This Account is not activated yet") && infomodel.status.ToString().Equals("U"))
-                    {
-
-                        message = "This Customer Account Is Not Authorized";
-                        ModelState.AddModelError("", message);
-                        return View(model);
-                    }
-
-                    else if (response.Equals("This Account is Already exist") && infomodel.status.ToString().Equals("R"))
-                    {
-                        message = "This Customer Account Is Rejected";
-                        ModelState.AddModelError("", message);
-                        return View(model);
-
-                    }
-
-
-                    else if (response.Equals("This Account is Already exist") && infomodel.status.ToString().Equals("D"))
-                    {
-                        message = "This Customer Account Is Deleted or Deactivated";
-                        ModelState.AddModelError("", message);
-                        return View(model);
-
-
-                    }
-                    else if (response.Equals("This Account is Already exist") && infomodel.status.ToString().Equals("S"))
-                    {
-                        message = "This Customer Account Is Stoped";
-                        ModelState.AddModelError("", message);
-                        return View(model);
-
-
-                    }
                     else
                     {
-                        message = "This Customer Account Is Not Register";
-                        ModelState.AddModelError("", message);
-                        return View(model);
-
+                        message = "All Fields are required ";
+                        ModelState.AddModelError("", "Something is missing" + message);
 
                     }
-
-                }
-                else
-                {
-                    message = "All Fields are required ";
-                    ModelState.AddModelError("", "Something is missing" + message);
-
                 }
             }
             catch (Exception ex)
@@ -232,69 +128,74 @@ namespace Cpanel.Controllers
         }
 
         [HttpPost]
-        public ActionResult ResetCustprocess(Customerinfopass passedmodel)
+        public ActionResult ResetCustprocess(string agent_code)
         {
             if (Session["user_name"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
-            Customerinfopass model = new Customerinfopass();
-            if (passedmodel.Branch != null)
-            {
-                model = new Customerinfopass();
-                String userbranch = Session["user_branch"].ToString();
-                model = ds.GetUserinfoData(passedmodel.Branch);
-                model.Branches = ds.PopulateBranchs(model.BranchCode, passedmodel.Branch);
-                model.AccTypes = ds.PopulateAccountTypes(passedmodel.Branch);
-                model.Currencies = ds.PopulateCurrencies(model.CurrencyCode);
+            Agent model = new Agent();
 
-                model.catgories = ds.GetGatgories();
-                return View("ResetCust", model);
-            }
-            else
-            {
-                String userbranch = "";
-                if (Session["addaccountresult"] != null)
-                {
-                    ViewBag.SuccessMessage = Session["addaccountresult"].ToString();
-                    Session["addaccountresult"] = null;
-                }
+            model = new Agent();
+            String userdepartment = Session["user_department"].ToString();
+            model = ds.GetUserinfoData(agent_code);
+           // model.name = Session["agentname"].ToString();
 
-                userbranch = Session["user_branch"].ToString();
-                model.Branches = ds.PopulateBranchs(userbranch);
-                model.AccTypes = ds.PopulateAccountTypes();
-                model.Currencies = ds.PopulateCurrencies();
-                model.catgories = ds.GetGatgories();
-                return View("ResetCust", model);
-            }
-            
+            return View("ResetCust", model);
+
+
         }
 
-        public ActionResult smspassword(string password,string account)
+        public ActionResult smspassword(string password,string agentcode)
         {
-            custinfo customerinformations = ds.getcustinfo("","","","","",account);
+            //custinfo customerinformations = ds.getagentinfo(agentcode);
+            resetpass model1 = new resetpass();
+            model1 = (resetpass)Session["presetpassresult"];
+            
             //string msg = "Your Account temporery password is : "+password;
-            //string msg = "تم إعادة تعين كلمه المرور الخاص بك. ويمكنك الدخول عن طريق كلمة السر : " + password + " .";
-            string response = core.sendpredefinedsms(customerinformations.user_id, password,"3", customerinformations.user_mobile);
+            string msg = "تم إعادة تعين كلمه المرور الخاص بك. ويمكنك الدخول عن طريق كلمة السر : " + password + " .";
+            //string response = core.SendSMS( password,"3", customerinformations.phone);
+
+             string response = core.SendSMS(msg, model1.phone);
+           // string response = "{\"Response\":\"{\\\"success\\\":true,\\\"info\\\":\\\"unexpected_error\\\",\\\"details\\\":null}\",\"Request\":{\"flag\":\"Internetbanking\",\"Message\":\"تم إعادة تعين كلمه المرور الخاص بك. ويمكنك الدخول عن طريق كلمة السر : 68940957 .\",\"Authentication\":\"Card\",\"Channel\":\"InternetBanking\",\"lang\":1,\"uuid\":\"ba4d3c30-350f-44f7-8e84-4400430eb204\",\"Phone_No\":null}}";
             JObject jobj = new JObject();
             jobj = JObject.Parse(response);
             dynamic result = jobj;
 
             var errorCode = result.errorcode;
             var errormsg = result.errormsg;
-            var Status = result.status;
+            string res = result.Response;
+            var res1 = result.Request;
+            JObject jobj2 = new JObject();
+            jobj2 = JObject.Parse(res);
+            dynamic result2 = jobj2;
+            // var Status = result.success;
+            var Status = result2.success;
 
-            if (Status == 1)
+            if (Status == "true")
             {
-                string custname = customerinformations.name;
-                string customeraccount = account;
-                string usershorSthand = "23" + customeraccount.Substring(3, 3) + customeraccount.Substring(13);
-                string adminbranch = ds.getbranchnameenglish(Session["user_branch"].ToString());
-                 int res = ds.insertadminslog(Session["UserId"].ToString(), Session["user_name"].ToString(), adminbranch, Session["user_roleid"].ToString(), Session["user_status"].ToString(), "Reset password sent to customer vis sms", usershorSthand + " - " + custname, DateTime.Now.ToString());
+                //string custname = customerinformations.name;
+                //string customeraccount = account;
+                //string usershorSthand = "23" + customeraccount.Substring(3, 3) + customeraccount.Substring(13);
+                //string adminbranch = ds.getbranchnameenglish(Session["user_branch"].ToString());
+                // ds.insertadminslog(Session["UserId"].ToString(), Session["user_name"].ToString(), adminbranch, Session["user_roleid"].ToString(), Session["user_status"].ToString(), "Reset password sent to customer vis sms", usershorSthand + " - " + custname, DateTime.Now.ToString());
+
+                Agent model = new Agent();
+                // model = (Agent)Session["model"];
+                model.UserName = Session["user_name"].ToString();
+                model.RoleId = Session["user_roleid"].ToString();
+                model.UserId = Session["UserId"].ToString();
+                model.UserStatus = Session["user_status"].ToString();
+
+
+                string admindepartment = ds.getdepartmentnameenglish(Session["user_department"].ToString());
+               // ds.insertadminslog(model.UserId, model.UserName, admindepartment, model.RoleId, model.UserStatus, "Reset password sent to customer vis sms", customerinformations.agentcode + " - " + customerinformations.agentname, DateTime.Now.ToString());
+                ds.insertadminslog(model.UserId, model.UserName, admindepartment, model.RoleId, model.UserStatus, "Reset password sent to customer vis sms", agentcode + " - " + model1.name, DateTime.Now.ToString());
+
 
                 TempData["Success"] = true;
                 ViewBag.ResponseStat = "Successful";
@@ -320,13 +221,15 @@ namespace Cpanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
             resetpass model = new resetpass();
 
             model = (resetpass)Session["presetpassresult"];
+          
+
             return View(model);
         }
 

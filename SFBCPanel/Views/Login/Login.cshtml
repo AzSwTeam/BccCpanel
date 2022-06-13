@@ -1,227 +1,503 @@
-﻿@model  SFBCPanel.Models.Loginmodel
+﻿@model SFBCPanel.Models.Loginmodel
 
 @{
     Layout = null;
 }
 
-<!DOCTYPE html>
-
-<html>
+<html lang="en">
 <head>
-    <meta name="viewport" content="width=device-width" />
-    <link href="~/Images/logo high ROS W Back-compressed.jpg" rel="shortcut icon" type="image/x-icon" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="~/Scripts/jquery-3.4.1.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+    <title> Login</title>
     <style>
-        body {
-            /*background-image: linear-gradient(#00853B, #00AF50);*/
-            background-color: #00AF50;
-            background-image: url('../../Images/pixel-weave.png');
-            /*background-repeat: no-repeat;*/
-            background-attachment: fixed;
-            height: 100%;
-            margin: 0;
-            ;
+        @@import url(https://fonts.googleapis.com/css?family=Roboto:300);
+
+        html {
+            font-size: 14px;
+            /*background: #ffffff;*/ /*//6c7d8c*/
+            /*background-image: url("https://www.transparenttextures.com/patterns/beige-paper.png");*/
+            background-color: #454c4f;
+            background-image: url('../../Images/brick-wall.png');
+        }
+
+        /*body {
+            background-color: #6c7d8c;
+            background-image: url("https://www.transparenttextures.com/patterns/beige-paper.png");
+            color: #454749;
             display: flex;
             align-items: center;
-            color: white;
-            font-family: "Montserrat", sans-serif;
-            font-size: 14px;
             justify-content: center;
+            font-family: 'Source Sans Pro', sans-serif;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: Monoton, sans-serif;
+            margin-bottom: .5rem;
+        }
+
+        .tile {
+            background-color: #ffffff;
+            border-radius: .7rem;
+            box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.2), 0 0.25rem 0.25rem rgba(0, 0, 0, 0.2);
+            position: relative;
+            width: 100%;
+            min-width: 400px;
+            max-width: 24rem;
+            overflow: hidden;
+        }
+
+            .tile .tile-header {
+                margin-left: 35%;*/ /*//50px;**/
+        /*margin-top: 40px;
+                background-position: center;
+                background-size: cover;
+                height: 7rem;*/ /*//12*/
+        /*border-color: #6c7d8c;
+            }
+
+            .tile .tile-body {
+                padding: 2rem;
+            }
+
+        .form-input {
+            display: block;
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+            .form-input > .material-icons {
+                position: absolute;
+                font-size: 1.5rem;
+                top: 1.2rem;
+            }
+
+                .form-input > .material-icons ~ input, .form-input > .material-icons ~ .label, .form-input > .material-icons ~ .underline {
+                    margin-left: 2.25rem;
+                    width: calc(100% - 2.25rem);
+                }
+
+            .form-input input {
+                border: none;
+                box-shadow: none;
+                padding-top: 1.5rem;
+                padding-right: 0;
+                padding-bottom: 0.5rem;
+                padding-left: 0;
+                outline-style: none;
+                width: 100%;
+            }
+
+                .form-input input ~ .label {
+                    color: #868e96;
+                    font-size: 1rem;
+                    margin: 0;
+                    pointer-events: none;
+                    position: absolute;
+                    top: 1.5rem;
+                    left: 0;
+                    transition: top .2s,font .2s;
+                    z-index: 1;
+                }
+
+                .form-input input ~ .underline {
+                    background-color: #6c7d8c;*/ /*#DFB748;*/ /* #bdc1c5;*/
+        /*height: 1px;
+                    width: 100%;
+                    position: absolute;
+                    bottom: 0;
+                }
+
+                .form-input input:hover ~ .underline, .form-input input:focus ~ .underline {
+                    background-color: #6c7d8c;*/ /*#DFB748;*/ /*#07beb8;*/
+        /*}
+
+                .form-input input:hover ~ .label, .form-input input:focus ~ .label {
+                    color: #6c7d8c;*/ /*#DFB748;*/ /*#07beb8;*/
+        /*}
+
+                .form-input input:focus ~ .underline {
+                    height: 2px;
+                }
+
+                .form-input input:focus ~ .label, .form-input input:valid ~ .label {
+                    top: 0;
+                    font-size: 0.85rem;
+                }
+
+                .form-input input:-webkit-autofill ~ .label {
+                    top: 0;
+                    font-size: 0.85rem;
+                }
+
+        .btn {
+            border-radius: .5rem;
+            display: inline-block;
+            background-color: #EB621D;*/ /* #D27119;*/ /* #F58221;*/ /*#8D540B;*/
+        /*color: #ffffff;
+            padding-top: 0.5rem;
+            padding-right: 1rem;
+            padding-bottom: 0.5rem;
+            padding-left: 1rem;
+            margin-left: 40%;
+        }
+
+        .btn, [role="button"], [type="button"] {
+            -ms-touch-action: manipulation;
+            touch-action: manipulation;
+            cursor: pointer;
+        }
+
+        .btn-irenic {
+            background-color: #6c7d8c;*/ /*#DFB748;*/ /*#07beb8; */
+        /*color: white;
+        }
+
+            .btn-irenic:hover, .btn-irenic:focus, .btn-irenic:active {
+                background-color: #6c7d8c;*/ /*#DFB748;*/ /* #06a5a0;*/
+        /*}
+
+        */
+        /* .submit-container {
+            position: relative;
+        }
+
+        .submit-container #submit {
+            position: relative;
+            z-index: 2;
+            outline: none;
+            opacity: 1;
+            transition: transform .1s ease-in, opacity .1s ease-in, border-radius .1s ease-in;
+            right: -1px;
+        }
+
+            .submit-container #submit span {
+                opacity: 1;
+                transition: opacity .1s ease-in;
+            }
+
+            .submit-container #submit.pending {
+                transform: scale(0.55, 1.5);
+                background-color: #07beb8;
+                opacity: 1;
+            }
+
+                .submit-container #submit.pending span {
+                    opacity: 0;
+                }
+
+                .submit-container #submit.pending ~ .login-pending {
+                    opacity: 1;
+                    transform: scale(1, 1);
+                    z-index: 3;
+                }
+
+            .submit-container #submit.granted ~ .login-pending {
+                opacity: 1;
+                transform: translate(-9rem, -11rem) scale(18, 18);
+                z-index: 3;
+            }
+
+                .submit-container #submit.granted ~ .login-pending .spinner {
+                    opacity: 0;
+                }
+
+                .submit-container #submit.granted ~ .login-pending .login-granted-content {
+                    opacity: 1;
+                }
+
+        .submit-container .login-pending {
+            height: 3rem;
+            width: 3rem;
+            background-color: #07beb8;
+            position: center;
+            border-radius: 50%;
+            right: 1rem;
+            bottom: -0.5rem;
+            opacity: 0;
+            overflow: hidden;
+            transform: translate(0, 0) scale(0.5, 0.5);
+            transition: transform .2s ease-in, scale .2s ease-in;
+            z-index: 1;
+        }
+
+            .submit-container .login-pending .login-granted-content {
+                background-image: url(https://res.cloudinary.com/dgmilxzy7/image/upload/c_scale,w_700,o_25,b_rgb:07beb8/v1506735375/CodePen/ViddenPixel.jpg);
+                background-position: center;
+                background-size: cover;
+                color: #ffffff;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 100%;
+                width: 100%;
+                opacity: 0;
+                position: center;
+                top: 0;
+                left: 0;
+                transition: opacity .2s ease-in .2s;
+                text-shadow: 0px 0px 20px #ffffff;
+            }
+
+                .submit-container .login-pending .login-granted-content .material-icons {
+                    font-size: 5px;
+                    position: center;
+                    left: 1.25px;
+                }*/
+
+
+        .label {
+            display: inline;
+            padding: .2em .6em .3em;
+            font-size: 75%;
+            font-weight: 500;
+            line-height: 1;
+            text-align: right;
+            margin-bottom: 3%;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: .25em;
+            color: #EB621D;
+            font-weight: bold;
+            font-size: 25px;
+        }
+
+        /*.input {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            border: 1px solid #9f9f9f;
+            font-size: 1rem;
+            transition: border-color 0.4s ease-out;
+            box-shadow: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }*/
+
+        body {
+            font-family: 'Cairo';
+        }
+
+        .login-page {
+            /* background-image: url("https://www.transparenttextures.com/patterns/beige-paper.png");*/
+            width: 380px; /*360px;*/
+           /* padding: 1% 0 0;*/
+            margin: auto;
+            margin-top: 5%;
+            background: #ffffff; /*//6c7d8c*/
+            background-image: url('../../Images/beige-paper.png');
+
+            border-radius: 5px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: all .5s ease-in-out;
+            z-index: 2;
+        }
+
+        .form {
+            /*background-image: url("https://www.transparenttextures.com/patterns/beige-paper.png");*/
+            position: relative;
+            z-index: 1;
+            /* background: #ffffff;*/
+            max-width: 380px; /*360px;*/
+            margin: 0 auto 100px;
+            padding: 45px;
+            text-align: center;
+            box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.2), 0 5px 5px 0 rgba(0, 0, 0, 0.24);
+            border-radius: 10px;
+        }
+
+            .form input {
+                border-radius: 10px;
+                font-family: "Roboto", sans-serif;
+                outline: 0;
+                /* background: #f2f2f2;*/
+                background: #ffffff;
+                width: 100%;
+                border: 0;
+                margin: 0 0 15px;
+                padding: 15px;
+                box-sizing: border-box;
+                font-size: 14px;
+            }
+
+
+            /*
+        .btn {
+            width: 80px;
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #218388;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            transition-duration: 1.5s;
+        }
+
+            .btn:hover {
+                background-color: rgba(255,255,255,.1);
+                border: solid 2px #218388;
+                transition-duration: 1.5s;
+            }*/
+
+            .form .button:hover {
+                background-color: rgba(255,255,255,.1);
+                border: solid 2px #218388;
+                transition-duration: 1.5s;
+            }
+
+            .form button {
+                /*border-radius: 10px;
+                font-family: "Roboto", sans-serif;
+                text-transform: uppercase;
+                outline: 0;
+                background: #F4D463;
+                width: 40%;*/ /* 100%;*/
+                /*border: 0;
+                padding: 15px;
+                color: #ffffff;
+                font-size: 14px;
+                -webkit-transition: all 0.3 ease;
+                transition: all 0.3 ease;
+                cursor: pointer;*/
+                width: 80px;
+                margin-top: 20px;
+                padding: 10px;
+                background-color: #EB621D; /* #218388;*/
+                color: white;
+                border: none;
+                border-radius: 20px;
+                transition-duration: 1.5s;
+            }
+            /*
+                .form button:hover,
+                .form button:active,
+                .form button:focus {
+                    background:  #C7942C;
+                }*/
+
+            .form .message {
+                margin: 15px 0 0;
+                color: #b3b3b3;
+                font-size: 12px;
+            }
+
+                .form .message a {
+                    color: #C7942C;
+                    text-decoration: none;
+                }
+
+            .form .register-form {
+                display: none;
+                margin: auto;
+            }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+            .container:before,
+            .container:after {
+                content: "";
+                display: block;
+                clear: both;
+            }
+
+            .container .info {
+                margin: 50px auto;
+                text-align: center;
+            }
+
+                .container .info h1 {
+                    margin: 0 0 15px;
+                    padding: 0;
+                    font-size: 36px;
+                    font-weight: 300;
+                    color: #1a1a1a;
+                }
+
+                .container .info span {
+                    color: #4d4d4d;
+                    font-size: 12px;
+                }
+
+                    .container .info span a {
+                        color: #000000;
+                        text-decoration: none;
+                    }
+
+                    .container .info span .fa {
+                        color: #ef3b3a;
+                    }
+
+        body {
+            /* background: #ffffff;*/ /* fallback for old browsers */
+            /*background: #ffffff;
+            background: #ffffff;
+            background: #ffffff;
+            background: #ffffff;*/
+            /* background-color: #6c7d8c;*/
+            /*  background-image: url("https://www.transparenttextures.com/patterns/beige-paper.png");*/
+            /*  background-image: url('../../Content/Images/arches.png');*/
+            font-family: "Roboto", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
             overflow: hidden;
         }
 
         .validation-summary-errors {
             color: red;
         }
-
-        a {
-            color: white;
-            text-decoration: none;
-            font-weight: bold;
-            outline: none;
-            transition: all 0.2s;
-        }
-
-            a:hover,
-            a:focus {
-                color: #fdc654;
-                transition: all 0.2s;
-            }
-
-        html {
-            height: 100%;
-        }
-
-        .login-card {
-            padding: 32px 32px 0;
-            box-sizing: border-box;
-            text-align: center;
-            width: 100%;
-            display: flex;
-            height: 100%;
-            max-height: 740px;
-            max-width: 350px;
-            flex-direction: column;
-        }
-
-        .login-card-content {
-            flex-grow: 2;
-            justify-content: center;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .login-card-footer {
-            padding: 32px 0;
-        }
-
-        h2 .highlight {
-            color: #fdc654;
-        }
-
-        h2 {
-            font-size: 32px;
-            margin: 0;
-        }
-
-        h3 {
-            color: white;
-            font-size: 14px;
-            line-height: 18px;
-            margin: 0;
-        }
-
-        .header {
-            margin-bottom: 50px;
-        }
-
-        .logo {
-            border-radius: 40px;
-            width: 200px;
-            height: 200px;
-            display: flex;
-            justify-content: center;
-            margin: 0 auto 16px;
-            background: rgba(255, 255, 255, 0.1);
-            align-items: center;
-        }
-
-        button {
-            background: white;
-            display: block;
-            color: #FDC654;
-            width: 100%;
-            border: none;
-            border-radius: 40px;
-            padding: 12px 0;
-            text-transform: uppercase;
-            font-weight: bold;
-            margin-bottom: 32px;
-            outline: none;
-        }
-
-        .form-field {
-            margin-bottom: 16px;
-            width: 100%;
-            position: relative;
-        }
-
-            .form-field .icon {
-                position: absolute;
-                background: white;
-                color: #FDC654;
-                left: 0;
-                top: 0;
-                display: flex;
-                align-items: center;
-                height: 100%;
-                width: 40px;
-                height: 40px;
-                justify-content: center;
-                border-radius: 20px;
-            }
-
-                .form-field .icon:after {
-                    content: "";
-                    display: block;
-                    width: 0;
-                    height: 0;
-                    border: 12px solid transparent;
-                    border-left: 12px solid white;
-                    position: absolute;
-                    top: 8px;
-                    right: -20px;
-                }
-
-            .form-field input {
-                border: 1px solid rgba(255, 255, 255, 0.2);
-                text-align: center;
-                width: 100%;
-                border-radius: 16px;
-                height: 36px;
-                background: rgba(255, 255, 255, 0.1);
-                color: white;
-                outline: none;
-                transition: all 0.2s;
-            }
-
-                .form-field input::placeholder {
-                    color: white;
-                }
-
-                .form-field input:hover,
-                .form-field input:focus {
-                    background: white;
-                    color: #FDC654;
-                    transition: all 0.2s;
-                }
-
-                    .form-field input:hover::placeholder {
-                        color: #FDC654;
-                    }
     </style>
-    <title>Login</title>
 </head>
-
 <body>
+    <div class="login-page" @*style="margin-top:-2%"*@>
 
-    <div class="login-card">
-        <div class="login-card-content">
-            <div class="header">
-                <div style="padding-right:42%">
-                    <img src="~/Images/fcb-transparent-logo.png" style="width:170%;height:170%" />
-                </div>
-                <h2>FCB<span class="highlight"> Control Panel</span></h2>
-                <h3>Login</h3>
-            </div>
-            <div class="form">
-                @using (Html.BeginForm(new { id = "form" }))
-                {
+        <div class="form">
+            @*<img src="~/image/new_logo-bg-login.png" />*@
+            <img src="~/Images/logo_remove(1).png" />
+            </br>
+            </br>
+            @*<label class="label"> AZ Technology </label>*@
+
+            @using (Html.BeginForm(new { id = "form" }))
+            {
+                <form class="register-form">
                     @Html.AntiForgeryToken()
-                    <div class="form-field username">
-                        <div class="icon">
-                            <i class="far fa-user"></i>
-                        </div>
-                        @Html.TextBoxFor(model => model.Username, new { @placeholder = "Username", @type = "text" })
-                    </div>
-                    <div class="form-field password">
-                        <div class="icon">
-                            <i class="fas fa-lock"></i>
-                        </div>
-                        @Html.TextBoxFor(model => model.Password, new { minlength = "8", maxlength = "20", pattren = "\\[A-Za-z0-9]{8,20}", @placeholder = "Password", @type = "password", @style = "font-family: 'Roboto', sans-serif;" })
-                    </div>
-                    <button type="submit" style="color:#00853B;">
-                        Login
-                    </button>
-                    <div>
-                        @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger", @style = "color:red" })
-                    </div>
+                    @*<label> User Name : </label>*@
+                    @Html.TextBoxFor(model => model.Username, new { @class = "", @placeholder = "Username", @style = "font-family: 'Roboto', sans-serif;" })
+                    @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger", @style = "color:red" })
                     @Html.ValidationSummary(true)
-                }
-            </div>
+                    @*<label> Password  : &nbsp; </label>*@
+                    @Html.TextBoxFor(model => model.Password, new
+                   {
+                       @class = "",
+                       minlength = "8",
+                       maxlength = "20",
+                       pattren = "\\[A-Za-z0-9]{8,20}",
+                       @placeholder = "Password",
+                       @type = "password",
+                       @style = "font-family: 'Roboto', sans-serif;"
+                   })
+                    @Html.ValidationMessageFor(model => model.Password, "", new { @class = "text-danger", @style = "color:red" })
+                    <br />
+                    <button>Login</button>
+
+                    @*<button type="submit" onclick='submitanddisable();' class="btn">LOGIN</button>*@
+
+
+                </form>
+            }
         </div>
     </div>
 </body>
 </html>
 <script>
-    document.getElementsByTagName("h1")[0].style.fontSize = "80px";
+    $(".message a").click(function () {
+        $("form").animate({ height: "toggle", opacity: "toggle" }, "slow");
+    });
 </script>

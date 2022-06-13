@@ -31,16 +31,268 @@ namespace SFBCpanel.Controllers
                 ViewBag.SuccessMessage = Session["message"].ToString();
                 Session["message"] = null;
             }
-            CustomerRegBankinfo model = new CustomerRegBankinfo();
-            String userbranch = Session["user_branch"].ToString();
-            model.Branches = ds.PopulateBranchs(userbranch);
-            model.AccTypes = ds.PopulateAccountTypes();
-            model.Currencies = ds.PopulateCurrencies();
+            Custreport model = new Custreport();
+            List<SelectListItem> transaction_names_list = new List<SelectListItem>();
+            transaction_names_list.Add(new SelectListItem { Text = "AgentType", Value = "AgentType" });
+            transaction_names_list.Add(new SelectListItem { Text = "Corporate", Value = "Corporate" });
+            transaction_names_list.Add(new SelectListItem { Text = "commercial register ", Value = "commercial register " });
+            List<SelectListItem> transactions_statuses = new List<SelectListItem>();
+            transactions_statuses.Add(new SelectListItem { Text = "AgentGroup", Value = "AgentGroup" });
+            transactions_statuses.Add(new SelectListItem { Text = "Successful", Value = "Secussfully" });
+            transactions_statuses.Add(new SelectListItem { Text = "Failed", Value = "Failed" });
 
-            model.catgories = ds.GetGatgories();
-            model.Channels = ds.Channels();
+            model.transactions_names = transaction_names_list;
+            model.transactions_statuses = transactions_statuses;
             Session["regmodel"] = model;
             return View(model);
+        }
+
+        public ActionResult CreateAgent()
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_branch"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            Custreport model = new Custreport();
+            //model.Branches = ds.PopulateBranchs();
+
+            List<SelectListItem> transaction_names_list = new List<SelectListItem>();
+            transaction_names_list.Add(new SelectListItem { Text = "AgentType", Value = "AgentType" });
+            transaction_names_list.Add(new SelectListItem { Text = "Corporate", Value = "Corporate" });
+            transaction_names_list.Add(new SelectListItem { Text = "commercial register", Value = "commercial register " });
+            List<SelectListItem> transactions_statuses = new List<SelectListItem>();
+            transactions_statuses.Add(new SelectListItem { Text = "AgentGroup", Value = "AgentGroup" });
+            transactions_statuses.Add(new SelectListItem { Text = " Group A", Value = "Group A" });
+            transactions_statuses.Add(new SelectListItem { Text = "Group B", Value = "Group B" });
+            transactions_statuses.Add(new SelectListItem { Text = "Group C", Value = "Group C" });
+
+            model.transactions_names = transaction_names_list;
+            model.transactions_statuses = transactions_statuses;
+
+            List<CustomerTransferReportViewModel> creditapitransactions = new List<CustomerTransferReportViewModel>();
+            creditapitransactions.Add(new CustomerTransferReportViewModel()
+            {
+
+                agent_type = "Corporate",
+                agent_group = "A",
+                agent_code = "0009",
+                name = "AZ",
+                phone_no = "0900000000",
+                delegator_name = "Admin",
+                status = "Authorized",
+
+            });
+            creditapitransactions.Add(new CustomerTransferReportViewModel()
+            {
+
+                agent_type = "commercial register",
+                agent_group = "B",
+                agent_code = "0001",
+                name = "AZ",
+                phone_no = "0900000001",
+                delegator_name = "Admin",
+                status = "Pending",
+
+            });
+            Session["creditapitransactions"] = creditapitransactions;
+
+            // Session["Printcreditapitransactions"] = Printcreditapitransactions;
+            return View(model);
+        }
+        public JsonResult FilterCreateAgent(string Agent_Type, string Agent_Group, string Agent_Code, string Name, string Phone, string Delegator)
+        {
+
+            List<CustomerTransferReportViewModel> creditapitransactions = new List<CustomerTransferReportViewModel>();
+            creditapitransactions.Add(new CustomerTransferReportViewModel() {
+
+                agent_type = Agent_Type,
+                agent_group = Agent_Group,
+                agent_code = Agent_Code,
+                name = Name,
+                phone_no = Phone,
+                delegator_name = Delegator,
+                status = "Authorized",
+            });
+            Session["creditapitransactions"] = creditapitransactions;
+            JsonResult data = Json(new { data = creditapitransactions }, JsonRequestBehavior.AllowGet);
+            data.MaxJsonLength = int.MaxValue;
+            return data;
+        }
+
+
+        public ActionResult AgentGroup()
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_branch"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            Custreport model = new Custreport();
+            // model.Branches = ds.PopulateBranchs();
+
+            //List<SelectListItem> transaction_names_list = new List<SelectListItem>();
+            //transaction_names_list.Add(new SelectListItem { Text = "AgentType", Value = "AgentType" });
+            //transaction_names_list.Add(new SelectListItem { Text = "Corporate", Value = "Corporate" });
+            //transaction_names_list.Add(new SelectListItem { Text = "commercial register ", Value = "commercial register " });
+            //List<SelectListItem> transactions_statuses = new List<SelectListItem>();
+            //transactions_statuses.Add(new SelectListItem { Text = "AgentGroup", Value = "AgentGroup" });
+            //transactions_statuses.Add(new SelectListItem { Text = "Successful", Value = "Secussfully" });
+            //transactions_statuses.Add(new SelectListItem { Text = "Failed", Value = "Failed" });
+
+            //model.transactions_names = transaction_names_list;
+            //model.transactions_statuses = transactions_statuses;
+
+            List<CustomerTransferReportViewModel> creditapitransactions = new List<CustomerTransferReportViewModel>();
+            creditapitransactions.Add(new CustomerTransferReportViewModel()
+            {
+
+                Name = "Group A",
+                Quantity = "33 Tons",
+                create_date = "04/01/2022",
+                Operator = "Admin",
+
+            });
+
+            creditapitransactions.Add(new CustomerTransferReportViewModel()
+            {
+
+                Name = "Group B",
+                Quantity = "70 Tons",
+                create_date = "03/01/2022",
+                Operator = "Admin",
+
+            });
+            creditapitransactions.Add(new CustomerTransferReportViewModel()
+            {
+
+                Name = "Group C",
+                Quantity = "150 Tons",
+                create_date = "01/01/2022",
+                Operator = "Admin",
+
+            });
+            Session["creditapitransactions"] = creditapitransactions;
+
+            // Session["Printcreditapitransactions"] = Printcreditapitransactions;
+            return View(model);
+        }
+        public JsonResult FilterAgentGroup(string Name, string Quantity)
+        {
+            string creation_defult = "04/01/2022";
+            string oper = "Admin";
+            List <CustomerTransferReportViewModel> creditapitransactions = new List<CustomerTransferReportViewModel>();
+            
+            creditapitransactions.Add(new CustomerTransferReportViewModel()
+            {
+
+                Name = Name,
+                Quantity = Quantity + "Tons",
+                create_date = creation_defult,
+                Operator = oper,
+
+               
+            });
+
+            
+            Session["creditapitransactions"] = creditapitransactions;
+            JsonResult data = Json(new { data = creditapitransactions }, JsonRequestBehavior.AllowGet);
+            data.MaxJsonLength = int.MaxValue;
+            return data;
+        }
+
+
+        public ActionResult ShareType()
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_branch"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            Custreport model = new Custreport();
+           // model.Branches = ds.PopulateBranchs();
+
+            List<SelectListItem> transaction_names_list = new List<SelectListItem>();
+            transaction_names_list.Add(new SelectListItem { Text = "Select Group", Value = "Select Group" });
+            transaction_names_list.Add(new SelectListItem { Text = "Group A", Value = "Group A" });
+            transaction_names_list.Add(new SelectListItem { Text = "Group B", Value = "Group B" });
+            transaction_names_list.Add(new SelectListItem { Text = "Group C ", Value = "Group C" });
+            List<SelectListItem> transactions_statuses = new List<SelectListItem>();
+            transactions_statuses.Add(new SelectListItem { Text = "select period", Value = "select period" });
+            transactions_statuses.Add(new SelectListItem { Text = "Daily", Value = "Daily" });
+            transactions_statuses.Add(new SelectListItem { Text = "Twice aweek", Value = "Twice aweek" });
+            transactions_statuses.Add(new SelectListItem { Text = "Weekly", Value = "Weekly" });
+            transactions_statuses.Add(new SelectListItem { Text = "Not Assign", Value = "Not Assign" });
+
+            //model.transactions_names = transaction_names_list;
+            model.transactions_names = transaction_names_list;
+            model.transactions_statuses = transactions_statuses;
+
+            List<CustomerTransferReportViewModel> creditapitransactions = new List<CustomerTransferReportViewModel>();
+             creditapitransactions.Add(new CustomerTransferReportViewModel()
+            {
+
+                Group = "Group A",
+                Period = "weekly",
+                create_date = "03/01/2022",
+                Operator = "Admin",
+            });
+             Session["creditapitransactions"] = creditapitransactions;
+
+            // Session["Printcreditapitransactions"] = Printcreditapitransactions;
+            return View(model);
+        }
+        //public JsonResult FilterShareTypes( string Group, string Period)
+        //{
+        //    string creation_defult = "04/01/2022";
+        //    string oper = "Admin";
+
+        //    List<CustomerTransferReportViewModel> creditapitransactions = new List<CustomerTransferReportViewModel>();
+        //    creditapitransactions.Add(new CustomerTransferReportViewModel()
+        //    {
+
+        //        Group = Group,
+        //        Period = Period,
+        //        create_date = creation_defult,
+        //        Operator = oper,
+        //    });
+        //    Session["creditapitransactions"] = creditapitransactions;
+        //    JsonResult data = Json(new { data = creditapitransactions }, JsonRequestBehavior.AllowGet);
+        //    data.MaxJsonLength = int.MaxValue;
+        //    return data;
+        //}
+
+        public JsonResult FilterShareTypes(string Group, string Period)
+        {
+            string creation_defult = "04/01/2022";
+            string oper = "Admin";
+            List<CustomerTransferReportViewModel> creditapitransactions = new List<CustomerTransferReportViewModel>();
+
+            creditapitransactions.Add(new CustomerTransferReportViewModel()
+            {
+
+
+                Group = Group,
+                Period = Period,
+                create_date = "04/01/2022",
+                Operator = "Admin",
+
+            });
+
+
+            Session["creditapitransactions"] = creditapitransactions;
+            JsonResult data = Json(new { data = creditapitransactions }, JsonRequestBehavior.AllowGet);
+            data.MaxJsonLength = int.MaxValue;
+            return data;
         }
 
         [HttpPost]

@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>@ViewBag.Title - FCB CPanel</title>
+    <title>@ViewBag.Title - BCC CPanel</title>
 
     <!-- Bootstrap CSS CDN -->
     <link href="~/Content/bootstrap(downloaded).min.css" rel="stylesheet" />
@@ -20,19 +20,19 @@
     <script src="~/Content/bootstrap.min.js"></script>
     <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/Content/style.css">
-    <link href="~/Images/almozaree_bg_.png" rel="shortcut icon" type="image/x-icon" />
+    <link href="~/Images/app-icon_preview_rev_1.png" rel="shortcut icon" type="image/x-icon" />
 
     <script src="~/Scripts/sweetalert2.9.js"></script>
 
     <style rel=stylesheet>
         .navready {
             min-height: 100vh;
-            background-color: #008B3B;
-            background-image: url('../../Images/pixel-weave.png');
+            background-color: #EB621D; /*//#008B3B*/
+            background-image: url('../../Images/beige-paper.png');
         }
 
         #englishnavbar ul li a:hover {
-            background-color: #F39200;
+            background-color: #F39200; /* //#454c4f*/
         }
     </style>
 </head>
@@ -116,18 +116,21 @@
 @*  *@
 
 <body>
-    <div class="wrapper">
+    <div class="wrapper" style="margin-top:0.3%">
         <!-- Sidebar Holder -->
         <div class="navready">
-            <nav id="sidebar" style="width:30%;font-size:12px">
-                <div class="sidebar-header" style="background-color:#008B3B;background-image: url('../../Images/pixel-weave.png');">
-                    <a href="@Url.Action("Index", "Home")"><img src="~/Images/fcb-transparent-logo.png" style="width:80%;height:6%;position: relative;margin-left:10%" /></a>
+            <nav id="sidebar" style="width: 50%; min-height: 100%; font-size: 12px; background-color: #454c4f; background-image: url('../../Images/brick-wall.png'); border-radius: 5px">
+                @*<div class="sidebar-header" style="background-color: #008B3B; background-image: url('../../Images/pixel-weave.png');">*@
+
+                <div class="sidebar-header" style="background-color: #ffffff; background-image: url('../../Images/beige-paper.png');">
+                    <a href="@Url.Action("Index", "Home")"><img src="~/Images/app-icon_preview_rev_5.jpg" style="width:100%;height:17%;position: relative;margin-left:1%" /></a>
                 </div>
 
                 @Html.Action("TopMenu", "Home")
             </nav>
         </div>
-        <div class="container body-content" style="width:100%;height:100%;overflow-y:hidden">
+      
+        <div class="container body-content" style="overflow-x: hidden; background-color: #ffffff; background-image: url('../../Images/beige-paper.png'); border-radius:5px">  @*//width:100%;height:100%;*@
             @RenderBody()
         </div>
     </div>

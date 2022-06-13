@@ -35,5 +35,21 @@ namespace SFBCPanel.Models
         public String Channel { get; set; }
         public List<channel> SelectedChannels { get; set; }
         public String def_account { get; set; }
+
+
+        [Display(Name = "Agent Code")]
+        public string agentcode { get; set; }
+        [Display(Name = "Agent Name")]
+        public string agentname { get; set; }
+
+        [Display(Name = "Phone No")]
+        public string phone { get; set; }
+
+
+        [Display(Name = "AgentType")]
+        public string agenttype { get; set; }
+
+        [Display(Name = "Group")]
+        public string group { get; set; }
     }
 }

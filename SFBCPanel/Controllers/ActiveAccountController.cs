@@ -39,10 +39,10 @@ namespace Cpanel.Controllers
 
             CustomerRegBankinfo model = new CustomerRegBankinfo();
             String userbranch = Session["user_branch"].ToString();
-            model.Branches = ds.PopulateBranchs(userbranch);
-            model.AccTypes = ds.PopulateAccountTypes();
-            model.Currencies = ds.PopulateCurrencies();
-            model.catgories = ds.GetGatgories();
+            //model.Branches = ds.PopulateBranchs(userbranch);
+            //model.AccTypes = ds.PopulateAccountTypes();
+            //model.Currencies = ds.PopulateCurrencies();
+            //model.catgories = ds.GetGatgories();
 
             Session["regmodel"] = model;
             return View(model);

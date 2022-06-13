@@ -55,7 +55,7 @@ namespace SFBCPanel.Models
         [Display(Name ="SUBGL")]
         public String SUBGL { get; set; }
 
-        [Display(Name = "Customer Name")]
+        [Display(Name = "Agent Name")]
         public string CustomerName { get; set; }
         [Display(Name = "Customer Phone")]
         public string CustomerPhone { get; set; }
@@ -83,7 +83,7 @@ namespace SFBCPanel.Models
     public class CustomerRegBankinfo2
     {
         
-        [Display(Name = "Customer Name")]
+        [Display(Name = "Group")]
         public string CustomerName { get; set; }
         [Display(Name = "Customer Name Arabic")]
         public string CustomerNameArabic { get; set; }

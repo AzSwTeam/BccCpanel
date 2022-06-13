@@ -1,0 +1,42 @@
+﻿@model IEnumerable<SFBCPanel.Models.Agent>
+
+<div class="box-body">
+    <div class="table-responsive col-md-10 col-md-offset-1">
+
+        <table id="example1" class="display nowrap">
+            <thead>
+                <tr style="font-size:small">
+                    <th style="font-size:small" class="col-md-6">
+                        @Html.DisplayNameFor(model => model.agent_name)
+                    </th>
+                    <th style="font-size:small" class="col-md-6">
+                        @Html.DisplayNameFor(model => model.agent_code)
+                    </th>
+                    <th style="font-size:small">
+                        @Html.DisplayNameFor(model => model.action)
+                    </th>
+                </tr>
+            </thead>
+            @foreach (var item in Model)
+            {
+                <tr style="font-size:small">
+                    <td style="font-size:small">
+                        @Html.DisplayFor(modelItem => item.agent_name)
+                    </td>
+                    <td style="font-size:small">
+                        @Html.DisplayFor(modelItem => item.agent_code)
+                    </td>
+                    <td style="font-size:small;color-rendering:initial">
+                        @Html.ActionLink("Details", "Details", new { id = item.agent_id }, new { @style = "color:black;" })
+                    </td>
+                </tr>
+            }
+        </table>
+    </div>
+</div>
+
+<script>
+    setInterval(
+        $("#example1").load()
+        , 5000);
+    </script>

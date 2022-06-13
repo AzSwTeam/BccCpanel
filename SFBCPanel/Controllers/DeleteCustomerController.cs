@@ -25,10 +25,10 @@ namespace SFBCPanel.Controllers
 
 
             Customerinfopass model = new Customerinfopass();
-            model.Branches = ds.PopulateBranchs(userbranch);
-            model.AccTypes = ds.PopulateAccountTypes();
-            model.Currencies = ds.PopulateCurrencies();
-            model.catgories = ds.GetGatgories();
+            //model.Branches = ds.PopulateBranchs(userbranch);
+            //model.AccTypes = ds.PopulateAccountTypes();
+            //model.Currencies = ds.PopulateCurrencies();
+            //model.catgories = ds.GetGatgories();
 
             Session["regmodel"] = model;
             return View(model);
@@ -115,7 +115,7 @@ namespace SFBCPanel.Controllers
             {
                 model = new Customerinfopass();
                 String userbranch = Session["user_branch"].ToString();
-                model = ds.GetUserinfoData(passedmodel.Branch);
+               // model = ds.GetUserinfoData(passedmodel.Branch);
                 model.Branches = ds.PopulateBranchs(model.BranchCode, passedmodel.Branch);
                 model.AccTypes = ds.PopulateAccountTypes(passedmodel.Branch);
                 model.Currencies = ds.PopulateCurrencies(model.CurrencyCode);

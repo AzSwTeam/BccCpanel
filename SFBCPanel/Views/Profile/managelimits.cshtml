@@ -1,6 +1,9 @@
 ﻿@model  IEnumerable<SFBCPanel.Models.Transferlimit>
 
-
+@{
+    ViewBag.Title = "Group Managment";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
 <header>
     @*<script src="~/Content/jquery-1.11.3.min.js"></script>*@
     <script src="~/Content/jquery.dataTables.js"></script>
@@ -14,33 +17,33 @@
 
 <section class="content">
     <div class="row">
-        <div class="col-md-auto ">
+        <div class="col-md-12 connectedSortable">
             <!-- TABLE: LATEST Transactions -->
             <div class="box box-info">
-                <h2>Customers Profile Informations</h2><br />
-                <ol class="breadcrumb" style="font-size:medium">
-                    All Profiles
+                <h2>Agents Profile Informations</h2><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Agents Profile Informations / All Active Agents Per Group
                 </ol>
-                <div class="box-body col-md-10 col-md-offset-1">
+                <div class="box-body col-md-12 col-md-12">
                     <div class="table-responsive">
                         <table id="example1" class="display nowrap">
                             <thead>
                                 <tr>
                                     <th style="font-size:small;text-align:center">
-                                        @Html.DisplayNameFor(model => model.servicename)
+                                        @Html.DisplayNameFor(model => model.agent_code)
                                     </th>
                                     <th style="font-size:small;text-align:center">
-                                        @Html.DisplayNameFor(model => model.amount_limit)
+                                        @Html.DisplayNameFor(model => model.agent_name)
                                     </th>
                                     <th style="font-size:small;text-align:center">
-                                        @Html.DisplayNameFor(model => model.daily_limit)
+                                        @Html.DisplayNameFor(model => model.phone)
                                     </th>
                                     <th style="font-size:small;text-align:center">
-                                        @Html.DisplayNameFor(model => model.number_limit)
+                                        @Html.DisplayNameFor(model => model.status)
                                     </th>
-                                    <th style="font-size:small;text-align:center">
+                                    @*<th style="font-size:small;text-align:center">
                                         Action
-                                    </th>
+                                    </th>*@
                                 </tr>
                             </thead>
                             <tbody>
@@ -48,24 +51,24 @@
                                 {
                                     <tr>
                                         <td style="font-size:small;text-align:center" class="col-md-1">
-                                            @Html.DisplayFor(modelItem => item.servicename)
+                                            @Html.DisplayFor(modelItem => item.agent_code)
                                         </td>
                                         <td style="font-size:small;text-align:center" class="col-md-3">
-                                            @Html.DisplayFor(modelItem => item.amount_limit)
+                                            @Html.DisplayFor(modelItem => item.agent_name)
                                         </td>
                                         <td style="font-size:small;text-align:center" class="col-md-3">
-                                            @Html.DisplayFor(modelItem => item.daily_limit)
+                                            @Html.DisplayFor(modelItem => item.phone)
                                         </td>
                                         <td style="font-size:small;text-align:center" class="col-md-3">
-                                            @Html.DisplayFor(modelItem => item.number_limit)
+                                            @Html.DisplayFor(modelItem => item.status)
                                         </td>
-                                        <td class="col-md-2">
+                                        @*<td class="col-md-2">
                                             <table>
                                                 <tr>
-                                                    <td class="col-md-2"> @Html.ActionLink("update", "edit", new { roleid = item.tran_id }, new { @class = "btn btn-block btn-flat",@style="background-color:#fdc654" })</td>
+                                                    <td class="col-md-2"> @Html.ActionLink("update", "edit", new { id = item.id }, new { @class = "btn btn-block btn-flat" })</td>
                                                 </tr>
                                             </table>
-                                        </td>
+                                        </td>*@
                                     </tr>
                                 }
                             </tbody>

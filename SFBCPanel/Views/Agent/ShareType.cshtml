@@ -1,0 +1,155 @@
+﻿
+
+@model  SFBCPanel.Models.Agent
+@using SFBCPanel.Models;
+
+@{
+    ViewBag.Title = "Share Type";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    List<Agent> shareagent = Session["shareagent"] as List<Agent>;
+
+}
+
+<header>
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+    <style>
+
+        * {
+            overflow-y: visible
+        }
+
+        td {
+            font-size: small !important;
+        }
+    </style>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+        });
+    </script>
+</header>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <h3>Share Types</h3><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Agent Registeration/ Share Types
+                </ol>
+
+                @if (ViewBag.SuccessMessage != null)
+                {
+                    <div class="alert alert-success" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Success!</strong> @ViewBag.SuccessMessage
+                    </div>
+                }
+                <div class="box-body">
+                    @using (Html.BeginForm(new { id = "form" }))
+                    {
+                        <div class="col-lg-11 col-md-11 col-sm-11">
+                            <div class="form-group">
+
+                                @Html.LabelFor(model => model.group, new { @class = "control-label col-md-1" })
+                                <div class="col-md-4">
+                                    @Html.DropDownListFor(model => model.group, Model.GroupShareAgent, new { @class = "form-control ", @placeholder = "Group", @id = "group" })
+                                </div>
+                                @Html.LabelFor(model => model.period, new { @class = "control-label col-md-2" })
+                                <div class="col-md-4">
+                                    @Html.DropDownListFor(model => model.period, Model.PeriodShareAgent, new { @class = "form-control ", @placeholder = "Select Period...", @id = "period" })
+                                </div>
+                                <br />
+                                <br />
+
+
+                                <br />
+                                <br />
+                                <br />
+                                <div class="col-md-12 col-md-offset-5">
+                                    <input type="submit" onclick="submitanddisable()" value="Submit" class="btn btn-lg btn-flat btn-block" style="color:white;font-size:small" />
+                                </div>
+                                <br /><br />
+                            </div>
+                            <hr />
+                            <table id="example" class="display nowrap" style="font-size:small">
+                                <thead>
+                                    <tr>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.id)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.group)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.period)
+                                        </th>
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.create_date)
+                                        </th>
+
+                                        <th style="font-size:small">
+                                            @Html.DisplayNameFor(model => model.action)
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablebody">
+                                    @foreach (var transaction in shareagent)
+                                    {
+                                        <tr>
+
+                                            <td style="font-size:small">
+                                                @transaction.id
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.group
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.share
+                                            </td>
+                                            <td style="font-size:small">
+                                                @transaction.create_date
+                                            </td>
+
+                                            <td style="font-size:small">
+                                                @*@Html.ActionLink("Edit", "Edit", new { id = transaction.CategoryCode }, new { @style = "color:black;" }) |*@
+                                                @Html.ActionLink("Delete", "DeleteShareType", new { id = transaction.id }, new { @style = "color:black;" })
+                                            </td>
+
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <br />
+                        <br />
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <br />
+    <br />
+    <br />
+    <br />
+
+</section>
+
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <script>
+        window.setTimeout(function () {
+            $(".alert").fadeTo(500, 0).slideUp(500, function () {
+                $(this).remove();
+            });
+        }, 4000);
+    </script>
+}
+
+
+@*<script src="~/Scripts/share-type.js"></script>*@

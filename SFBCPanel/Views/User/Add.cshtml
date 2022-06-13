@@ -13,8 +13,8 @@
             <!-- Own Transfer -->
             <div class="box box-info">
                 <h2>Users Management</h2><br />
-                <ol class="breadcrumb" style="font-size:medium">
-                    Add New User
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                   User Managment / Add New User
                 </ol>
                 <div class="box-body">
                     <div class="row">
@@ -48,10 +48,10 @@
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        @Html.LabelFor(model => model.branch_name, new { @class = "control-label col-md-4" })
+                                        @Html.LabelFor(model => model.department_name, new { @class = "control-label col-md-4" })
                                         <div class="col-md-8">
-                                            @Html.DropDownListFor(model => model.BranchCode, Model.Branches, "-- Select Branch --", new { @class = "form-control ", @placeholder = "Branch..." })
-                                            @Html.ValidationMessageFor(model => model.BranchCode)
+                                            @Html.DropDownListFor(model => model.DepartmentCode, Model.Departmentes, "-- Select Department --", new { @class = "form-control ", @placeholder = "Department..." })
+                                            @Html.ValidationMessageFor(model => model.DepartmentCode)
                                         </div>
                                     </div>
                                     <br />
@@ -62,9 +62,9 @@
                                     </div>
                                 </div>
                             }
-                            <div class="form-group col-md-offset-2">
+                            @*<div class="form-group col-md-offset-2">
                                 @Html.ActionLink("Back to List", "Users", new { @class = "btn btn-lg btn-primary" })
-                            </div>
+                            </div>*@
                         </div>
                     </div>
                 </div>

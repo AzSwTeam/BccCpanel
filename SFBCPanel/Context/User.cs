@@ -63,7 +63,8 @@ namespace SFBCPanel
         public String FirstLogin;
         public String name;
         public String loginStatus;
-        private string conString = ConfigurationManager.ConnectionStrings["ConnectionString"].ConnectionString;
+        //private string conString = ConfigurationManager.ConnectionStrings["ConnectionString"].ConnectionString;
+        private string conString = "";
 
         //public object OracleType { get; private set; }
 

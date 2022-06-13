@@ -19,22 +19,23 @@
 
     <style>
         body {
+            
             overflow: visible;
         }
     </style>
 </header>
 
-<section class="content">
-    <div class="row">
-        <div class="col-md-12">
+<section class="content" style="overflow-x: auto;">
+    <div class="row" >
+        <div class="col-md-11">
             <div class="box box-info">
                 <h2>Users Management</h2><br />
-                <ol class="breadcrumb" style="font-size:medium">
-                    Users Information
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D ">
+                   Users  / Users Information
                 </ol>
                 <!-- /.box-header -->
-                <div class="box-body">
-                    <div class="col-lg-12 col-md-12 col-sm-12">
+                <div class="box-body" >
+                    <div class="col-lg-11 col-md-11 col-sm-11">
                         <table id="example" class="display nowrap" style="font-size:small">
                             <thead>
                                 <tr>
@@ -48,10 +49,13 @@
                                         @Html.DisplayNameFor(model => model.user_role)
                                     </th>
                                     <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.user_status)
+                                    </th>
+                                    <th style="font-size:small">
                                         @Html.DisplayNameFor(model => model.timedate)
                                     </th>
                                     <th style="font-size:small">
-                                        @Html.DisplayNameFor(model => model.user_branch)
+                                        @Html.DisplayNameFor(model => model.user_department)
                                     </th>
                                     <th style="font-size:small">
                                         @Html.DisplayNameFor(model => model.action)
@@ -60,40 +64,39 @@
                                     <th style="font-size:small">
                                         @Html.DisplayNameFor(model => model.action_on_user)
                                     </th>
-                                    <th style="font-size:small">
-                                        @Html.DisplayNameFor(model => model.user_status)
-                                    </th>
+                                   
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach (var item in Model.OrderBy(item => item.user_id))
                                 {
-                                    <tr>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.user_id)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.user_name)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.user_role)
-                                        </td>
-                                        <td style="font-size:smaller">
-                                            @Html.DisplayFor(modelItem => item.timedate)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.user_branch)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.action)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.action_on_user)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.user_status)
-                                        </td>
-                                    </tr>
+                                <tr>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.user_id)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.user_name)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.user_role)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.user_status)
+                                    </td>
+                                    <td style="font-size:smaller">
+                                        @Html.DisplayFor(modelItem => item.timedate)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.user_department)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.action)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.action_on_user)
+                                    </td>
+                                   
+                                </tr>
                                 }
                             </tbody>
                         </table>

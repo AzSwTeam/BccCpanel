@@ -1,0 +1,181 @@
+﻿@model SFBCPanel.Models.CPanel_ProfileManagement
+
+@{
+    ViewBag.Title = " Communication Agent";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<header>
+    @*<script src="~/Content/jquery-1.11.3.min.js"></script>*@
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+
+    <script>
+        $(document).ready(function () {
+            $('#example').DataTable({
+                "paging": false,
+                "ordering": false,
+                "info": false
+            });
+        });
+    </script>
+</header>
+
+<section class="content">
+    <div class="row">
+        <!-- Left col -->
+        <section class="col-md-12 connectedSortable">
+            <!-- Own Transfer -->
+            <div class="box box-info">
+                <h2>Communication for Agent </h2><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                         Send SMS to Agent
+                </ol>
+
+                @if (ViewBag.SuccessMessage != null)
+                {
+                    <div class="alert alert-success" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Success!</strong> @ViewBag.SuccessMessage
+                    </div>
+                }
+
+                @if (ViewBag.FailedMessage != null)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Failed!</strong> @ViewBag.FailedMessage
+                    </div>
+                }
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-10 col-md-offset-1">
+
+                            @using (Html.BeginForm())
+                            {
+                                @Html.AntiForgeryToken()
+
+                            <div class="form-horizontal">
+
+                                @Html.ValidationSummary(true)
+
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.message, new { @class = "control-label col-md-2" })
+                                    <div class="col-md-10">
+                                        @Html.TextAreaFor(model => model.message, new { @class = "form-control ", @placeholder = "message ... #" })
+                                        @Html.ValidationMessageFor(model => model.message)
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.category, new { @class = "control-label col-md-2" })
+                                    <div class="col-md-6">
+                                        @*col-md-10*@
+                                        @Html.DropDownListFor(model => model.menu_category, Model.catgories, new { @class = "form-control ", onchange = "this.form.submit();", @placeholder = "Profile Name #..." })
+                                        @Html.ValidationMessageFor(model => model.menu_category)
+                                    </div>
+                                </div>
+                                <br />
+
+
+                                @if (Model.menu_category == "Some Agent")
+                                {
+
+                                    <div class="row col-md-12">
+                                        <div class="table-responsive text-center">
+                                            <table id="example" class="display nowrap" style="font-size:small">
+                                                <thead>
+
+                                                    <tr>
+                                                        <th></th>
+                                                        <th style="font-size:small">
+                                                            Agent Code
+                                                        </th>
+                                                        <th style="font-size:small">
+                                                            Agent Name
+                                                        </th>
+
+                                                        <th style="font-size:small">  Agent Type</th>
+                                                        <th style="font-size:small">  Delegator Name</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @for (int idx = 0; idx < Model.pages.Count; idx++)
+                                                    {
+
+
+                                                        <tr>
+                                                            <th style="font-size:small">
+                                                                @Html.HiddenFor(x => Model.pages[idx].id)
+
+                                                                @Html.CheckBoxFor(x => Model.pages[idx].IsSelected)
+                                                                @Html.HiddenFor(x => Model.pages[idx].IsSelected)
+                                                            </th>
+                                                            <th style="font-size:small">
+                                                                @Html.DisplayFor(x => Model.pages[idx].agent_code)
+                                                                @Html.HiddenFor(x => Model.pages[idx].agent_code)
+                                                            </th>
+                                                            <th style="font-size:small">
+                                                                @Html.DisplayFor(x => Model.pages[idx].agent_name)
+                                                                @Html.HiddenFor(x => Model.pages[idx].agent_name)
+                                                            </th>
+
+
+                                                            <th style="font-size:small">
+                                                                @Html.DisplayFor(x => Model.pages[idx].agenttype)
+                                                                @Html.HiddenFor(x => Model.pages[idx].agenttype)
+                                                            </th>
+                                                            <th style="font-size:small">
+                                                                @Html.DisplayFor(x => Model.pages[idx].delegator_name)
+                                                                @Html.HiddenFor(x => Model.pages[idx].delegator_name)
+                                                            </th>
+
+                                                        </tr>
+
+                                                    }
+                                                </tbody>
+                                            </table>
+
+
+                                        </div>
+                                    </div>
+                                    <br />
+                                    <br />
+
+                                }
+                                <div class="form-group">
+                                    <br />
+                                    <br />
+                                    <div class="col-xs-57 col-xs-offset-4">
+                                        <input type="submit" onclick="submitanddisable()" formaction="SendMessage" value="Send" class="btn btn-lg btn-flat btn-block" style="color:white;font-size:small" />
+                                    </div>
+                                </div>
+                            </div>
+                            }
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</section>
+@*@if (ViewBag.SuccessMessage != null)
+    {
+        <script type="text/javascript">
+                    window.onload = function () {
+                        alert("@ViewBag.SuccessMessage");
+                    };
+        </script>
+    }*@
+
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <script>
+        window.setTimeout(function () {
+            $(".alert").fadeTo(500, 0).slideUp(500, function () {
+                $(this).remove();
+            });
+        }, 4000);
+    </script>
+}

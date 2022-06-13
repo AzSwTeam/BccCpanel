@@ -1,0 +1,167 @@
+﻿
+@model SFBCPanel.Models.Agent
+
+@using SFBCPanel.Models;
+
+@{
+    ViewBag.Title = " Communication Agent";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    //List<Agent> CreateAgent = Session["CreateAgent"] as List<Agent>;
+
+    List<Agent> AgentSMS = Model.agents;
+
+}
+
+<header>
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+    <style>
+
+        * {
+            overflow-y: visible
+        }
+
+        td {
+            font-size: small !important;
+        }
+    </style>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+        });
+    </script>
+</header>
+<section class="content">
+    <div class="row">
+        <!-- Left col -->
+        <section class="col-md-12 connectedSortable">
+            <!-- Own Transfer -->
+            <div class="box box-info">
+                <h2>Communication for Agent </h2><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Send SMS to Agent
+                </ol>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-8 col-md-offset-2">
+                            @using (Html.BeginForm(new { id = "form" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <div class="form-horizontal">
+                                    @Html.ValidationSummary(true)
+
+
+
+
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.message, new { @class = "control-label col-md-2" })
+                                        <div class="col-md-10">
+                                            @Html.TextAreaFor(model => model.message, new { @class = "form-control ", @placeholder = "message ... #" })
+                                            @Html.ValidationMessageFor(model => model.message)
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.agenttype, new { @class = "control-label col-md-2" })
+                                        <div class="col-md-6">
+                                            @*col-md-10*@
+                                            @Html.DropDownListFor(model => model.agenttype, Model.Agent_Type, new { @class = "form-control ", @placeholder = "Profile Name #..." })
+                                            @Html.ValidationMessageFor(model => model.agenttype)
+                                        </div>
+                                    </div>
+
+                                    @if (Model.agenttype == "Some Agent")
+                                    {
+
+                                        <div class="row col-md-12">
+                                            <div class="table-responsive text-center">
+                                                <table id="example" class="display nowrap" style="font-size:small">
+                                                    <thead>
+
+                                                        <tr>
+                                                            <th style="font-size:small">
+
+                                                            </th>
+
+                                                            <th style="font-size:small">
+                                                                Agent Code
+                                                            </th>
+                                                            <th style="font-size:small">
+                                                                Agent Name
+                                                            </th>
+
+                                                            <th style="font-size:small">
+                                                                Agent Type
+                                                            </th>
+                                                            <th style="font-size:small">
+                                                                Delegator Name
+                                                            </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="tablebody">
+
+                                                        @foreach (var item in Model.agents)
+                                                        {
+
+
+                                                            <tr>
+
+                                                                <td>
+                                                                    <input type="checkbox" value="true" />
+                                                                    <input name="[0].Selected" type="hidden" value="false" />
+                                                                </td>
+
+                                                                <td style="font-size:small">
+
+                                                                    @item.agent_code
+
+                                                                </td>
+                                                                <td style="font-size:small">
+
+                                                                    @item.agent_name
+                                                                </td>
+                                                                <td style="font-size:small">
+
+                                                                    @item.agentType
+                                                                </td>
+
+
+                                                                <td style="font-size:small">
+
+                                                                    @item.delegator_name
+                                                                </td>
+
+                                                            </tr>
+
+                                                        }
+                                                    </tbody>
+                                                </table>
+
+
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <br />
+                                            <br />
+                                            <div class="col-xs-57 col-xs-offset-4">
+                                                <input type="submit" onclick="submitanddisable()" value="Send" class="btn btn-lg btn-flat btn-block" style="color:white;font-size:small" />
+                                            </div>
+                                        </div>
+                                    }
+
+
+                                </div>
+                                @*<div class="form-group">
+                                        <div class="col-xs-57 col-xs-offset-6">
+                                            <input type="submit" onclick="submitanddisable()" value="Send" class="btn btn-md" style="color:white;font-size:small" />
+                                        </div>
+                                    </div>*@
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</section>

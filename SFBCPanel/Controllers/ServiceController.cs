@@ -40,7 +40,15 @@ namespace SFBCPanel.Controllers
                 ViewBag.SuccessMessage = Session["Serviceresult"].ToString();
                 Session["Serviceresult"] = null;
             }
-            List<Servielist> Services = ds.GetAllServices();
+           // List<Servielist> Services = ds.GetAllServices();
+            List<Servielist> Services = new List<Servielist>();
+            Services.Add(new Servielist() {
+                service_id = 1,
+                name = "OwnTransfer",
+                service_code = "1000",
+                service_status = "1"
+
+            });
             // ViewBag.UserList = dataset.Tables[0];
             return View(Services);
         }

@@ -24,6 +24,27 @@ namespace SFBCPanel.Models
         public String menuparentid { get; set; }
 
         public bool IsSelected { get; set; }
+
+        [Display(Name = "Agent Type")]
+        public string agenttype { get; set; }
+
+        [Display(Name = "Agent Code")]
+        public string agent_code { get; set; }
+
+        [Display(Name = "Agent Name")]
+        public String agent_name { get; set; }
+
+        [Display(Name = "Delegator Name")]
+        public string delegator_name { get; set; }
+
+
+        public String id { get; set; }
+
+
+
+
+
+
     }
     public class Profilemangement
     {//select menuid,menuname ,menuparentid from tbl_menumaster where menu_category='1'
@@ -34,6 +55,8 @@ namespace SFBCPanel.Models
         [Required]
          public String menu_category { get; set; }
 
+        public List<SelectListItem> transactions_names { get; set; }
+
         public List<profilesparameter> profiles { get; set; }
         public int[] profilesid { get; set; }
 
@@ -43,7 +66,9 @@ namespace SFBCPanel.Models
         
          [Display(Name = "Category")]
          public String category { get; set; }
-     
+
+        public int id { get; set; }
+
     }
 
     public class profilesparameter

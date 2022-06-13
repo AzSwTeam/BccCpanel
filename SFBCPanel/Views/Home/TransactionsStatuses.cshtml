@@ -2,7 +2,7 @@
 
 @{
     ViewBag.Title = "Transactions Statuses";
-    Layout = null;
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
     <head>
@@ -10,7 +10,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <title>@ViewBag.Title - SFB CPanel</title>
+        <title>@ViewBag.Title - BCC CPanel</title>
 
         <!-- Bootstrap CSS CDN -->
         <link href="~/Content/bootstrap(downloaded).min.css" rel="stylesheet" />
@@ -22,7 +22,7 @@
         <link href="~/Content/bootstrap-datepicker.css" rel="stylesheet" />
         <link href="~/Content/mdb.min.css" rel="stylesheet">
         <link rel="stylesheet" href="~/Content/style.css">
-        <link href="~/Images/almozaree_bg_.png" rel="shortcut icon" type="image/x-icon" />
+        <link href="~/Images/app-icon_preview_rev_1.png" rel="shortcut icon" type="image/x-icon" />
 
         <style rel=stylesheet>
             .navready {
@@ -52,21 +52,22 @@
 <body>
     <div class="wrapper" style="height:100%;width:100%">
         <!-- Sidebar Holder -->
-        <div class="navready">
+        @*<div class="navready">
             <nav id="sidebar" style="width:30%;font-size:12px">
                 <div class="sidebar-header" style="background-color:#008B3B;background-image: url('../../Images/pixel-weave.png');">
-                    <a href="@Url.Action("Index", "Home")"><img src="~/Images/almozaree_bg_.png" style="width:55%;height:18%;position: relative;left:23%" /></a>
+                    <a href="@Url.Action("Index", "Home")"><img src="~/Images/app-icon_preview_rev_1.png" style="width:55%;height:18%;position: relative;left:23%" /></a>
                 </div>
                 @Html.Action("TopMenu", "Home")
             </nav>
-        </div>
+        </div>*@
         @* PAGE CONTENT *@
         <div class="container body-content col-sm-12 col-md-12 col-lg-12" style="width:100%;height:100%;overflow-x:hidden">
-            <h2>IBanking Analysis</h2><br />
-            <ol class="breadcrumb" style="font-size:medium">
+            <h2>BCC Analysis</h2><br />
+            <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
                 Transactions Statuses
             </ol>
-            <div id="charter" style="width:100%"></div>
+            <div id="charter" style="width: 100%; height: 70%"></div>
+          
         </div>
     </div>
 </body>

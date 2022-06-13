@@ -139,6 +139,348 @@ namespace SFBCpanel.Controllers
         }
 
 
+        public ActionResult CardAuthouization()
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+
+            Custreport model = new Custreport();
+            List<CustomerTransferReportViewModel> CardAuthorization = new List<CustomerTransferReportViewModel>();
+            // actions = data.getactionslog();
+            CardAuthorization.Add(new CustomerTransferReportViewModel()
+            {
+                agent_code = "AB123",
+                companyname = "AZ company",
+                cardname = "AZ technology",
+                submitiondate = "02/01/2022 12:16:59 PM",
+                status = "Active",
+
+
+            });
+            Session["CardAuthorization"] = CardAuthorization;
+            return View(model);
+        }
+
+        public ActionResult UpcomingShareDrivers()
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+
+            CustomerTransferReportViewModel model = new CustomerTransferReportViewModel();
+            List<CustomerTransferReportViewModel> UpComingShareDrivers = new List<CustomerTransferReportViewModel>();
+           
+
+            UpComingShareDrivers = ds.UpComingShareDriver();
+            Session["UpComingShareDrivers"] = UpComingShareDrivers;
+            return View(model);
+        }
+        public ActionResult Gateoperator()
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["agentresult"] != null)
+            {
+                ViewBag.SuccessMessage = Session["agentresult"].ToString();
+                Session["agentresult"] = null;
+            }
+
+            CustomerTransferReportViewModel model = new CustomerTransferReportViewModel();
+            List<CustomerTransferReportViewModel> UpComingShareDrivers = new List<CustomerTransferReportViewModel>();
+          
+
+            UpComingShareDrivers = ds.GateOperator();
+
+          Session["UpComingShareDrivers"] = UpComingShareDrivers;
+            return View(model);
+        }
+
+
+        public ActionResult Edit(string carplate)
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+         
+            Boolean res = ds.UpdateGateOperator( carplate);
+            if (res.Equals(true))
+            {
+                String message = "change status In Successfully";
+                Session["agentresult"] = message;
+
+                return RedirectToAction("Gateoperator");
+            }
+            else
+            {
+                String message = "can not change status In Successfully";
+                Session["agentresult"] = message;
+                return RedirectToAction("Gateoperator");
+            }
+
+            //return RedirectToAction("Gateoperator", "CustomersReport");
+            //return View(model);
+        }
+
+
+
+        public ActionResult backoperate()
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["agentresult"] != null)
+            {
+                ViewBag.SuccessMessage = Session["agentresult"].ToString();
+                Session["agentresult"] = null;
+            }
+            CustomerTransferReportViewModel model = new CustomerTransferReportViewModel();
+            List<CustomerTransferReportViewModel> UpComingShareDrivers = new List<CustomerTransferReportViewModel>();
+
+
+            UpComingShareDrivers = ds.BackOperator();
+            Session["UpComingShareDrivers"] = UpComingShareDrivers;
+            return View(model);
+        }
+
+
+        public ActionResult EditBack( string carplate)
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            Boolean res = ds.UpdateBackOperator(carplate);
+            if (res.Equals(true))
+            {
+                String message = "change status Out Successfully";
+                Session["agentresult"] = message;
+
+                return RedirectToAction("backoperate");
+            }
+            else
+            {
+                String message = "can not change status Out Successfully";
+                Session["agentresult"] = message;
+                return RedirectToAction("backoperate");
+            }
+
+            //return RedirectToAction("backoperate", "CustomersReport");
+           // return View(model);
+        }
+
+        public ActionResult UpcomingShares()
+        {
+
+
+            if (Session["agentresult"] != null)
+            {
+                ViewBag.SuccessMessage = Session["agentresult"].ToString();
+                Session["agentresult"] = null;
+            }
+            Custreport model = new Custreport();
+
+            model.transactions_names = ds.GetGroupName();
+
+            List<CustomerTransferReportViewModel> upcommingshare = new List<CustomerTransferReportViewModel>();
+
+            List<CustomerTransferReportViewModel> upcommingsharenonasign = new List<CustomerTransferReportViewModel>();
+            List<CustomerTransferReportViewModel> addshare = new List<CustomerTransferReportViewModel>();
+            addshare = (List<CustomerTransferReportViewModel>)Session["addupcommingshare"];
+            upcommingshare = ds.upcomingshare();
+            upcommingsharenonasign = ds.upcomingsharenonasign();
+            addshare = ds.AddShare();
+            Session["upcommingshares"] = upcommingshare;
+            Session["upcommingsharesnonasign"] = upcommingsharenonasign;
+            Session["addupcommingshare"] = addshare;
+            return View(model);
+
+        }
+
+
+      
+        public ActionResult UpdateAddShare()
+        {
+            Custreport model = new Custreport();
+
+            //model.transactions_names = ds.GetGroupName();
+            //Boolean res = ds.SubmitAddShare(id, name, group, share, period, nextshare);
+
+            List<CustomerTransferReportViewModel> upcommingshare = new List<CustomerTransferReportViewModel>();
+
+            
+
+            //List<CustomerTransferReportViewModel> addshare = new List<CustomerTransferReportViewModel>();
+            //addshare = (List<CustomerTransferReportViewModel>)Session["addupcommingshare"];
+
+
+            //Boolean res = ds.UpdateAddShare( addshare);
+            Boolean res = ds.UpdateAddShare();
+            if (res.Equals(true))
+            {
+                String message = "Up Coming Share  send Successfully";
+                Session["agentresult"] = message;
+
+                return RedirectToAction("UpcomingShares");
+            }
+            else
+            {
+                String message = "Up Coming Share  Can Not send Successfully";
+                Session["agentresult"] = message;
+                return RedirectToAction("UpcomingShares");
+            }
+            //Session["upcommingshares"] = upcommingshare;
+            //Session["upcommingsharesnonasign"] = upcommingsharenonasign;
+
+            // return View(model);
+            return RedirectToAction("UpcomingShares");
+
+        }
+
+
+
+        [HttpGet]
+        public ActionResult Add(string id, string name, string group, string share, string period, string nextshare)
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            //Agent model;
+            //Agent model1 = new Agent();
+            Custreport model = new Custreport();
+           
+
+            Boolean res = ds.SubmitAddShare(id, name, group, share, period, nextshare);
+            if (res.Equals(true))
+            {
+
+
+                return RedirectToAction("UpcomingShares");
+            }
+            else
+            {
+                String message = " Add Share Can Not Add Successfully";
+                Session["agentresult"] = message;
+                return RedirectToAction("UpcomingShares");
+            }
+         
+        }
+
+
+
+
+        //[HttpGet]
+        //public ActionResult Delete(string id, string name, string group, string share, string period, string nextshare)
+        //{
+        //    if (Session["user_name"] == null)
+        //    {
+        //        return RedirectToAction("Login", "Login");
+        //    }
+        //    if (Session["user_department"] == null)
+        //    {
+        //        return RedirectToAction("Login", "Login");
+        //    }
+        //    //Agent model;
+        //    //Agent model1 = new Agent();
+        //    Custreport model = new Custreport();
+        //    List<CustomerTransferReportViewModel> addshare = new List<CustomerTransferReportViewModel>();
+        //    addshare.(new CustomerTransferReportViewModel
+        //    {
+        //        agent_code = id,
+        //        name = name,
+        //        agent_group = group,
+        //        share = share,
+        //        Period = period,
+        //        nextshare = nextshare
+
+
+
+        //    });
+        //    Session["addupcommingshare"] = addshare;
+        //    // model = ds.getuserdata(id);
+        //    //String userdepartment = Session["user_department"].ToString();
+        //    return RedirectToAction("UpcomingShares");
+        //    //return View(model);
+        //}
+
+
+        [HttpGet]
+        public ActionResult Delete(string id)
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            //Agent model;
+            //Agent model1 = new Agent();
+            Custreport model = new Custreport();
+           
+
+
+            Boolean res = ds.DeleteTemp(id);
+            if (res.Equals(true))
+            {
+
+
+                return RedirectToAction("UpcomingShares");
+            }
+            else
+            {
+                String message = "Can Not Delete Successfully";
+                Session["agentresult"] = message;
+                return RedirectToAction("UpcomingShares");
+            }
+            //Session["addupcommingshare"] = addshare;
+            // model = ds.getuserdata(id);
+            //String userdepartment = Session["user_department"].ToString();
+            //return RedirectToAction("UpcomingShares");
+            //return View(model);
+        }
+
+
+
+
+
+
         public ActionResult ViewSettlement_TransactionsReport()
         {
 
@@ -422,6 +764,7 @@ namespace SFBCpanel.Controllers
             return View(disputes);
         }
 
+
         public ActionResult DisputeDetails(string dispute_id)
         {
             //getting dispute details data
@@ -667,11 +1010,11 @@ namespace SFBCpanel.Controllers
             model.transactions_statuses = transactions_statuses;
 
             List<CustomerTransferReportViewModel> creditapitransactions = new List<CustomerTransferReportViewModel>();
-           // List<CustomerTransferReportViewModel> Printcreditapitransactions = new List<CustomerTransferReportViewModel>();
+            // List<CustomerTransferReportViewModel> Printcreditapitransactions = new List<CustomerTransferReportViewModel>();
             //Printcreditapitransactions = ds.Printcreditapitransactions("000", "All", "All", "All");
             Session["creditapitransactions"] = creditapitransactions;
-            
-           // Session["Printcreditapitransactions"] = Printcreditapitransactions;
+
+            // Session["Printcreditapitransactions"] = Printcreditapitransactions;
             return View(model);
         }
 
@@ -737,12 +1080,12 @@ namespace SFBCpanel.Controllers
                 {
                     if (transaction.ResponseStatus != null)
                     {
-                    if (transaction.ResponseStatus.ToString() != "00")
-                     { 
-                        string word = transaction.ResponseStatus;
-                        string[] words = word.Split(':');
-                        transaction.FT = words[1];
-                    }
+                        if (transaction.ResponseStatus.ToString() != "00")
+                        {
+                            string word = transaction.ResponseStatus;
+                            string[] words = word.Split(':');
+                            transaction.FT = words[1];
+                        }
                     }
                 }
                 string amorpm = transaction.TranDate.Substring(transaction.TranDate.Length - 2);
@@ -1387,13 +1730,13 @@ namespace SFBCpanel.Controllers
 
                 AddCellToBody4(tableLayout, emp.ID.ToString());
                 AddCellToBody4(tableLayout, emp.TRAN_Data.ToString());
-                AddCellToBody4(tableLayout, emp.Biller_Name.ToString());             
+                AddCellToBody4(tableLayout, emp.Biller_Name.ToString());
                 AddCellToBody4(tableLayout, emp.BILLER_VOUCHER.ToString());
-                AddCellToBody4(tableLayout, emp.BILL_AMOUNT.ToString());                
+                AddCellToBody4(tableLayout, emp.BILL_AMOUNT.ToString());
                 AddCellToBody4(tableLayout, emp.BBL_BILLERRESPONSE.ToString());
                 AddCellToBody4(tableLayout, emp.BBL_BNKREFRENCE.ToString());
                 AddCellToBody4(tableLayout, emp.BBL_SYS_TRACENO.ToString());
-               
+
 
 
 
@@ -1948,7 +2291,7 @@ namespace SFBCpanel.Controllers
 
             List<CustomerTransferReportViewModel> accounttranfertransactions = new List<CustomerTransferReportViewModel>();
 
-            
+
             Session["accounttranfertransactions"] = accounttranfertransactions;
 
             return View(model);
@@ -2041,7 +2384,7 @@ namespace SFBCpanel.Controllers
         {
             List<CustomerReportModel> customers = new List<CustomerReportModel>();
             List<CustomerReportModel> Printcustomers = new List<CustomerReportModel>();
-            if ( fromdate == "" || todate == "")
+            if (fromdate == "" || todate == "")
             {
                 customers = ds.GetCustomersByAdmin("All", "All", "All", PageNumber);
             }
@@ -2057,14 +2400,16 @@ namespace SFBCpanel.Controllers
                 // List<CustomerReportModel> Printcustomers = new List<CustomerReportModel>();
                 customers = ds.GetCustomersByAdmin(admin, readyfromdate[0], readytodate[0], PageNumber);
             }
-            
+
             //customers = ds.GetCustomersByAdmin(admin, formatedFromDate, formatedtodate, PageNumber);
-           // Printcustomers = ds.PrintGetCustomersByAdmin(admin, readyfromdate[0], readytodate[0]);
+            // Printcustomers = ds.PrintGetCustomersByAdmin(admin, readyfromdate[0], readytodate[0]);
             Session["customersbyadmin"] = customers;
-           // Session["Printcustomersbyadmin"] = Printcustomers;
+            // Session["Printcustomersbyadmin"] = Printcustomers;
             JsonResult data = Json(new { data = customers }, JsonRequestBehavior.AllowGet);
             return data;
         }
+
+
 
 
 
@@ -2537,14 +2882,14 @@ namespace SFBCpanel.Controllers
             AddCellToHeaderRefined(tableLayout, "Date");
 
             List<CustomerTransferReportViewModel> creditapireport = new List<CustomerTransferReportViewModel>();
-           // creditapireport = (List<CustomerTransferReportViewModel>)Session["Printcreditapitransactions"];
+            // creditapireport = (List<CustomerTransferReportViewModel>)Session["Printcreditapitransactions"];
             creditapireport = (List<CustomerTransferReportViewModel>)Session["creditapitransactions"];
-            
+
 
             foreach (var report in creditapireport)
             {
 
-             
+
                 AddCellToBodyRefined(tableLayout, report.TranFromAccount.ToString());
                 AddCellToBodyRefined(tableLayout, report.PAN.ToString());
                 AddCellToBodyRefined(tableLayout, report.TranReqAmount.ToString());
@@ -2554,7 +2899,7 @@ namespace SFBCpanel.Controllers
                 AddCellToBodyRefined(tableLayout, report.TranDate.ToString());
 
             }
-            
+
 
             tableLayout.AddCell(new PdfPCell(new Phrase(" "))
             {
@@ -2999,6 +3344,7 @@ namespace SFBCpanel.Controllers
                 Session["service"] = service;
             }
 
+
             MemoryStream workStream = new MemoryStream();
             StringBuilder status = new StringBuilder("");
             DateTime dTime = DateTime.Now;
@@ -3187,31 +3533,31 @@ namespace SFBCpanel.Controllers
             string fontpath = Environment.GetEnvironmentVariable("SystemRoot") + "\\fonts\\times.ttf";
             BaseFont basefont = BaseFont.CreateFont(fontpath, BaseFont.IDENTITY_H, true);
 
-           // const string regex_match_arabic_hebrew = @"[\u0600-\u06FF\u0590-\u05FF]+";
+            // const string regex_match_arabic_hebrew = @"[\u0600-\u06FF\u0590-\u05FF]+";
             //if (Regex.IsMatch(cellText, regex_match_arabic_hebrew, RegexOptions.IgnoreCase))
             //{
-                tableLayout.RunDirection = PdfWriter.RUN_DIRECTION_RTL;
-                tableLayout.AddCell(new PdfPCell(new Phrase(cellText,
-                    new Font(basefont, 8, 1, iTextSharp.text.BaseColor.BLACK)))
-                {
-                    HorizontalAlignment = Element.ALIGN_RIGHT,
-                    Padding = 5,
-                    Border = Rectangle.BOX,
-                    BorderWidth = 1,
-                    BorderWidthLeft = 0,
-                    BorderWidthRight = 0,
-                    BorderWidthTop = 0,
-                    BackgroundColor = new iTextSharp.text.BaseColor(255, 255, 255)
+            tableLayout.RunDirection = PdfWriter.RUN_DIRECTION_RTL;
+            tableLayout.AddCell(new PdfPCell(new Phrase(cellText,
+                new Font(basefont, 8, 1, iTextSharp.text.BaseColor.BLACK)))
+            {
+                HorizontalAlignment = Element.ALIGN_RIGHT,
+                Padding = 5,
+                Border = Rectangle.BOX,
+                BorderWidth = 1,
+                BorderWidthLeft = 0,
+                BorderWidthRight = 0,
+                BorderWidthTop = 0,
+                BackgroundColor = new iTextSharp.text.BaseColor(255, 255, 255)
 
-      
-                });
-           // }
+
+            });
+            // }
             //else
             //{
-                tableLayout.RunDirection = PdfWriter.RUN_DIRECTION_LTR;
-                tableLayout.AddCell(new PdfPCell(new Phrase(cellText, new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.BLACK))) { HorizontalAlignment = Element.ALIGN_LEFT, Padding = 5, BackgroundColor = new iTextSharp.text.BaseColor(255, 255, 255) });
+            tableLayout.RunDirection = PdfWriter.RUN_DIRECTION_LTR;
+            tableLayout.AddCell(new PdfPCell(new Phrase(cellText, new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.BLACK))) { HorizontalAlignment = Element.ALIGN_LEFT, Padding = 5, BackgroundColor = new iTextSharp.text.BaseColor(255, 255, 255) });
 
-           // }
+            // }
         }
 
 

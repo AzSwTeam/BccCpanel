@@ -37,8 +37,14 @@ namespace SFBCPanel.Models
         public string CustStatus { get; set; }
 
         public String BranchCode { get; set; }
+        public String AgentCode { get; set; }
+        public String Name { get; set; }
+        public String Quantity { get; set; }
+        [Display(Name = "Phone NO")]
+        public String Phone { get; set; }
         public String Biller { get; set; }
         public String CategoryCode { get; set; }
+        public String group { get; set; }
 
         public String StatusCode { get; set; }
         [Display(Name = "Account Currency")]
@@ -72,5 +78,55 @@ namespace SFBCPanel.Models
         public string wrong_passwords { get; set; }
         public string channels { get; set; }
         public List<string> linkedAccounts { get; set; }
+
+        public String delegator { get; set; }
+        [Display(Name = "Agent Code ")]
+        public string agent_code { get; set; }
+        [Display(Name = "Agent Group ")]
+        public string agent_group { get; set; }
+
+        [Display(Name = "Company Name")]
+        public string companyname { get; set; }
+
+       
+
+        [Display(Name = "Card Name")]
+        public string cardname { get; set; }
+
+        [Display(Name = "Submition Date")]
+        public string submitiondate { get; set; }
+
+        [Display(Name = "Status")]
+        public string status { get; set; }
+
+        [Display(Name = "Action")]
+        public string action { get; set; }
+
+        [Display(Name = "Date")]
+        public string date { get; set; }
+
+        [Display(Name = "Share")]
+        public string share { get; set; }
+        [Display(Name = "Driver Name")]
+        public string drivername { get; set; }
+        [Display(Name = "Car Plate")]
+        public string carplate { get; set; }
+
+        [Display(Name = "Period")]
+        public string Period { get; set; }
+
+        [Display(Name = "Next Share")]
+        public string next_share { get; set; }
+
+        [Display(Name = "Last Share")]
+        public string last_share { get; set; }
+
+        [Display(Name = "Name")]
+        public string name { get; set; }
+
+        [Display(Name = "Schedule Date")]
+        public string schedule_date { get; set; }
+
+      
     }
 }

@@ -19,9 +19,9 @@
         <div class="col-md-12">
             <!-- TABLE: USerLog -->
             <div class="box box-info">
-                <h2>Users Log</h2><br />
-                <ol class="breadcrumb" style="font-size:medium">
-                    Users Log Report
+                <h2>Department Management</h2><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Department Management Report
                 </ol>
                 <div class="box-body">
                     @if (TempData["success"] != null)
@@ -37,16 +37,16 @@
                             <thead>
                                 <tr>
                                     <th style="font-size:small">
-                                        @Html.DisplayNameFor(model => model.branch_code)
+                                        @Html.DisplayNameFor(model => model.department_code)
                                     </th>
                                     <th style="font-size:small">
-                                        @Html.DisplayNameFor(model => model.branch_name)
+                                        @Html.DisplayNameFor(model => model.department_name)
                                     </th>
                                     <th style="font-size:small">
-                                        @Html.DisplayNameFor(model => model.branch_name_arabic)
+                                        @Html.DisplayNameFor(model => model.department_name_arabic)
                                     </th>
                                     <th style="font-size:small">
-                                        @Html.DisplayNameFor(model => model.branch_status)
+                                        @Html.DisplayNameFor(model => model.department_status)
                                     </th>
                                     <th style="font-size:small">
                                         Actions
@@ -59,20 +59,20 @@
                                 {
                                     <tr>
                                         <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.branch_code)
+                                            @Html.DisplayFor(modelItem => item.department_code)
                                         </td>
                                         <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.branch_name)
+                                            @Html.DisplayFor(modelItem => item.department_name)
                                         </td>
                                         <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.branch_name_arabic)
+                                            @Html.DisplayFor(modelItem => item.department_name_arabic)
                                         </td>
                                         <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.branch_status)
+                                            @Html.DisplayFor(modelItem => item.department_status)
                                         </td>
                                         <td style="font-size:small">
-                                            @Html.ActionLink("Edit", "Edit", new { id = item.branch_code }, new { @style = "color:black;" }) |
-                                            @Html.ActionLink("Delete", "Delete", new { id = item.branch_code }, new { @style = "color:black;" })
+                                            @Html.ActionLink("Edit", "Edit", new { id = item.department_code }, new { @style = "color:black;" }) |
+                                            @Html.ActionLink("Delete", "Delete", new { id = item.department_code }, new { @style = "color:black;" })
                                         </td>
                                     </tr>
                                 }
@@ -84,7 +84,7 @@
                         {
                             <div class="form-group">
                                 <div class="col-xs-57 col-xs-offset-8">
-                                    <input type="submit" onclick="submitanddisable()" value="Add Branch" class="btn btn-md" style="color:white;font-size:small" />
+                                    <input type="submit" onclick="submitanddisable()" value="Add Department" class="btn btn-md" style="color:white;font-size:small" />
                                 </div>
                             </div>
                         }

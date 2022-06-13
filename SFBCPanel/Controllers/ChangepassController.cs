@@ -19,7 +19,7 @@ namespace SFBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
@@ -42,7 +42,7 @@ namespace SFBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }

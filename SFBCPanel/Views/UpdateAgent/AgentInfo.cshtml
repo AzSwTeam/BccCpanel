@@ -1,0 +1,93 @@
+﻿@model SFBCPanel.Models.Agent
+@using SFBCPanel.Models;
+
+@{
+    ViewBag.Title = "AgentInfo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content">
+    <div class="row">
+        <!-- Left col -->
+        <section class="col-md-12 connectedSortable">
+            <!-- Own Transfer -->
+            <div class="box box-info">
+                <h2>Update Group</h2><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Update Group /  Update Group information
+                </ol>
+                @if (ViewBag.SuccessMessage != null)
+                {
+                    <div class="alert alert-success" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Success!</strong> @ViewBag.SuccessMessage
+                    </div>
+                }
+                @if (ViewBag.FailedMessage != null)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Failed!</strong> @ViewBag.FailedMessage
+                    </div>
+                }
+
+                <br/>
+                <br/>
+                </div>
+
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-10 col-md-offset-3">
+
+                        @using (Html.BeginForm(new { id = "form" }))
+                        {
+                            <div class="form-group">
+
+
+                                @Html.LabelFor(model => model.group, new { @class = "control-label col-md-1" })
+                                <div class="col-md-4">
+                                    @Html.DropDownListFor(model => model.group, Model.AgentGroups, new { @class = "form-control ", @placeholder = "Select agent group", @id = "agentname" })
+                                </div>
+                                <br />
+                                <br />
+
+                                <br />
+
+
+                                <div class="form-group">
+
+                                    <div class="col-xs-57 col-xs-offset-2">
+                                        <input type="submit" onclick="submitanddisable()" @*formaction="Detials"*@ value="Submit" class="btn btn-lg btn-flat btn-block" style="color:white;font-size:small" />
+                                    </div>
+
+                                </div>
+
+
+
+                            </div>
+                        }
+                    </div>
+                    @*</section>*@
+                </div>
+                </div>
+</section>
+    </div>
+</section>
+
+
+
+@if (ViewBag.SuccessMessage != null)
+{
+    @*<script type="text/javascript">
+                    window.onload = function () {
+                        alert("@ViewBag.SuccessMessage");
+                    };
+        </script>*@
+    <script>
+        window.setTimeout(function () {
+            $(".alert").fadeTo(500, 0).slideUp(500, function () {
+                $(this).remove();
+            });
+        }, 4000);
+    </script>
+}

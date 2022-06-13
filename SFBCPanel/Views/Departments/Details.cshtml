@@ -1,0 +1,87 @@
+﻿@model SFBCPanel.Models.DepartmentModel
+
+
+<style>
+    dd {
+        padding-left: 5%;
+    }
+
+    dt {
+        width: auto;
+    }
+</style>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-solid">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Department Authorization</h3>
+                </div>
+            </div>
+            <br />
+            <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                Department Checker
+            </ol>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-10 col-md-offset-3">
+                        <blockquote>
+                            <dl class="dl-horizontal col-md-12">
+                                <dt style=" text-align: left;width:auto">
+                                    @Html.DisplayNameFor(model => model.department_code)
+                                </dt>
+                                <dd style=" text-align: left;">
+                                    @Html.DisplayFor(model => model.department_code)
+                                </dd>
+                                <dt style="width:auto">
+                                    @Html.DisplayNameFor(model => model.department_name)
+                                </dt>
+                                <dd>
+                                    @Html.DisplayFor(model => model.department_name)
+                                </dd>
+                                <dt style=" text-align: left;width:auto">
+                                    @Html.DisplayNameFor(model => model.department_status)
+                                </dt>
+                                <dd>
+                                    @Html.DisplayFor(model => model.department_status)
+                                </dd>
+                                <dt style=" text-align :left;width:auto">
+                                    @Html.DisplayNameFor(model => model.department_code_no)
+                                </dt>
+                                <dd>
+                                    @Html.DisplayFor(model => model.department_code_no)
+                                </dd>
+                                <dt style=" text-align :left;width:auto">
+                                    @Html.DisplayNameFor(model => model.department_name_arabic)
+                                </dt>
+                                <dd>
+                                    @Html.DisplayFor(model => model.department_name_arabic)
+                                </dd>
+                               
+                                
+                            </dl>
+                        </blockquote>
+                    </div>
+                </div>
+                <div class="btn-toolbar justify-content-between" role="toolbar" aria-label="Toolbar with button groups" style="position:relative;left:30%">
+                    <div class="btn-group" role="group" aria-label="First group">
+                        @Html.ActionLink("Authorize Department", "AuthorizeDepartment", new { department_code = Model.department_code }, new { @class = "btn btn-success btn-block btn-flat " })
+                    </div>
+                    <div class="btn-group" role="group" aria-label="Second group">
+                        @Html.ActionLink("Reject Department", "RejectDepartment", new { department_code = Model.department_code }, new { @class = "btn btn-danger  btn-block btn-flat " })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    $("#resoan").hide();
+    $("input[name='status']").on("change", function () {
+        if ($(this).val() == "false") {
+            $("#resoan").show();
+        }
+    });
+</script>

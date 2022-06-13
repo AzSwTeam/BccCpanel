@@ -1,0 +1,147 @@
+﻿@model SFBCPanel.Models.Agent
+
+@{
+    ViewBag.Title = "DeActive Agent";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="content">
+    <div class="row">
+        <!-- Left col -->
+        <section class="col-md-12 connectedSortable">
+            <!-- Own Transfer -->
+            <div class="box box-info">
+                <h2>Deactivate Agent</h2><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Agent / Agent Deactivation
+                </ol>
+                @if (ViewBag.SuccessMessage != null)
+                {
+                    <div class="alert alert-success" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Success!</strong> @ViewBag.SuccessMessage
+                    </div>
+                }
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-10">
+
+                            @using (Html.BeginForm(new { id = "form" }))
+                            {
+                                @Html.AntiForgeryToken()
+
+                                <div class="form-horizontal">
+                                    @Html.ValidationSummary(true)
+
+                                    <div class="form-group">
+                                        <label class="control-label col-md-4">Agent Code</label>
+                                        <div class="col-md-6">
+                                            @Html.TextBoxFor(model => model.agent_code, new { @class = "form-control ", @placeholder = "..." })
+                                        </div>
+                                       
+                                            <div class="col-xs-2">
+                                                <input id="loadbutton" value="Load" type="submit" class="btn btn-md btn-block btn-flat" formaction="@Url.Action("DeActiveAgentprocess", "Agent")" style="color:white;font-size:small" />
+                                            </div>
+                                       
+
+                                        </div>
+
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.agent_name, new { @class = "control-label col-md-4 text-left" })
+                                        <div class="col-md-8">
+                                            @Html.TextBoxFor(model => model.agent_name, new { @class = "form-control ", @placeholder = "Agent Name ...", @Value = (Model.agent_name == null) ? "" : Model.agent_name.ToString(), @style = "enabled:false", @readonly = "true" })
+                                            @Html.ValidationMessageFor(model => model.agent_name)
+                                        </div>
+                                    </div>
+
+
+
+                                    @*<div class="form-group">
+                                            @Html.LabelFor(model => model.AccountNumber, new { @class = "control-label col-md-4" })
+                                            <div class="col-md-8">
+                                                @Html.TextBoxFor(model => model.AccountNumber, new { @class = "form-control ", @placeholder = "Account #...",  @id = "accountnumber", @type = "number", @Value = (Model.AccountNumber == null) ? "" : Model.AccountNumber.ToString(), @style = "enabled:false", @readonly = "true" })
+                                                @Html.ValidationMessageFor(model => model.AccountNumber)
+                                            </div>
+                                        </div>*@
+
+                                    @*<div class="form-group">
+                                            @Html.LabelFor(model => model.category, new { @class = "control-label col-md-4" })
+
+                                            <div class="col-md-8">
+                                                <p>
+                                                    @if (Model.Branch != null)
+                                                    {
+                                                        foreach (var a in Model.catgories)
+                                                        {
+                                                            if (Model.CategoryCode == a.Value)
+                                                            {
+                                                                @Html.RadioButtonFor(b => b.CategoryCode, a.Value, new { @class = "radio-inline radio", @id = "mustbechecked" }) @a.Text
+                                                            }
+                                                            else
+                                                            {
+                                                                @Html.RadioButtonFor(b => b.CategoryCode, a.Value, new { @class = "radio-inline radio" }) @a.Text
+                                                            }
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        foreach (var a in Model.catgories)
+                                                        {
+                                                            @Html.RadioButtonFor(b => b.CategoryCode, a.Value, new { @class = "radio-inline radio" }) @a.Text
+                                                        }
+                                                    }
+                                                </p>
+                                                @Html.ValidationMessageFor(model => model.CategoryCode)
+                                            </div>
+                                        </div>*@
+
+                                    <div class="form-group">
+                                        <div class="col-xs-57 col-xs-offset-6">
+                                            <input type="submit" onclick="submitanddisable()" value="Deactivate" class="btn btn-lg btn-block btn-flat" formaction="@Url.Action("DeActiveCustomer","DeActiveAccount")" style="color:white;font-size:small" />
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </div>
+</section>
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <script>
+        Swal.fire({
+            icon: 'success',
+            title: 'Successful',
+            text: '@ViewBag.SuccessMessage'
+        })
+    </script>
+}
+
+<script>
+    radiobtn = document.getElementById("mustbechecked");
+    radiobtn.checked = true;
+    @*document.getElementById("accountnumber").value = @Model.AccountNumber;
+    document.getElementById("subno").value = @Model.SUBNO;
+    document.getElementById("subgl").value = @Model.SUBGL;*@
+</script>
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <script>
+        window.setTimeout(function () {
+            $(".alert").fadeTo(500, 0).slideUp(500, function () {
+                $(this).remove();
+            });
+        }, 4000);
+    </script>
+    @*<script type="text/javascript">
+                    window.onload = function () {
+                        alert("@ViewBag.SuccessMessage");
+                    };
+        </script>*@
+}

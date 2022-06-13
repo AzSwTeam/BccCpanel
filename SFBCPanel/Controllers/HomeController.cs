@@ -17,13 +17,14 @@ namespace SFBCPanel.Controllers
         LoginLogic userBL = new LoginLogic();
 
         public ActionResult Index()
+        
         {
-
+            
             if (Session["user_name"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
@@ -37,45 +38,52 @@ namespace SFBCPanel.Controllers
                 Session["Homemessage"] = null;
             }
 
-            string branchcode = Session["user_branch"].ToString();
+            string departmentcode = Session["user_department"].ToString();
             string adminname = Session["user_name"].ToString();
             ViewData["adminname"] = adminname;
 
-            List<int> list = ds.GetOnlineOfflineUsers(branchcode);
-            string online = list[0].ToString(); ViewBag.Online = online;
-            string offline = list[4].ToString(); ViewBag.Offline = offline;
+           // List<int> list = ds.GetOnlineOfflineUsers(branchcode);
+            //string online = list[0].ToString(); ViewBag.Online = online;
+            //string offline = list[4].ToString(); ViewBag.Offline = offline;
 
             // getting SDEC Balance
             double sdecbalancecontainer = 0.0;
             string sdecbalance = "N/A";
 
-            try
-            {
-                JObject response = JObject.Parse(Connecttocore.getSDECBalance());
-                if (response.ContainsKey("responseCode"))
-                {
-                    if (int.Parse(response.GetValue("responseCode").ToString()) == 0)
-                    {
-                        sdecbalancecontainer = double.Parse(response.GetValue("Balance").ToString());
-                        sdecbalance = sdecbalancecontainer.ToString("C2").Substring(1, sdecbalancecontainer.ToString().Length + 1);
-                    }
-                }
-            }
-            catch (Exception e)
-            {
+            //try
+            //{
+            //    JObject response = JObject.Parse(Connecttocore.getSDECBalance());
+            //    if (response.ContainsKey("responseCode"))
+            //    {
+            //        if (int.Parse(response.GetValue("responseCode").ToString()) == 0)
+            //        {
+            //            sdecbalancecontainer = double.Parse(response.GetValue("Balance").ToString());
+            //            sdecbalance = sdecbalancecontainer.ToString("C2").Substring(1, sdecbalancecontainer.ToString().Length + 1);
+            //        }
+            //    }
+            //}
+            //catch (Exception e)
+            //{
 
-            }
+            //}
 
             Session["SDECBalance"] = sdecbalance;
-
-            // getting all transactions log
-
-            List<Charter> usersperbranchscount = ds.getUsersBranchsCount();
+            //List<Charter> usersperbranchscount = ds.getUsersBranchsCount();
+            List<Charter> usersperbranchscount = new List<Charter>();
+            usersperbranchscount.Add(new Charter { name = "A", value = "20" });
+            usersperbranchscount.Add(new Charter { name = "B", value = "5" });
+            usersperbranchscount.Add(new Charter { name = "C ", value = "12" });
             Session["usersperbranchscount"] = usersperbranchscount;
             List<Charter> usersstatuses = ds.getAllStatuses();
             Session["usersstatuses"] = usersstatuses;
-            List<Charter> branchstransactionscount = ds.getBranchsTransactionsCount();
-            Session["branchstransactionscount"] = branchstransactionscount;
+            // getting all transactions log
+
+            //List<Charter> usersperbranchscount = ds.getUsersBranchsCount();
+            //Session["usersperbranchscount"] = usersperbranchscount;
+            ////List<Charter> usersstatuses = ds.getAllStatuses();
+            //Session["usersstatuses"] = usersstatuses;
+            //List<Charter> branchstransactionscount = ds.getBranchsTransactionsCount();
+            //Session["branchstransactionscount"] = branchstransactionscount;
 
             return View();
         }
@@ -92,7 +100,12 @@ namespace SFBCPanel.Controllers
             }
             string branchcode = Session["user_branch"].ToString();
             List<TransactionStatusesModel> transactionsstatuses = new List<TransactionStatusesModel>();
-            transactionsstatuses = ds.GetTransactionStatusesDetails(branchcode);
+            //transactionsstatuses = ds.GetTransactionStatusesDetails(branchcode);
+            transactionsstatuses.Add(new TransactionStatusesModel() {
+            status =  "Successfull",
+            count = 1000,
+            
+            });
             return View(transactionsstatuses);
         }
 

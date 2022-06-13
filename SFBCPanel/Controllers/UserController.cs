@@ -9,7 +9,6 @@ using SFBCPanel.Context;
 using iTextSharp.text;
 using iTextSharp.text.pdf;
 using System.IO;
-using System.Linq;
 using System.Text;
 using SIBCPanel.Context;
 
@@ -18,6 +17,289 @@ namespace SFBCPanel.Controllers
     public class UserController : Controller
     {
         DataSource ds = new DataSource();
+
+
+
+        public ActionResult Users()
+        {
+            if ((Session["cpanelLogin"] == null) || !Session["cpanelLogin"].ToString().Equals("true"))
+            {
+                return RedirectToAction("Login", "Login");
+            }
+
+            if (Session["userresult"] != null)
+            {
+                ViewBag.SuccessMessage = Session["userresult"].ToString();
+                Session["userresult"] = null;
+            }
+            //change here 
+            List<userlist> users = ds.GetAllusers();
+            
+            // ViewBag.UserList = dataset.Tables[0];
+            return View(users);
+        }
+
+        [HttpGet]
+        public ActionResult Add()
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            userInsertModel model = new userInsertModel();
+            String userdepartment = Session["user_department"].ToString();
+
+
+            model.Departmentes = ds.PopulateDepartmentsForAdmins();
+            model.Roles = ds.PopulatecpanelProfiles(userdepartment);
+
+            return View(model);
+
+        }
+
+        [HttpPost]
+        public ActionResult Add(string name,string user_name, string roleid, string DepartmentCode)  //SFBCPanel.Models.userInsertModel insertmodel
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            userlist model = new userlist();
+            if (int.Parse(Session["user_roleid"].ToString()) == 1)
+            {
+
+               
+                if (ds.checkadminusernameavailability(user_name))
+                    {
+                        int _records = ds.insert(name,user_name,roleid, DepartmentCode);
+                        if (_records > 0)
+                        {
+                        
+                        // model = (Agent)Session["model"];
+                        model.UserName = Session["user_name"].ToString();
+                        model.RoleId = Session["user_roleid"].ToString();
+                        model.UserId = Session["UserId"].ToString();
+                        model.UserStatus = Session["user_status"].ToString();
+
+                        
+                        string admindepartment = ds.getdepartmentnameenglish(DepartmentCode);
+                        ds.insertadminslog(model.UserId, model.UserName, admindepartment, model.RoleId, model.UserStatus, "Add User / User Managment", user_name + " - " + admindepartment, DateTime.Now.ToString());
+
+                        string message = "User Added successfully";
+                        Session["userresult"] = message;
+                            return RedirectToAction("Users", "User");
+                        }
+                        else
+                        {
+                        string message = "Can Not Insert user";
+                        Session["userresult"] = message;
+                        return RedirectToAction("Users");
+                       }
+                    }
+                    else
+                    {
+                    string message = "Username already exist";
+                    Session["userresult"] = message;
+                    return RedirectToAction("Users");
+                   }
+                    
+                }
+            else
+            {
+                string message = "User don't have permission to  Add User";
+                Session["userresult"] = message;
+                return RedirectToAction("Users");
+            }
+        }
+           
+            //userInsertModel model = new userInsertModel();
+            //String userdepartment = Session["user_department"].ToString();
+
+
+            //model.Departmentes = ds.PopulateDepartmentsForAdmins();
+            //model.Roles = ds.PopulatecpanelProfiles();
+            //return View(model);
+        //}
+
+        [HttpGet]
+        public ActionResult Edit(int id)
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            userUpdateModel model;
+            model = ds.getuserdata(id);
+            String userdepartment= Session["user_department"].ToString();
+
+
+            model.Departmentes = ds.PopulateDepartmentsForAdmins();
+            model.Roles = ds.PopulatecpanelProfiles();
+
+
+
+            return View(model);
+        }
+
+        [HttpPost]
+        public ActionResult Edit(SFBCPanel.Models.userUpdateModel updatemodel, int id)
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            updatemodel.Roles = ds.PopulatecpanelProfiles();
+            String userdepartment = Session["user_department"].ToString();
+
+
+            updatemodel.Departmentes = ds.PopulateDepartments(userdepartment);
+
+            var selectedDepartment = updatemodel.Departmentes.Find(p => p.Value == updatemodel.DepartmentCode.ToString());
+            if (selectedDepartment != null)
+            {
+                selectedDepartment.Selected = true;
+
+            }
+            var selectedRole = updatemodel.Roles.Find(p => p.Value == updatemodel.roleid.ToString());
+            if (selectedRole != null)
+            {
+                selectedRole.Selected = true;
+
+            }
+            if (ModelState.IsValid)
+            {
+
+                int _records = ds.Update(updatemodel);
+                if (_records > 0)
+                {
+                    return RedirectToAction("Users", "User");
+                }
+                else
+                {
+                    ModelState.AddModelError("", "Can Not Update");
+                }
+            }
+            else
+            {
+                ModelState.AddModelError("", "All Information Required");
+            }
+            return View(updatemodel);
+        }
+
+        public ActionResult Delete(int id)
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            int records = ds.deleteuser(id);
+            if (records > 0)
+            {
+                return RedirectToAction("Users", "User");
+            }
+            else
+            {
+                ModelState.AddModelError("", "Can Not Delete");
+                return View("Users");
+            }
+            // return View("Index");
+        }
+
+        public ActionResult Reset(int id)
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            int records = ds.resetpassworduser(id);
+            if (records > 0)
+            {
+                String message = "User Reset Password  Successfully";
+                Session["userresult"] = message;
+                return RedirectToAction("Users", "User");
+            }
+            else
+            {
+                ModelState.AddModelError("", "Can Not Reset Password");
+                return View("Users");
+            }
+            // return View("Index");
+        }
+
+        public ActionResult Deactivate(int id)
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            int records = ds.deactive(id);
+            if (records > 0)
+            {
+                String message = "User Deactiveted Successfully";
+                Session["userresult"] = message;
+                return RedirectToAction("Users", "User");
+            }
+            else
+            {
+                ModelState.AddModelError("", "Can not deactivate user");
+                return View("Users");
+            }
+            // return View("Index");
+        }
+
+        public ActionResult Activate(int id)
+        {
+            if (Session["user_name"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            if (Session["user_department"] == null)
+            {
+                return RedirectToAction("Login", "Login");
+            }
+            int records = ds.Active(id);
+            if (records > 0)
+            {
+                String message = "User Activeted Successfully";
+                Session["userresult"] = message;
+                return RedirectToAction("Users", "User");
+            }
+            else
+            {
+                ModelState.AddModelError("", "Can not Activate user");
+                return View("Users");
+            }
+            // return View("Index");
+        }
+
 
         public FileResult CreatePdf()
         {
@@ -58,7 +340,7 @@ namespace SFBCPanel.Controllers
         protected PdfPTable Add_Content_To_PDF(PdfPTable tableLayout)
         {
 
-            float[] headers = { 25, 24, 45, 30,30 };  //Header Widths
+            float[] headers = { 25, 24, 45, 30, 30 };  //Header Widths
             tableLayout.SetWidths(headers);        //Set the pdf headers
             tableLayout.WidthPercentage = 95;       //Set the PDF File witdh percentage
             tableLayout.HeaderRows = 1;
@@ -76,15 +358,15 @@ namespace SFBCPanel.Controllers
             //String oDate = DateTime.ParseExact(fromDate.ToString(), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None).ToString("dd-MMM-yyyy");
 
             //paragraphs
-            Paragraph Title = new Paragraph("FCB - NAS ALBAIT MOBILE",
+            Paragraph Title = new Paragraph("BCC - Bearber Cement Company",
                 new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.BLACK));
             Paragraph Title2 = new Paragraph("Customer Report For All Users",
                new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.BLACK));
-            //Paragraph Date = new Paragraph("Date: " + dTime.ToString("dd-MMM-yyyy"),
-            //    new Font(Font.FontFamily.HELVETICA, 5, 1, iTextSharp.text.BaseColor.WHITE));
+            Paragraph Date = new Paragraph("Date: " + dTime.ToString("dd-MMM-yyyy"),
+                new Font(Font.FontFamily.HELVETICA, 5, 1, iTextSharp.text.BaseColor.WHITE));
 
-            //Paragraph Time = new Paragraph("TIME:" + dTime.ToString("HH:mm:ss"),
-            //    new Font(Font.FontFamily.HELVETICA, 5, 1, iTextSharp.text.BaseColor.WHITE));
+            Paragraph Time = new Paragraph("TIME:" + dTime.ToString("HH:mm:ss"),
+                new Font(Font.FontFamily.HELVETICA, 5, 1, iTextSharp.text.BaseColor.WHITE));
 
             /*Paragraph From = new Paragraph("Statement of Account From  : " + DateTime.ParseExact(fromDate.ToString(), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None).ToString("dd-MMM-yyyy") + " To " + DateTime.ParseExact(toDate.ToString(), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None).ToString("dd-MMM-yyyy"),
                 new Font(Font.FontFamily.HELVETICA, 8, 1, new BaseColor(0, 0, 0)));*/
@@ -114,7 +396,7 @@ namespace SFBCPanel.Controllers
                 Border = 0,
                 PaddingBottom = 5,
                 PaddingTop = 5,
-                BackgroundColor = new BaseColor(255,255,255),
+                BackgroundColor = new BaseColor(255, 255, 255),
                 HorizontalAlignment = Element.ALIGN_CENTER
             });
 
@@ -130,40 +412,40 @@ namespace SFBCPanel.Controllers
                 HorizontalAlignment = Element.ALIGN_CENTER
             });
 
-            //tableLayout.AddCell(new PdfPCell(new Phrase(Date))
-            //{
-            //    Colspan = 1,
-            //    //PaddingRight = 10,
-            //    Border = 0,
-            //    PaddingBottom = 10,
-            //    BackgroundColor = new BaseColor(67, 160, 106),
-            //    HorizontalAlignment = Element.ALIGN_LEFT
-            //});
+            tableLayout.AddCell(new PdfPCell(new Phrase(Date))
+            {
+                Colspan = 2,
+                PaddingRight = 10,
+                Border = 0,
+                PaddingBottom = 10,
+                BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_LEFT
+            });
 
-            //tableLayout.AddCell(new PdfPCell(new Phrase(Time))
-            //{
-            //    Colspan = 2,
-            //    PaddingLeft = 10,
-            //    Rowspan = 1,
-            //    Border = 0,
-            //    PaddingBottom = 10,
-            //    PaddingTop = 5,
+            tableLayout.AddCell(new PdfPCell(new Phrase(Time))
+            {
+                Colspan = 3,
+                PaddingLeft = 10,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 10,
+                PaddingTop = 5,
 
-            //    BackgroundColor = new BaseColor(67, 160, 106),
-            //    HorizontalAlignment = Element.ALIGN_RIGHT
-            //});
+                BackgroundColor = new BaseColor(67, 160, 106),
+                HorizontalAlignment = Element.ALIGN_RIGHT
+            });
 
 
-            //tableLayout.AddCell(new PdfPCell(new Phrase(empty))
-            //{
-            //    Colspan = 4,
-            //    PaddingLeft = 60,
-            //    Rowspan = 1,
-            //    Border = 0,
-            //    PaddingBottom = 15,
-            //    PaddingTop = 15,
-            //    HorizontalAlignment = Element.ALIGN_LEFT
-            //});
+            tableLayout.AddCell(new PdfPCell(new Phrase(empty))
+            {
+                Colspan = 5,
+                PaddingLeft = 60,
+                Rowspan = 1,
+                Border = 0,
+                PaddingBottom = 15,
+                PaddingTop = 15,
+                HorizontalAlignment = Element.ALIGN_LEFT
+            });
 
 
 
@@ -177,7 +459,7 @@ namespace SFBCPanel.Controllers
             ////Add header
             AddCellToHeader(tableLayout, "UserID");
             AddCellToHeader(tableLayout, "Name");
-            AddCellToHeader(tableLayout, "Branch");
+            AddCellToHeader(tableLayout, "Department");
             AddCellToHeader(tableLayout, "Role");
             AddCellToHeader(tableLayout, "Status");
 
@@ -192,7 +474,7 @@ namespace SFBCPanel.Controllers
 
                 AddCellToBody(tableLayout, user.user_id.ToString());
                 AddCellToBody(tableLayout, user.name);
-                AddCellToBody(tableLayout, user.user_branch);
+                AddCellToBody(tableLayout, user.user_department);
                 AddCellToBody(tableLayout, user.rolename);
                 AddCellToBody(tableLayout, user.user_status);
 
@@ -207,7 +489,7 @@ namespace SFBCPanel.Controllers
             StringBuilder status = new StringBuilder("");
             DateTime dTime = DateTime.Now;
             //file name to be created 
-            string strPDFFileName = string.Format("Users Log Report" + dTime.ToString("yyyyMMdd")+".pdf");
+            string strPDFFileName = string.Format("Users Log Report" + dTime.ToString("yyyyMMdd") + ".pdf");
             Document doc = new Document();
             doc.SetMargins(0f, 0f, 0f, 0f);
             //Create PDF Table with 5 columns
@@ -240,7 +522,7 @@ namespace SFBCPanel.Controllers
         protected PdfPTable Add_Content_To_CustomersLog_PDF(PdfPTable tableLayout)
         {
 
-            float[] headers = { 20, 20, 20, 20, 10,10 };  //Header Widths
+            float[] headers = { 20, 20, 20, 20, 10, 10 };  //Header Widths
             tableLayout.SetWidths(headers);        //Set the pdf headers
             tableLayout.WidthPercentage = 95;       //Set the PDF File witdh percentage
             tableLayout.HeaderRows = 1;
@@ -393,267 +675,6 @@ namespace SFBCPanel.Controllers
         private static void AddCellToBody(PdfPTable tableLayout, string cellText)
         {
             tableLayout.AddCell(new PdfPCell(new Phrase(cellText, new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.BLACK))) { HorizontalAlignment = Element.ALIGN_LEFT, Padding = 5, BackgroundColor = new iTextSharp.text.BaseColor(255, 255, 255) });
-        }
-
-        public ActionResult Users()
-        {
-            if ((Session["cpanelLogin"] == null) || !Session["cpanelLogin"].ToString().Equals("true"))
-            {
-                return RedirectToAction("Login", "Login");
-            }
-
-            if (Session["userresult"] != null)
-            {
-                ViewBag.SuccessMessage = Session["userresult"].ToString();
-                Session["userresult"] = null;
-            }
-            List<userlist> users = ds.GetAllusers();
-            // ViewBag.UserList = dataset.Tables[0];
-            return View(users);
-        }
-
-        //[HttpGet]
-        public ActionResult Add()
-        {
-            if (Session["user_name"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            if (Session["user_branch"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            userInsertModel model = new userInsertModel();
-            String userbranch = Session["user_branch"].ToString();
-
-
-            model.Branches = ds.PopulateBranchsForAdmins();
-            model.Roles = ds.PopulatecpanelProfiles(userbranch);
-
-
-
-            return View(model);
-
-        }
-
-        [HttpPost]
-        public ActionResult Add(SFBCPanel.Models.userInsertModel insertmodel)
-        {
-            if (Session["user_name"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            if (Session["user_branch"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            try
-            {
-                if (ModelState.IsValid)
-                {
-                    if (ds.checkadminusernameavailability(insertmodel.user_name))
-                    {
-                        int _records = ds.insert(insertmodel);
-                        if (_records > 0)
-                        {
-                            TempData["success"] = "User Added successfully";
-                            return RedirectToAction("Users", "User");
-                        }
-                        else
-                        {
-                            ModelState.AddModelError("", "Can Not Insert");
-                        }
-                    }
-                    else
-                    {
-                        ModelState.AddModelError("", "Username already taken");
-                    }
-                    
-                }
-            }
-            catch (Exception e)
-            {
-                string message = "All Fields are required ";
-                ModelState.AddModelError("", "Something is missing" + message);
-            }
-            userInsertModel model = new userInsertModel();
-            String userbranch = Session["user_branch"].ToString();
-
-
-            model.Branches = ds.PopulateBranchsForAdmins();
-            model.Roles = ds.PopulatecpanelProfiles();
-            return View(model);
-        }
-
-        [HttpGet]
-        public ActionResult Edit(int id)
-        {
-            if (Session["user_name"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            if (Session["user_branch"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            userUpdateModel model;
-            model = ds.getuserdata(id);
-            String userbranch = Session["user_branch"].ToString();
-
-
-            model.Branches = ds.PopulateBranchsForAdmins();
-            model.Roles = ds.PopulatecpanelProfiles();
-
-
-
-            return View(model);
-        }
-
-        [HttpPost]
-        public ActionResult Edit(SFBCPanel.Models.userUpdateModel updatemodel, int id)
-        {
-            if (Session["user_name"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            if (Session["user_branch"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            updatemodel.Roles = ds.PopulatecpanelProfiles();
-            String userbranch = Session["user_branch"].ToString();
-
-
-            updatemodel.Branches = ds.PopulateBranchs(userbranch);
-
-            var selectedBranch = updatemodel.Branches.Find(p => p.Value == updatemodel.BranchCode.ToString());
-            if (selectedBranch != null)
-            {
-                selectedBranch.Selected = true;
-
-            }
-            var selectedRole = updatemodel.Roles.Find(p => p.Value == updatemodel.roleid.ToString());
-            if (selectedRole != null)
-            {
-                selectedRole.Selected = true;
-
-            }
-            if (ModelState.IsValid)
-            {
-
-                int _records = ds.Update(updatemodel);
-                if (_records > 0)
-                {
-                    return RedirectToAction("Users", "User");
-                }
-                else
-                {
-                    ModelState.AddModelError("", "Can Not Update");
-                }
-            }
-            else
-            {
-                ModelState.AddModelError("", "All Information Required");
-            }
-            return View(updatemodel);
-        }
-
-        public ActionResult Delete(int id)
-        {
-            if (Session["user_name"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            if (Session["user_branch"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            int records = ds.deleteuser(id);
-            if (records > 0)
-            {
-                return RedirectToAction("Users", "User");
-            }
-            else
-            {
-                ModelState.AddModelError("", "Can Not Delete");
-                return View("Users");
-            }
-            // return View("Index");
-        }
-
-        public ActionResult Reset(int id)
-        {
-            if (Session["user_name"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            if (Session["user_branch"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            int records = ds.resetpassworduser(id);
-            if (records > 0)
-            {
-                String message = "User Reset Password  Successfully";
-                Session["userresult"] = message;
-                return RedirectToAction("Users", "User");
-            }
-            else
-            {
-                ModelState.AddModelError("", "Can Not Reset Password");
-                return View("Users");
-            }
-            // return View("Index");
-        }
-
-        public ActionResult Deactivate(int id)
-        {
-            if (Session["user_name"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            if (Session["user_branch"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            int records = ds.deactive(id);
-            if (records > 0)
-            {
-                String message = "User Deactiveted Successfully";
-                Session["userresult"] = message;
-                return RedirectToAction("Users", "User");
-            }
-            else
-            {
-                ModelState.AddModelError("", "Can not deactivate user");
-                return View("Users");
-            }
-            // return View("Index");
-        }
-
-        public ActionResult Activate(int id)
-        {
-            if (Session["user_name"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            if (Session["user_branch"] == null)
-            {
-                return RedirectToAction("Login", "Login");
-            }
-            int records = ds.Active(id);
-            if (records > 0)
-            {
-                String message = "User Activeted Successfully";
-                Session["userresult"] = message;
-                return RedirectToAction("Users", "User");
-            }
-            else
-            {
-                ModelState.AddModelError("", "Can not Activate user");
-                return View("Users");
-            }
-            // return View("Index");
         }
     }
 

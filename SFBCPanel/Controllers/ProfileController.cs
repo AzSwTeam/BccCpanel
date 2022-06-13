@@ -27,7 +27,9 @@ namespace SIBCPanel.Controllers
                 ViewBag.SuccessMessage = Session["userresult"].ToString();
                 Session["userresult"] = null;
             }
-            List<profilelist> profiles = ds.GetAllCustomerProfiles();
+            // List<profilelist> profiles = ds.GetAllCustomerProfiles();
+            List<profilelist> profiles = ds.GetGroupInfo();
+           
             // ViewBag.UserList = dataset.Tables[0];
             return View(profiles);
         }
@@ -45,7 +47,22 @@ namespace SIBCPanel.Controllers
 
             Profilemangement model = new Profilemangement();
 
-            model.catgories = ds.GetGatgories();
+            //model.catgories = ds.GetGatgories();
+
+            List<SelectListItem> catgories = new List<SelectListItem>();
+            catgories.Add(new SelectListItem { Text = "Select Customer category", Value = "0" });
+            catgories.Add(new SelectListItem { Text = "Personal", Value = "Personal" });
+          
+            
+            List<Profilemangement> catogryList = new List<Profilemangement>();
+            catogryList.Add(new Profilemangement()
+            {
+
+                id = 1,
+                menu_category = "Personal"
+
+            });
+            Session["catogryList"] = catogryList;
             return View(model);
 
         }
@@ -164,22 +181,22 @@ namespace SIBCPanel.Controllers
             }
         }
 
-        public ActionResult managelimits(string roleid)
+        public ActionResult managelimits(int groupid)
         {
             if (Session["user_name"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
-            List<Transferlimit> services = new List<Transferlimit>();
-            services = ds.GetServicesByRole(roleid);
-            return View(services);
+            List<Transferlimit> agents = new List<Transferlimit>();
+            agents = ds.GetAgentByGroup(groupid);
+            return View(agents);
         }
 
-        public ActionResult edit(string roleid)
+        public ActionResult edit(string id)
         {
             if (Session["user_name"] == null)
             {
@@ -189,7 +206,7 @@ namespace SIBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            Transferlimit service = ds.GetSingleServicesByRole(roleid);
+            Transferlimit service = ds.GetSingleServicesByRole(id);
             return View(service);
         }
 
@@ -208,7 +225,7 @@ namespace SIBCPanel.Controllers
             if (status)
             {
                 //Transferlimit service = ds.GetSingleServicesByRole(roleid);
-                TempData["success"] = "Customer profile : " + model.servicename + ", transaction limit is now up to " + model.amount_limit + " SDG,"+model.number_limit+" transaction per day and "+model.daily_limit+" SDG as a daily limit.";
+                TempData["success"] = "Customer profile : " + model.agent_name + ", transaction limit is now up to " + model.amount_limit + " SDG,"+model.number_limit+" transaction per day and "+model.daily_limit+" SDG as a daily limit.";
             }
             else
             {

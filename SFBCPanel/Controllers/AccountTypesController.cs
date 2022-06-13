@@ -25,7 +25,15 @@ namespace FCBCPanel.Controllers
                 Session["userresult"] = null;
             }
 
-            List<AccountTypeModel> accounttypes = ds.GetAllAccountTypes();
+            //List<AccountTypeModel> accounttypes = ds.GetAllAccountTypes();
+            List<AccountTypeModel> accounttypes = new List<AccountTypeModel>();
+            accounttypes.Add(new AccountTypeModel() {
+            account_type_code ="0000",
+            account_type = "Current",
+            account_type_arabic = "Current"
+
+
+            });
             return View(accounttypes);
         }
 
@@ -42,7 +50,16 @@ namespace FCBCPanel.Controllers
                 Session["useerresult"] = null;
             }
 
-            List<AccountTypeModel> accounttypes = ds.GetAllPendingAccountTypes();
+            //List<AccountTypeModel> accounttypes = ds.GetAllPendingAccountTypes();
+            List<AccountTypeModel> accounttypes = new List<AccountTypeModel> ();
+            accounttypes.Add(new AccountTypeModel() {
+            account_type_code = "01000",
+            account_type ="Current",
+            account_type_arabic = "جاري",
+            account_type_no = "01010"
+
+
+            });
             return View(accounttypes);
         }
 

@@ -35,7 +35,7 @@ namespace SFBCPanel.Models
         public string lblconfirm { get; set; }
         public string UserId { get; set; }
         public string user_name { get; set; }
-        public string user_branch { get; set; }
+        public string user_department { get; set; }
         public string login { get; set; }
         public string user_roleid { get; set; }
         public string user_log { get; set; }

@@ -1,4 +1,4 @@
-﻿@model SFBCPanel.Models.Customerinfopass
+﻿@model SFBCPanel.Models.Agent
 
 @{
     ViewBag.Title = "ResetCust";
@@ -8,9 +8,9 @@
 <section class="col-md-12 connectedSortable">
     <!-- Own Transfer -->
     <div class="box box-info">
-        <h2>Reset Customer</h2><br />
-        <ol class="breadcrumb" style="font-size:medium">
-            Reset Customer Generated Password
+        <h2>Reset Agent</h2><br />
+        <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+          Reset Agent / Reset Agent Generated Password
         </ol>
         @if (ViewBag.SuccessMessage != null)
         {
@@ -31,20 +31,20 @@
                             @Html.ValidationSummary(true)
 
                             <div class="form-group">
-                                <label class="control-label col-md-4">Username or ID</label>
+                                <label class="control-label col-md-4">Agent Code</label>
                                 <div class="col-md-6">
-                                    @Html.TextBoxFor(model => model.Branch, new { @class = "form-control ", @placeholder = "..." })
+                                    @Html.TextBoxFor(model => model.agent_code, new { @class = "form-control ", @placeholder = "..." })
                                 </div>
                                 <div class="col-xs-2">
-                                    <input id="loadbutton" value="Load" type="submit" formaction="@Url.Action("ResetCustprocess","resetCustomer")" class="btn btn-md btn-flat btn-block" style="color:white;font-size:small" />
+                                    <input id="loadbutton" value="Check" type="submit" formaction="@Url.Action("ResetCustprocess","resetCustomer")" class="btn btn-md btn-flat btn-block" style="color:white;font-size:small" />
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                @Html.LabelFor(model => model.CustomerName, new { @class = "control-label col-md-4 text-left" })
+                                @Html.LabelFor(model => model.name, new { @class = "control-label col-md-4 text-left" })
                                 <div class="col-md-8">
-                                    @Html.TextBoxFor(model => model.CustomerName, new { @class = "form-control ", @placeholder = "Customer Name ...", @Value = (Model.CustomerName == null) ? "" : Model.CustomerName.ToString(), @style = "enabled:false", @readonly = "true" })
-                                    @Html.ValidationMessageFor(model => model.CustomerName)
+                                    @Html.TextBoxFor(model => model.name, new { @class = "form-control ", @placeholder = "Agent Name ...", @Value = (Model.name == null) ? "" : Model.name.ToString(), @style = "enabled:false", @readonly = "true" })
+                                    @Html.ValidationMessageFor(model => model.name)
                                 </div>
                             </div>
 
@@ -72,13 +72,13 @@
                                     </div>
                                 </div>*@
 
-                            <div class="form-group">
+                            @*<div class="form-group">
                                 @Html.LabelFor(model => model.AccountNumber, new { @class = "control-label col-md-4 text-left" })
                                 <div class="col-md-8">
                                     @Html.TextBoxFor(model => model.AccountNumber, new { @class = "form-control ", @placeholder = "Account #...", @maxlength = "7", @id = "accountnumber", @type = "number", @Value = (Model.AccountNumber == null) ? "" : Model.AccountNumber.ToString(), @style = "enabled:false", @readonly = "true" })
                                     @Html.ValidationMessageFor(model => model.AccountNumber)
                                 </div>
-                            </div>
+                            </div>*@
 
                             @*<div class="form-group">
                                     @Html.LabelFor(model => model.category, new { @class = "control-label col-md-4" })
@@ -115,7 +115,7 @@
 
                             <div class="form-group">
                                 <div class="col-xs-57 col-xs-offset-6">
-                                    <input type="submit" onclick="submitanddisable()" formaction="@Url.Action("ResetCust","resetCustomer")" value="Submit" class="btn btn-lg btn-flat btn-block" style="color:white;font-size:small" />
+                                    <input type="submit" onclick="submitanddisable()" formaction="@Url.Action("ResetCust","resetCustomer")" value="Reset" class="btn btn-lg btn-flat btn-block" style="color:white;font-size:small" />
                                 </div>
                             </div>
                         </div>
@@ -166,7 +166,7 @@
 <script>
 radiobtn = document.getElementById("mustbechecked");
 radiobtn.checked = true;
-//document.getElementById("accountnumber").value = @Model.AccountNumber;
+//document.getElementById("accountnumber").value = @*@Model.AccountNumber*@;
 </script>
 
 <script src="~/Scripts/jquery-3.4.1.js"></script>

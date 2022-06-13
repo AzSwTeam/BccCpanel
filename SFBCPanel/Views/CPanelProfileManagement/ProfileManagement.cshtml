@@ -23,7 +23,7 @@
             <!-- TABLE: LATEST Transactions -->
             <div class="box box-info">
                 <h2>Profiles Management</h2><br />
-                <ol class="breadcrumb" style="font-size:medium">
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
                     Profiles Informations
                 </ol>
                 <!-- /.box-header -->
@@ -48,10 +48,10 @@
                                     </th>
 
                                     <th style="font-size:small">
-                                        @Html.DisplayNameFor(model => model.users_count)
+                                        @Html.DisplayNameFor(model => model.inserted_date)
                                     </th>
                                     <th style="font-size:small">
-                                        @Html.DisplayNameFor(model => model.inserted_date)
+                                        @Html.DisplayNameFor(model => model.usercount)
                                     </th>
                                     <th style="font-size:small">
                                         Actions
@@ -61,25 +61,27 @@
                             <tbody>
                                 @foreach (var item in Model.OrderBy(item => item.role_id))
                                 {
-                                    <tr>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.role_id)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.name)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.inserted_date)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.users_count)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.ActionLink("Edit", "Edit", new { roleid = item.role_id },new { @style="color:black;" }) |
-                                                @Html.ActionLink("View", "View", new { roleid = item.role_id},new { @style="color:black;" }) |
-                                            @Html.ActionLink("Delete", "Delete", new { roleid = item.role_id }, new { @style = "color:black;" })
-                                        </td>
-                                    </tr>
+                                <tr>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.role_id)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.name)
+                                    </td>
+
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.inserted_date)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.usercount
+                                   )
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.ActionLink("Edit", "Edit", new { roleid = item.role_id }, new { @style = "color:black;" }) |
+                                        @Html.ActionLink("View", "View", new { roleid = item.role_id }, new { @style = "color:black;" }) |
+                                        @Html.ActionLink("Delete", "Delete", new { roleid = item.role_id }, new { @style = "color:black;" })
+                                    </td>
+                                </tr>
                                 }
 
 

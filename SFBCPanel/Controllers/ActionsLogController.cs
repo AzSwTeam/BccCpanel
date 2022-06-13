@@ -23,12 +23,13 @@ namespace SFBCPanel.Controllers
             {
                 return RedirectToAction("Login", "Login");
             }
-            if (Session["user_branch"] == null)
+            if (Session["user_department"] == null)
             {
                 return RedirectToAction("Login", "Login");
             }
             List<ActionsLogViewModel> actions = new List<ActionsLogViewModel>();
             actions = data.getactionslog();
+           
 
             return View(actions);
         }
@@ -96,7 +97,7 @@ namespace SFBCPanel.Controllers
 
             AddCellToHeader2(tableLayout, "User id");
             AddCellToHeader2(tableLayout, "User name");
-            AddCellToHeader2(tableLayout, "User Branch");
+            AddCellToHeader2(tableLayout, "User Department");
             AddCellToHeader2(tableLayout, "User Role");
             AddCellToHeader2(tableLayout, "Action");
             AddCellToHeader2(tableLayout, "Affected User");
@@ -111,7 +112,7 @@ namespace SFBCPanel.Controllers
             {
                 AddCellToBody2(tableLayout, action.user_id);
                 AddCellToBody2(tableLayout, action.user_name);
-                AddCellToBody2(tableLayout, action.user_branch);
+                AddCellToBody2(tableLayout, action.user_department);
                 AddCellToBody2(tableLayout, action.user_role);
                 AddCellToBody2(tableLayout, action.action);
                 AddCellToBody2(tableLayout, action.action_on_user);

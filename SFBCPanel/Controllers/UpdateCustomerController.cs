@@ -44,10 +44,10 @@ namespace Cpanel.Controllers
             String userbranch = Session["user_branch"].ToString();
 
 
-            model.Branches = ds.PopulateBranchs(userbranch);
-            model.AccTypes = ds.PopulateAccountTypes();
-            model.Currencies = ds.PopulateCurrencies();
-            model.catgories = ds.GetGatgories();
+           // model.Branches = ds.PopulateBranchs(userbranch);
+            //model.AccTypes = ds.PopulateAccountTypes();
+            //model.Currencies = ds.PopulateCurrencies();
+            //model.catgories = ds.GetGatgories();
 
             return View(model);
         }
@@ -219,12 +219,12 @@ namespace Cpanel.Controllers
                 return RedirectToAction("Login", "Login");
             }
 
-           
-           
-                string message;
+
+
+            string message;
 
             model = ds.GetUserRegistrationData(model.placeholder);
-           
+
 
             model.Branches = ds.PopulateBranchs(model.BranchCode, model.placeholder);
             model.AccTypes = ds.PopulateAccountTypes(model.placeholder);
@@ -323,6 +323,9 @@ namespace Cpanel.Controllers
             return RedirectToAction("CustInfo", model);
         }
 
+
+
+
         [HttpPost]
         public ActionResult CustInfoprocess(CustomerRegBankinfo passedmodel)
         {
@@ -418,7 +421,7 @@ namespace Cpanel.Controllers
             try
             {
 
-                model.Profiles = ds.PopulateProfiles();
+              //  model.Profiles = ds.PopulateProfiles();
 
                 var selectedProfile = model.Profiles.Find(p => p.Value == model.profileCode.ToString());
                 if (selectedProfile != null)
@@ -466,10 +469,10 @@ namespace Cpanel.Controllers
                 if (result != -1)
                 {
                     string custname = model.user_name;
-                    Customerinfopass customer = ds.GetUserinfoData(model.user_log);
-                    string usershorSthand = "22" + customer.BranchCode + customer.AccountNumber;
+                    //Customerinfopass customer = ds.GetUserinfoData(model.user_log);
+                    //string usershorSthand = "22" + customer.BranchCode + customer.AccountNumber;
                     string adminbranch = ds.getbranchnameenglish(Session["user_branch"].ToString());
-                    ds.insertadminslog(Session["UserId"].ToString(), Session["user_name"].ToString(), adminbranch, Session["user_roleid"].ToString(), Session["user_status"].ToString(), "Customer information update", usershorSthand + " - " + custname, DateTime.Now.ToString());
+                   // ds.insertadminslog(Session["UserId"].ToString(), Session["user_name"].ToString(), adminbranch, Session["user_roleid"].ToString(), Session["user_status"].ToString(), "Customer information update", usershorSthand + " - " + custname, DateTime.Now.ToString());
 
                     Session["updatestatus"] = "These Customer information has been Updated";
                     return RedirectToAction("CustInfo");
@@ -507,10 +510,10 @@ namespace Cpanel.Controllers
             if (result != -1)
             {
                 string custname = model.user_name;
-                Customerinfopass customer = ds.GetUserinfoData(model.user_id);
-                string usershorSthand = "23" + customer.BranchCode + customer.AccountNumber;
+                //Customerinfopass customer = ds.GetAgentinfoData(model.user_id);
+                //string usershorSthand = "23" + customer.BranchCode + customer.AccountNumber;
                 string adminbranch = ds.getbranchnameenglish(Session["user_branch"].ToString());
-                ds.insertadminslog(Session["UserId"].ToString(), Session["user_name"].ToString(), adminbranch, Session["user_roleid"].ToString(), Session["user_status"].ToString(), "Deleted customer", usershorSthand + " - " + custname, DateTime.Now.ToString());
+               // ds.insertadminslog(Session["UserId"].ToString(), Session["user_name"].ToString(), adminbranch, Session["user_roleid"].ToString(), Session["user_status"].ToString(), "Deleted customer", usershorSthand + " - " + custname, DateTime.Now.ToString());
 
                 Session["deletestatus"] = "These Customer Account has been Deleted";
                 return RedirectToAction("CustInfo");

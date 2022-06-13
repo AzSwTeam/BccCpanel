@@ -6,6 +6,7 @@
 }
 
 
+
 <link href="https://fonts.googleapis.com/css?family=Roboto+Condensed&display=swap" rel="stylesheet">
 
 <style>
@@ -16,19 +17,18 @@
         margin-bottom: 20px;
     }
 
-    .name:first-letter {
-        font-size: 300%;
-    }
-
+        .name:first-letter {
+            font-size: 300%;
+        }
 </style>
 
 <section class="content">
     <div class="row">
-        <div class="col-md-12"> 
+        <div class="col-md-12">
             <!-- TABLE: USerLog -->
             <div class="box box-info">
                 <h2>Users Management</h2><br />
-                <ol class="breadcrumb" style="font-size:medium">
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
                     User Complete Details
                 </ol>
                 <div class="box-body col-md-10 col-md-offset-1 text-center">
@@ -40,7 +40,7 @@
                                     <ul class="nav nav-tabs">
                                         <li class="active"><a data-toggle="tab" href="#Summery" class="text-success"><i class="fa fa-indent"></i> Summery</a></li>
                                         @*<li><a data-toggle="tab" href="#Contact" class="text-success"><i class="fa fa-bookmark-o"></i> Contact Info</a></li>
-                                        <li><a data-toggle="tab" href="#Address" class="text-success"><i class="fa fa-home"></i> Address</a></li>*@
+                                            <li><a data-toggle="tab" href="#Address" class="text-success"><i class="fa fa-home"></i> Address</a></li>*@
                                     </ul>
                                     <div class="tab-content" style="font-size:20px">
                                         <div id="Summery" class="tab-pane fade in active">
@@ -56,42 +56,58 @@
                                                             <td>@Model.user_log</td>
                                                         </tr>
                                                         <tr>
-                                                            <td class="text-success"><i class="fa fa-list-ol"></i> Default Account</td>
-                                                            <td>@Model.defult_account</td>
+                                                            <td class="text-success"><i class="fa fa-list-ol"></i>  Name</td>
+                                                            <td>@Model.user_name</td>
+                                                        </tr>
+                                                        @*<tr>
+                                                            <td class="text-success"><i class="fa fa-list-ol"></i> User Password</td>
+                                                            <td>@Model.user_pass</td>
+                                                        </tr>*@
+                                                        <tr>
+                                                            <td class="text-success"><i class="fa fa-list-ol"></i> Role Id</td>
+                                                            <td>@Model.role_id</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="text-success"><i class="fa fa-list-ol"></i> User Department</td>
+                                                            <td>@Model.user_department</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="text-success"><i class="fa fa-list-ol"></i> Status</td>
+                                                            <td>@Model.user_status</td>
                                                         </tr>
                                                         <tr>
                                                             <td class="text-success"><i class="fa fa-book"></i> Language</td>
                                                             <td>Arabic</td>
                                                         </tr>
-                                                        <tr>
-                                                            <td class="text-success"><i class="fa fa-group"></i> Category</td>
-                                                            @if (Model.category.ToString() == "1")
-                                                            {
-                                                                <td>Personal</td>
-                                                            }
-                                                            else if (Model.category.ToString() == "2")
-                                                            {
-                                                                <td>Corporate Operator</td>
-                                                            }
-                                                            else if (Model.category.ToString() == "3")
-                                                            {
-                                                                <td>Corporate Authorizater</td>
-                                                            }
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="text-success"><i class="fa fa-user"></i> Status</td>
-                                                            @if (Model.login_status != null)
-                                                            {
-                                                                if (Model.login_status.ToString() == "1")
+                                                        @*<tr>
+                                                                <td class="text-success"><i class="fa fa-group"></i> Category</td>
+                                                                @if (Model.category.ToString() == "1")
                                                                 {
-                                                                    <td>Online</td>
+                                                                    <td>Personal</td>
                                                                 }
-                                                                else
+                                                                else if (Model.category.ToString() == "2")
                                                                 {
-                                                                    <td>Offline</td>
+                                                                    <td>Corporate Operator</td>
                                                                 }
-                                                            }
-                                                        </tr>
+                                                                else if (Model.category.ToString() == "3")
+                                                                {
+                                                                    <td>Corporate Authorizater</td>
+                                                                }
+                                                            </tr>*@
+                                                        @*<tr>
+                                                                <td class="text-success"><i class="fa fa-user"></i> Status</td>
+                                                                @if (Model.login_status != null)
+                                                                {
+                                                                    if (Model.login_status.ToString() == "1")
+                                                                    {
+                                                                        <td>Online</td>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <td>Offline</td>
+                                                                    }
+                                                                }
+                                                            </tr>*@
 
                                                         <tr>
                                                             <td class="text-success"><i class="glyphicon glyphicon-time"></i> Last Login</td>
@@ -119,7 +135,7 @@
                                                 </table>
                                             </div>
                                         </div>
-                                        <div id="Contact" class="tab-pane fade">
+                                        @*<div id="Contact" class="tab-pane fade">
                                             <div class="table-responsive panel">
                                                 <table class="table">
                                                     <tbody>
@@ -193,14 +209,13 @@
                                                     </tbody>
                                                 </table>
                                             </div>
-                                        </div>
+                                        </div>*@
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    @*  *@
 
                     <div class="box-footer">
                         <div class="form-group">

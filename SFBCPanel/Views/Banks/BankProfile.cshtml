@@ -1,0 +1,129 @@
+﻿@model IEnumerable<SFBCPanel.Models.Banks>
+@{
+    ViewBag.Title = "BankProfile";
+    
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<header>
+    @*<script src="~/Content/jquery-1.11.3.min.js"></script>*@
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+        });
+    </script>
+</header>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <h3>Bank Configrations</h3><br />
+                <ol class="breadcrumb" style="font-size: medium;color:#EB621D">
+                    Registeration/ Bank Profile
+                </ol>
+                @if (ViewBag.SuccessMessage != null)
+                {
+                    <div class="alert alert-success" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Success!</strong> @ViewBag.SuccessMessage
+                    </div>
+                }
+
+                <!-- /.box-header -->
+                <div class="box-body">
+                    <div class="col-lg-12 col-md-16 col-sm-12">
+                        <table id="example" class="display nowrap" style="font-size:small">
+                            <thead>
+                                <tr>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.bank_name)
+                                    </th>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.bank_code)
+                                    </th>
+
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.bank_description)
+                                    </th>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.status)
+                                    </th>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.action)
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.OrderBy(item => item.bank_code))
+                                {
+                                    <tr>
+                                        <td style="font-size:small">
+                                            @Html.DisplayFor(modelItem => item.bank_name)
+                                        </td>
+                                        <td style="font-size:small">
+                                            @Html.DisplayFor(modelItem => item.bank_code)
+                                        </td>
+                                        <td style="font-size:small">
+                                            @Html.DisplayFor(modelItem => item.bank_description)
+                                        </td>
+                                        <td style="font-size:small">
+                                            @Html.DisplayFor(modelItem => item.status)
+                                        </td>
+
+                                        <td style="font-size:small">
+                                            @Html.ActionLink("Activate", "ActivateBank", new { id = item.bank_code }, new { @style = "color:black;" }) |
+                                            @Html.ActionLink("Deactivate", "DeactivateBank", new { id = item.bank_code }, new { @style = "color:black;" }) |
+                                            @Html.ActionLink("Delete", "DeleteBank", new { id = item.bank_code }, new { @style = "color:black;" })
+                                        </td>
+                                    </tr>
+                                }
+
+
+                            </tbody>
+                        </table>
+
+                    </div>
+                    <br />
+                    <div class="box-footer">
+                        <section class="row">
+                            <div class="col-md-8" style="display:inline-block">
+
+                                @using (Html.BeginForm("Add", "Banks", FormMethod.Get, new { id = "form" }))
+                                {
+                                    <div class="form-group" style="position:relative;left:3%">
+                                        <div class="col-xs-57 col-xs-offset-7">
+                                            <input type="submit" onclick="submitanddisable()" value="Create new bank" class="btn btn-lg btn-block btn-flat" style="color:white;font-size:small" />
+                                        </div>
+                                    </div>
+                                }
+                                @*@using (Html.BeginForm("CreatePdf", "Banks", new { id = "form" }))
+                                {
+                                    <div class="form-group">
+                                        <div class="col-xs-57 col-xs-offset-8">
+                                            <input type="submit" onclick="submitanddisable()" value="Print" class="btn btn-lg btn-block btn-flat" style="color:white;font-size:small" />
+                                        </div>
+                                    </div>
+                                }*@
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (ViewBag.SuccessMessage != null)
+{
+    <script>
+        window.setTimeout(function () {
+            $(".alert").fadeTo(500, 0).slideUp(500, function () {
+                $(this).remove();
+            });
+        }, 4000);
+    </script>
+}

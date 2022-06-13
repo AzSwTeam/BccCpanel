@@ -149,8 +149,8 @@ namespace SFBCPanel.Controllers
             List<AtmCardModel> cheques = ds.AtmCardsReport(adminbranch);
 
 
-            string branchname = ds.getbranchnameenglish(adminbranch);
-            tableLayout.AddCell(new PdfPCell(new Phrase(branchname, new Font(Font.FontFamily.HELVETICA, 8, 1, new iTextSharp.text.BaseColor(0, 0, 0)))) { Colspan = 12, Border = 0, PaddingBottom = 5, HorizontalAlignment = Element.ALIGN_CENTER });
+            string departmentname = ds.getdepartmentnameenglish(adminbranch);
+            tableLayout.AddCell(new PdfPCell(new Phrase(departmentname, new Font(Font.FontFamily.HELVETICA, 8, 1, new iTextSharp.text.BaseColor(0, 0, 0)))) { Colspan = 12, Border = 0, PaddingBottom = 5, HorizontalAlignment = Element.ALIGN_CENTER });
             tableLayout.AddCell(new PdfPCell(new Phrase("AtmCardsReport", new Font(Font.FontFamily.HELVETICA, 8, 1, new iTextSharp.text.BaseColor(0, 0, 0)))) { Colspan = 12, Border = 0, PaddingBottom = 5, HorizontalAlignment = Element.ALIGN_CENTER });
 
 

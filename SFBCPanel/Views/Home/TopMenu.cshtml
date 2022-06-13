@@ -2,19 +2,21 @@
 
 <style>
     #englishnavbar ul li a {
-        background: #008B3B;
-        background-image: url('../../Images/pixel-weave.png');
+        /*background: #008B3B;
+        background-image: url('../../Images/pixel-weave.png');*/
+        background-image: url('../../Images/beige-paper.png');
         /*background-image: url('../../Images/45-degree-fabric-light (1).png');*/
     }
 
         #englishnavbar ul li a:hover {
             background: #F39200;
-            background-image: url('../../Images/45-degree-fabric-light (1).png');
+            /*background-image: url('../../Images/45-degree-fabric-light (1).png');*/
+            background-image: url('../../Images/beige-paper.png');
         }
 </style>
 
 <div id="englishnavbar">
-    <ul class="list-unstyled " style="color:#FAFAFA">
+        <ul class="list-unstyled " style="color:#FAFAFA">
         @foreach (var m in Model)
         {
             if (m.MenuParentID == 0)
@@ -67,6 +69,7 @@
                 }
             }
         }
+        @*<li><a href="@Url.Action("CreateAgent", "CustomerRegistration")" style="color:#FAFAFA"> Registration  </a></li>*@
         <li><a href="@Url.Action("Logout", "Home")" style="color:#FAFAFA"> Logout <img src="~/Images/Exit_64px(white).png" width="22" height="22" style="position:relative;left:69%" /></a></li>
     </ul>
 </div>

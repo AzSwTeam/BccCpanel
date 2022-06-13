@@ -43,10 +43,10 @@ namespace SFBSPancel.Controllers
                 RedirectToAction("Index", "Home");
             }
 
-            model.Branches = ds.PopulateBranchs(userbranch);
-            model.AccTypes = ds.PopulateAccountTypes();
-            model.Currencies = ds.PopulateCurrencies();
-            model.catgories = ds.GetGatgories();
+            //model.Branches = ds.PopulateBranchs(userbranch);
+            //model.AccTypes = ds.PopulateAccountTypes();
+            //model.Currencies = ds.PopulateCurrencies();
+            //model.catgories = ds.GetGatgories();
             return View(model);
 
         }

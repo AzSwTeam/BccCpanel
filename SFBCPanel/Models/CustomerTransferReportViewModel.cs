@@ -21,7 +21,7 @@ namespace SFBCPanel.Models
         /*public List<channel> Channels { get; set; }*/
         
         public String CategoryCode { get; set; }
-
+        public string action { get; set; }
         public string SUBNO { get; set; }
         public string SUBGL { get; set; }
         [Display(Name = "Customer Branch")]
@@ -32,6 +32,10 @@ namespace SFBCPanel.Models
         //[Required]
         [Display(Name = "Account Type")]
         public string AccountType { get; set; }
+        public String Quantity { get; set; }
+        public String Name { get; set; }
+        public String Creation_Date { get; set; }
+        public String Operator { get; set; }
 
         //[Required]
         [Display(Name = "Account Number")]
@@ -45,11 +49,17 @@ namespace SFBCPanel.Models
         [Display(Name = "Amount")]
         public string TranAmount { get; set; }
 
-        
+        [Display(Name = "Bank")]
+        public string bank { get; set; }
+        [Display(Name = "Amount")]
+        public string amount { get; set; }
+
+
         public string Account_Info { get; set; }
         //[Required]
         [Display(Name = "Branch Code")]
         public String BranchCode { get; set; }
+
 
         //[Required]
         [Display(Name = "Account type code")]
@@ -141,5 +151,59 @@ namespace SFBCPanel.Models
         [Required]
         public string selected_action { get; set; }
         public List<SelectListItem> dispute_actions_list { get; set; }
+
+       
+        [Display(Name = "Creation Date")]
+        public string create_date { get; set; }
+        public string Group { get; set; }
+        [Display(Name = "Period")]
+        public string Period { get; set; }
+
+
+        [Display(Name = "Next Share")]
+        public string nextshare { get; set; }
+        public string agent_type { get; set; }
+        public string agent_group { get; set; }
+        [Display(Name = "Agent Code")]
+        public string agent_code { get; set; }
+        [Display(Name = "Schedule Date")]
+        public string schedule_date { get; set; }
+        [Display(Name = "Name")]
+        public string name { get; set; }
+        [Display(Name = "Phone NO")]
+        public string phone_no { get; set; }
+        public string delegator_name { get; set; }
+        public string status { get; set; }
+
+
+      
+
+
+
+
+        [Display(Name = "Company Name")]
+        public string companyname { get; set; }
+
+        [Display(Name = "Card Name")]
+        public string cardname { get; set; }
+
+        [Display(Name = "Submition Date")]
+        public string submitiondate { get; set; }
+        [Display(Name = "Date")]
+        public string date { get; set; }
+
+        [Display(Name = "Share")]
+        public string share { get; set; }
+        [Display(Name = "Driver Name")]
+        public string drivername { get; set; }
+        [Display(Name = "Car Paylet")]
+        public string carplate { get; set; }
+
+
+
+
+
+
+
     }
 }

@@ -22,8 +22,8 @@
         <div class="col-md-12">
             <div class="box box-info">
                 <h2>Users Management</h2><br />
-                <ol class="breadcrumb" style="font-size:medium">
-                    Users Information
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                   Users / Users Information
                 </ol>
                 @if (ViewBag.SuccessMessage != null)
                 {
@@ -59,7 +59,10 @@
                                         @Html.DisplayNameFor(model => model.rolename)
                                     </th>
                                     <th style="font-size:small">
-                                        @Html.DisplayNameFor(model => model.user_branch)
+                                        @Html.DisplayNameFor(model => model.user_department)
+                                    </th>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.user_status)
                                     </th>
                                     <th style="font-size:small">
                                         Actions
@@ -69,28 +72,30 @@
                             <tbody>
                                 @foreach (var item in Model.OrderBy(item => item.user_id))
                                 {
-                                    <tr>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.user_id)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.name)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.rolename)
-                                        </td>
-                                        <td style="font-size:small">
-                                            @Html.DisplayFor(modelItem => item.user_branch)
-                                        </td>
-
-                                        <td style="font-size:small">
-                                            @Html.ActionLink("Edit", "Edit", new { id = item.user_id }, new { @style = "color:black;" }) |
-                                            @Html.ActionLink("Reset", "Reset", new { id = item.user_id }, new { @style = "color:black;" }) |
-                                            @Html.ActionLink("Deactivate", "Deactivate", new { id = item.user_id }, new { @style = "color:black;" }) |
-                                            @Html.ActionLink("Activate", "Activate", new { id = item.user_id }, new { @style = "color:black;" }) |
-                                            @Html.ActionLink("Delete", "Delete", new { id = item.user_id }, new { @style = "color:black;" })
-                                        </td>
-                                    </tr>
+                                <tr>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.user_id)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.name)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.rolename)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.user_department)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.DisplayFor(modelItem => item.user_status)
+                                    </td>
+                                    <td style="font-size:small">
+                                        @Html.ActionLink("Edit", "Edit", new { id = item.user_id }, new { @style = "color:black;" }) |
+                                        @Html.ActionLink("Reset", "Reset", new { id = item.user_id }, new { @style = "color:black;" }) |
+                                        @Html.ActionLink("Deactivate", "Deactivate", new { id = item.user_id }, new { @style = "color:black;" }) |
+                                        @Html.ActionLink("Activate", "Activate", new { id = item.user_id }, new { @style = "color:black;" }) |
+                                        @Html.ActionLink("Delete", "Delete", new { id = item.user_id }, new { @style = "color:black;" })
+                                    </td>
+                                </tr>
                                 }
 
 

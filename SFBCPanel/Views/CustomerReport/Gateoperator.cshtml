@@ -1,0 +1,134 @@
+﻿
+@model  SFBCPanel.Models.CustomerTransferReportViewModel
+@using SFBCPanel.Models;
+
+@{
+    ViewBag.Title = "Gateoperator";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    List<CustomerTransferReportViewModel> UpComingShareDrivers = Session["UpComingShareDrivers"] as List<CustomerTransferReportViewModel>;
+
+}
+
+<header>
+
+    @*<script src="~/Content/jquery-1.11.3.min.js"></script>*@
+    <script src="~/Content/jquery.dataTables.js"></script>
+    <link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#example').DataTable();
+        });
+    </script>
+
+    <style>
+        body {
+            overflow: visible;
+        }
+    </style>
+</header>
+
+<section class="content">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="box box-info">
+                <h2>Gate Operator</h2><br />
+                <ol class="breadcrumb" style="font-size: medium; color: #EB621D">
+                    Gate Operator
+                </ol>
+
+                @if (ViewBag.SuccessMessage != null)
+                {
+                    <div class="alert alert-success" role="alert">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <strong>Success!</strong> @ViewBag.SuccessMessage
+                    </div>
+                }
+                <!-- /.box-header -->
+                <div class="box-body">
+                    <div class="col-lg-12 col-md-12 col-sm-12">
+                        <table id="example" class="display nowrap" style="font-size:small">
+                            <thead>
+                                <tr>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.agent_code)
+                                    </th>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.date)
+                                    </th>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.share)
+                                    </th>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.drivername)
+                                    </th>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.carplate)
+                                    </th>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.status)
+                                    </th>
+                                    <th style="font-size:small">
+                                        @Html.DisplayNameFor(model => model.action)
+                                    </th>
+
+
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in UpComingShareDrivers)
+                                {
+                                    <tr>
+                                        <td style="font-size:small">
+                                            @item.agent_code
+                                        </td>
+                                        <td style="font-size:small">
+                                            @item.date
+                                        </td>
+                                        <td style="font-size:small">
+                                            @item.share
+                                        </td>
+                                        <td style="font-size:smaller">
+                                            @item.drivername
+                                        </td>
+                                        <td style="font-size:smaller">
+                                            @item.carplate
+                                        </td>
+                                        <td style="font-size:smaller">
+                                            @item.status
+                                        </td>
+                                        <td style="font-size:small">
+
+                                            @Html.ActionLink("Change Status", "Edit", new {carplate = item.carplate }, new { @style = "color:black;" })
+
+                                        </td>
+
+
+
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <br />
+                    @*<div class="box-footer">
+                <section class="row">
+                    <div class="col-md-8" style="display:inline-block">
+                        @using (Html.BeginForm("CreatePdf", "ActionsLog", new { id = "form" }))
+                        {
+                            <div class="form-group">
+                                <div class="col-xs-57 col-xs-offset-8">
+                                    <input type="submit" onclick="submitanddisable()" value="Print" class="btn btn-lg btn-flat btn-block" style="color:white;font-size:small" />
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            </div>*@
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+

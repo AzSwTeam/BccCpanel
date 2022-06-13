@@ -25,20 +25,23 @@ a, a:hover, a:focus {
 
 .btn {
     color: white;
-    background-color: #008B3B;
-    background-image: url('../../Images/pixel-weave.png');
+    /* background-color: #008B3B;
+    background-image: url('../../Images/pixel-weave.png');*/
+    background-color: #EB621D;
+    background-image: url('../Images/beige-paper.png');
     width: 100%;
 }
 
-.btn:hover {
-    color: white;
-    background-color: #F39200;
-    background-image: url('../../Images/pixel-weave.png');
-    box-shadow: 0 0 11px #D4AF53;
-    border: 1px solid #D4AF53;
-    outline: none !important;
-    box-shadow: 0 0 10px #D4AF53;
-}
+    .btn:hover {
+        color: white;
+        background-color: #F39200;
+       /*background-image: url('../../Images/pixel-weave.png');*/
+        background-image: url('../Images/beige-paper.png');
+        box-shadow: 0 0 11px #D4AF53;
+        border: 1px solid #D4AF53;
+        outline: none !important;
+        box-shadow: 0 0 10px #D4AF53;
+    }
 
 .btn:focus {
     color: white;
@@ -82,7 +85,8 @@ a, a:hover, a:focus {
     min-width: 250px;
     max-width: 250px;
     background: #005a49;
-    background-image: url('../../Images/pixel-weave.png');
+   /* background-image: url('../../Images/pixel-weave.png');*/
+    background-image: url('../Images/beige-paper.png');
     transition: all 0.3s;
 }
 
@@ -101,7 +105,8 @@ a, a:hover, a:focus {
 
     #sidebar ul p {
         background: #005a49;
-        background-image: url('../../Images/pixel-weave.png');
+        /*        background-image: url('../../Images/pixel-weave.png');*/
+        background-image: url('../Images/beige-paper.png');
         padding: 10px;
     }
 
@@ -120,7 +125,8 @@ a, a:hover, a:focus {
     #sidebar ul li.active > a, a[aria-expanded="true"] {
         color: white;
         background: #005a49;
-        background-image: url('../../Images/pixel-weave.png');
+        /* background-image: url('../../Images/pixel-weave.png');*/
+        background-image: url('../Images/beige-paper.png');
     }
 
 
