@@ -5244,12 +5244,11 @@ namespace SIBCPanel.Context
                         last_share = DateTime.Parse( dr[4].ToString());
                         currdate = DateTime.Parse( dr[5].ToString());
 
-
-
                         //string formatedFromDate = "";
 
                         //formatedFromDate = DateTime.Parse(insert_date).ToString();
                         //string[] FromDate = formatedFromDate.Split(' ');
+
 
                         if (period == "Daily")
                         {
@@ -5268,13 +5267,14 @@ namespace SIBCPanel.Context
                             num = 30;
                         }
                        
+
                        while (last_share < currdate)
                         {
                             //DateTime new_last_share = last_share.AddDays(num);
                             string new_last_share = last_share.AddDays(num).ToString();
                             string[] Date = new_last_share.Split(' ');
                            // OracleCommand cmd1 = new OracleCommand("update schedule set last_share_date = to_date('"+Date[0]+"', 'dd/mm/yyyy') where id = " +id+" ", con);
-                            OracleCommand cmd1 = new OracleCommand("update schedule set last_share_date = to_date('" + Date[0] + "', 'mm/dd/yyyy') where id = " + id + " ", con);
+                            OracleCommand cmd1 = new OracleCommand("update schedule set last_share_date = to_date('" + Date[0] + "', 'dd/mm/yyyy') where id = " + id + " ", con);
 
                             cmd1.ExecuteNonQuery();
                             OracleCommand cmd2 = new OracleCommand("select last_share_date from schedule where id = " + id + "  ", con);
@@ -8734,7 +8734,7 @@ namespace SIBCPanel.Context
                         //cmd = new OracleCommand("update agent set status ='1',agent_pwd='" + enc_pwd.ToString() + "' , first_login='T',password='" + re.ToString() + "' where  agent_code='" + agentcode + "'", con);
                         cmd = new OracleCommand("update agent agent_pwd='" + enc_pwd.ToString() + "' , first_login='T',password='" + re.ToString() + "' where  agent_code='" + agentcode + "'", con);
 
-                        cmd.ExecuteNonQuery();
+                        //cmd.ExecuteNonQuery();
                         lblconfirm = "Successfully";
 
 
@@ -10868,6 +10868,7 @@ namespace SIBCPanel.Context
             }
             return items;
         }
+
         public CustomerRegBankinfo GetUserRegistrationData(string idorname)
         {
             CustomerRegBankinfo usermodel = new CustomerRegBankinfo();
